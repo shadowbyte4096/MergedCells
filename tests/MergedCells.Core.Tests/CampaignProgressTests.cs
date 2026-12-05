@@ -25,7 +25,6 @@ public class CampaignProgressTests
                 ChapterGatePercent = chapterGatePercent ?? new Dictionary<int, int>(),
                 ChapterStars = chapterStars ?? new Dictionary<int, StarsConfig>(),
                 LevelStars = levelStars ?? new Dictionary<int, StarsConfig>(),
-                UndoLimit = 5,
             },
         };
 

@@ -1,35 +1,42 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MergedCells.Core;
 
 namespace MergedCells;
 
-// One open chapter per page: its levels as tiles, the star total, and on the last open chapter's page the next locked
-// chapter's card. The chevrons, Left and Right, or a sideways swipe move between open chapters.
+// Every open chapter's page side by side on a strip, with the star total above. A sideways drag pulls the strip with the
+// finger, the neighbour coming in beside the page, and Core's PageDrag decides on release whether it turns; the chevrons,
+// Left and Right play the same slide from rest.
 public partial class LevelSelect : CanvasLayer, IScreen
 {
+    private static readonly PackedScene PageScene = GD.Load<PackedScene>("res://scenes/menus/chapter_page.tscn");
+
+    private readonly List<ChapterPage> pages = [];
     private Control root;
     private Control layout;
     private Label totalLabel;
+    private Control clip;
+    private Control strip;
     private Button previous;
     private Button next;
-    private Label chapterLabel;
-    private Label nameLabel;
-    private GridContainer grid;
-    private Control card;
-    private Label cardTitle;
-    private Label cardLine;
     private PageDots dots;
     private SettingsSheet settings;
-    private SwipeDetector swipes;
+    private LevelSelectConfig config;
+    private PageDrag drag;
     private Campaign campaign;
     private CampaignProgress progress;
-    private Chapter chapter;
+    private int index;
+    // How far the strip is pulled from the current page's rest
+    private float offset;
+    private PageSlide slide;
+    private int slideTarget;
+    private double slideElapsed;
     private bool dark;
 
-    // Set by a gesture that crossed the swipe threshold, so the tile it started on doesn't open on release. Godot sends
-    // the tile its own emulated mouse release, so marking the touch handled wouldn't stop it.
+    // Set by a drag that followed the finger, so the tile it started on doesn't open on release. Godot sends the tile its
+    // own emulated mouse release, so marking the touch handled wouldn't stop it.
     private bool swiped;
 
     public event Action<Level> LevelChosen;
@@ -49,30 +56,29 @@ public partial class LevelSelect : CanvasLayer, IScreen
         }
     }
 
+    private static double Now => Time.GetTicksUsec() / 1e6;
+
     public override void _Ready()
     {
         root = GetNode<Control>("Root");
         layout = GetNode<Control>("Root/Layout");
         totalLabel = GetNode<Label>("Root/Layout/TopBar/Row/Total/TotalLabel");
-        previous = GetNode<Button>("Root/Layout/Header/Row/Previous");
-        next = GetNode<Button>("Root/Layout/Header/Row/Next");
-        chapterLabel = GetNode<Label>("Root/Layout/Header/Row/Heading/ChapterLabel");
-        nameLabel = GetNode<Label>("Root/Layout/Header/Row/Heading/NameLabel");
-        grid = GetNode<GridContainer>("Root/Layout/Middle/Column/GridCentre/Grid");
-        card = GetNode<Control>("Root/Layout/Middle/Column/CardCentre/LockedCard");
-        cardTitle = GetNode<Label>("Root/Layout/Middle/Column/CardCentre/LockedCard/Column/CardTitle");
-        cardLine = GetNode<Label>("Root/Layout/Middle/Column/CardCentre/LockedCard/Column/CardLine");
+        clip = GetNode<Control>("Root/Layout/Pages/Clip");
+        strip = GetNode<Control>("Root/Layout/Pages/Clip/Strip");
+        previous = GetNode<Button>("Root/Layout/Pages/Previous");
+        next = GetNode<Button>("Root/Layout/Pages/Next");
         dots = GetNode<PageDots>("Root/Layout/Dots");
         settings = GetNode<SettingsSheet>("Root/Settings");
-        swipes = new SwipeDetector(GameConfigFile.Current.Input.SwipeThreshold);
+        config = GameConfigFile.Current.LevelSelect;
+        drag = new PageDrag(GameConfigFile.Current.Input.SwipeThreshold, config);
 
         GetNode<StarsView>("Root/Layout/TopBar/Row/Total/Star").Looks = [StarLook.Earned];
-        // Every button here ignores a press at the end of a swipe, not only the tiles: the buttons are 48 units wide and a
-        // swipe fires at 40, so one can start and end on a button
+        // Every button here ignores a press at the end of a swipe, not only the tiles: a drag can start and end on one
         GetNode<Button>("Root/Layout/TopBar/Row/Back").Pressed += () => Unswiped(() => BackPressed?.Invoke());
         GetNode<Button>("Root/Layout/TopBar/Row/SettingsButton").Pressed += () => Unswiped(settings.Open);
         previous.Pressed += () => Unswiped(() => Page(-1));
         next.Pressed += () => Unswiped(() => Page(1));
+        clip.Resized += LayPages;
         GetViewport().SizeChanged += ApplySafeArea;
         ApplyLook();
         ApplySafeArea();
@@ -83,46 +89,58 @@ public partial class LevelSelect : CanvasLayer, IScreen
         campaign = shown;
         progress = current;
         totalLabel.Text = progress.TotalStars.ToString();
-        ShowChapter(page);
+        foreach (var old in pages)
+        {
+            strip.RemoveChild(old);
+            old.QueueFree();
+        }
+        pages.Clear();
+        var open = progress.OpenChapters;
+        for (var i = 0; i < open.Count; i++)
+        {
+            var chapterPage = PageScene.Instantiate<ChapterPage>();
+            strip.AddChild(chapterPage);
+            chapterPage.Show(campaign, progress, open[i], i == open.Count - 1);
+            chapterPage.LevelChosen += OnTilePressed;
+            pages.Add(chapterPage);
+        }
+        pages[0].Header.Resized += PlaceChevrons;
+        index = Math.Max(IndexOf(page), 0);
+        LayPages();
+        Settle();
     }
 
     public bool CloseOverlay() => settings.Back();
 
     public override void _Input(InputEvent @event)
     {
-        if (settings is null || settings.IsOpen)
+        if (settings is null || settings.IsOpen || pages.Count == 0)
         {
             return;
         }
         switch (@event)
         {
+            // The system took the touch (an edge swipe, a palm): it springs back, never turns
+            case InputEventScreenTouch { Canceled: true }:
+                SpringBack();
+                break;
+            case InputEventScreenTouch { Pressed: true } touch:
+                OnPress(touch.Index, touch.Position);
+                break;
             case InputEventScreenTouch touch:
-                if (touch.Pressed)
-                {
-                    swiped = false;
-                    swipes.Press(touch.Index, touch.Position.X, touch.Position.Y);
-                }
-                else
-                {
-                    swipes.Release(touch.Index);
-                }
+                OnRelease(touch.Index, touch.Position);
                 break;
             // A real mouse press starts a new gesture too. Touches' emulated presses arrive with their touch, already cleared.
             case InputEventMouseButton { Pressed: true } click when click.Device != InputEvent.DeviceIdEmulation:
                 swiped = false;
                 break;
-            case InputEventScreenDrag drag:
-                if (swipes.Drag(drag.Index, drag.Position.X, drag.Position.Y) is { } direction)
+            case InputEventScreenDrag moved:
+                drag.Drag(moved.Index, moved.Position.X, moved.Position.Y, Now);
+                if (drag.Following)
                 {
                     swiped = true;
-                    if (direction == Direction.Left)
-                    {
-                        Page(1);
-                    }
-                    else if (direction == Direction.Right)
-                    {
-                        Page(-1);
-                    }
+                    offset = drag.Offset;
+                    Place();
                 }
                 break;
         }
@@ -130,7 +148,9 @@ public partial class LevelSelect : CanvasLayer, IScreen
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is not InputEventKey { Echo: false } key || settings.IsOpen)
+        // Not while a finger is down: a slide from a key would fight a drag that starts after it. The chevrons can't check
+        // this, as a touch's emulated mouse release presses them before the touch's own release arrives
+        if (@event is not InputEventKey { Echo: false } key || settings.IsOpen || drag.Touching)
         {
             return;
         }
@@ -146,76 +166,157 @@ public partial class LevelSelect : CanvasLayer, IScreen
         }
     }
 
+    public override void _Process(double delta)
+    {
+        if (slide is null)
+        {
+            return;
+        }
+        slideElapsed += delta;
+        strip.Position = new Vector2(slide.At(slideElapsed), 0);
+        if (slide.IsDone(slideElapsed))
+        {
+            FinishSlide();
+        }
+    }
+
     public override void _Notification(int what)
     {
         // The OS may never send the releases for touches held while the app loses focus
-        if (what == NotificationApplicationFocusOut || what == NotificationApplicationPaused)
+        if ((what == NotificationApplicationFocusOut || what == NotificationApplicationPaused) && drag is not null)
         {
-            swipes?.Reset();
+            SpringBack();
         }
+    }
+
+    // Forgets every finger, and a pulled strip slides back to rest
+    private void SpringBack()
+    {
+        drag.Reset();
+        if (offset != 0 && slide is null)
+        {
+            StartSlide(index);
+        }
+    }
+
+    private void OnPress(int finger, Vector2 at)
+    {
+        var wasFollowing = drag.Following;
+        if (!wasFollowing)
+        {
+            swiped = false;
+        }
+        // The next press always acts on a settled page
+        FinishSlide();
+        drag.Press(finger, at.X, at.Y, Now, new PageEdges(clip.Size.X, index > 0, index < pages.Count - 1));
+        // A second finger: back to rest
+        if (wasFollowing && !drag.Following)
+        {
+            StartSlide(index);
+        }
+    }
+
+    private void OnRelease(int finger, Vector2 at)
+    {
+        var turn = drag.Release(finger, at.X, at.Y, Now);
+        // The strip may still be pulled from before the finger came back inside the threshold
+        if (turn == PageTurn.Stay && drag.Offset == 0 && offset == 0)
+        {
+            return;
+        }
+        swiped = true;
+        offset = drag.Offset;
+        StartSlide(index + (int)turn);
     }
 
     private void Page(int step)
     {
-        if (progress is null)
+        if (pages.Count == 0 || drag.Following)
         {
             return;
         }
-        var open = progress.OpenChapters;
-        var index = IndexOf(chapter) + step;
-        if (index >= 0 && index < open.Count)
+        FinishSlide();
+        var target = index + step;
+        if (target >= 0 && target < pages.Count)
         {
-            ShowChapter(open[index]);
+            StartSlide(target);
         }
+    }
+
+    private void StartSlide(int target)
+    {
+        var width = clip.Size.X;
+        slideTarget = Math.Clamp(target, 0, pages.Count - 1);
+        slide = new PageSlide(-index * width + offset, -slideTarget * width, config.PageSeconds);
+        slideElapsed = 0;
+    }
+
+    private void FinishSlide()
+    {
+        if (slide is null)
+        {
+            return;
+        }
+        var turned = slideTarget != index;
+        index = slideTarget;
+        offset = 0;
+        slide = null;
+        Place();
+        if (turned)
+        {
+            Settle();
+        }
+    }
+
+    // Each page fills the clip; a new size keeps the current page in place
+    private void LayPages()
+    {
+        FinishSlide();
+        drag.Reset();
+        offset = 0;
+        var size = clip.Size;
+        for (var i = 0; i < pages.Count; i++)
+        {
+            pages[i].Position = new Vector2(i * size.X, 0);
+            pages[i].Size = size;
+        }
+        Place();
+        PlaceChevrons();
+    }
+
+    private void Place() => strip.Position = new Vector2(-index * clip.Size.X + offset, 0);
+
+    // From the screen's edge to past the icon, level with the heading; the icon stays where it was beside the heading
+    private void PlaceChevrons()
+    {
+        var width = clip.GetThemeConstant("width", "PageChevron");
+        var height = clip.GetThemeConstant("height", "PageChevron");
+        var top = pages.Count > 0 ? (pages[0].Header.Size.Y - height) / 2 : 0;
+        previous.OffsetLeft = 0;
+        previous.OffsetRight = width;
+        next.OffsetLeft = -width;
+        next.OffsetRight = 0;
+        foreach (var chevron in new[] { previous, next })
+        {
+            chevron.OffsetTop = top;
+            chevron.OffsetBottom = top + height;
+        }
+    }
+
+    // The page now at rest: chevrons, dots and the log line
+    private void Settle()
+    {
+        var open = progress.OpenChapters;
+        var chapter = open[index];
+        // Hidden but still taking their space, as the heading's width allows for them
+        SetChevron(previous, index > 0);
+        SetChevron(next, index + 1 < open.Count);
+        dots.Visible = open.Count > 1;
+        dots.Set(open.Count, index);
+        GD.Print($"Screen: chapter {chapter.Number} ({chapter.Name}), {progress.TotalStars} stars");
     }
 
     private int IndexOf(Chapter page) => progress.OpenChapters.ToList().FindIndex(open => open.Number == page.Number);
-
-    private void ShowChapter(Chapter page)
-    {
-        chapter = page;
-        var open = progress.OpenChapters;
-        var index = IndexOf(page);
-        chapterLabel.Text = $"Chapter {page.Number}";
-        nameLabel.Text = page.Name;
-        // Hidden but still taking their space, so the heading stays centred
-        SetChevron(previous, index > 0);
-        SetChevron(next, index + 1 < open.Count);
-
-        foreach (var old in grid.GetChildren())
-        {
-            grid.RemoveChild(old);
-            old.QueueFree();
-        }
-        var current = progress.Current(page);
-        for (var i = 0; i < page.Levels.Count; i++)
-        {
-            var level = page.Levels[i];
-            var tile = new LevelTile();
-            grid.AddChild(tile);
-            tile.Set(i + 1, progress.Stars(level), current?.Id == level.Id);
-            tile.Pressed += () => OnTilePressed(level);
-        }
-
-        // Always three columns wide, so a short chapter's tiles line up from the left as a full one's do
-        var gridWidth = grid.Columns * grid.GetThemeConstant("width", "LevelTile")
-            + (grid.Columns - 1) * grid.GetThemeConstant("h_separation");
-        grid.CustomMinimumSize = new Vector2(gridWidth, 0);
-
-        var lastOpen = index == open.Count - 1;
-        card.Visible = lastOpen && page.Number < campaign.Chapters.Count;
-        if (card.Visible)
-        {
-            var locked = campaign.Chapters[page.Number];
-            cardTitle.Text = $"Chapter {locked.Number} · {locked.Name}";
-            var gate = progress.Gate(locked);
-            cardLine.Text = gate == 1 ? "1 star to open" : $"{gate} stars to open";
-            card.CustomMinimumSize = new Vector2(gridWidth, 0);
-        }
-        dots.Visible = open.Count > 1;
-        dots.Set(open.Count, index);
-        GD.Print($"Screen: chapter {page.Number} ({page.Name}), {progress.TotalStars} stars");
-    }
 
     private static void SetChevron(Button chevron, bool shown)
     {

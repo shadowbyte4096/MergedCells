@@ -17,6 +17,6 @@
   "end": [2, 4],
   "par": 3,
   "tutorial": {
-    "lines": ["Traps send you back to the start", "and the move still counts"]
+    "lines": ["Traps send you back to the start", "and your moves go back to 0"]
   }
 }

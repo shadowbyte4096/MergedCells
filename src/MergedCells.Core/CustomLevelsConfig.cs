@@ -14,8 +14,6 @@ public sealed record CustomLevelsConfig
     // In text elements, so an accent or an emoji counts as one
     public required int MaxNameLength { get; init; }
 
-    public required int UndoLimit { get; init; }
-
     // In order of score; the first starts at 0
     public required IReadOnlyList<DifficultyBand> Bands { get; init; }
 
@@ -38,7 +36,6 @@ public sealed record CustomLevelsConfig
             throw new ArgumentOutOfRangeException("customLevels.maxSide", MaxSide, "Must be from newSide to 100.");
         }
         ArgumentOutOfRangeException.ThrowIfLessThan(MaxNameLength, 1, "customLevels.maxNameLength");
-        ArgumentOutOfRangeException.ThrowIfNegative(UndoLimit, "customLevels.undoLimit");
         if (Bands.Count == 0 || Bands[0].MinScore != 0)
         {
             throw new ArgumentOutOfRangeException("customLevels.bands", "The first band must start at a score of 0.");

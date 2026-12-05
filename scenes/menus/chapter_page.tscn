@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menus/ChapterPage.cs" id="1_page"]
+[ext_resource type="Script" path="res://scenes/menus/DashedPanel.cs" id="2_dashed"]
+
+[node name="ChapterPage" type="VBoxContainer"]
+mouse_filter = 2
+theme_type_variation = &"PageColumn"
+script = ExtResource("1_page")
+
+[node name="Header" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PageHeader"
+
+[node name="Heading" type="VBoxContainer" parent="Header"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChapterLabel" type="Label" parent="Header/Heading"]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "Chapter 1"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Header/Heading"]
+layout_mode = 2
+theme_type_variation = &"Muted"
+text = "Plain sliding"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Middle" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Column" type="VBoxContainer" parent="Middle"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"PageMiddle"
+
+[node name="GridCentre" type="CenterContainer" parent="Middle/Column"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Grid" type="GridContainer" parent="Middle/Column/GridCentre"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TileGrid"
+columns = 3
+
+[node name="CardCentre" type="CenterContainer" parent="Middle/Column"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LockedCard" type="PanelContainer" parent="Middle/Column/CardCentre"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LockedCard"
+script = ExtResource("2_dashed")
+
+[node name="Column" type="VBoxContainer" parent="Middle/Column/CardCentre/LockedCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CardTitle" type="Label" parent="Middle/Column/CardCentre/LockedCard/Column"]
+layout_mode = 2
+theme_type_variation = &"LockedTitle"
+text = "Chapter 2 · Irregular regions"
+horizontal_alignment = 1
+
+[node name="CardLine" type="Label" parent="Middle/Column/CardCentre/LockedCard/Column"]
+layout_mode = 2
+theme_type_variation = &"Muted"
+text = "14 stars to open"
+horizontal_alignment = 1

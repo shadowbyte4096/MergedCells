@@ -8,7 +8,6 @@ public class LibraryQueryTests
         MinSide = 2,
         MaxSide = 30,
         MaxNameLength = 16,
-        UndoLimit = 5,
         Bands =
         [
             new DifficultyBand { Name = "Easy", MinScore = 0 },

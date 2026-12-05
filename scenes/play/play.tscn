@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scenes/play/SwipeHint.cs" id="19_swipe_hint"]
 [ext_resource type="Texture2D" path="res://themes/icons/new-map.svg" id="20_new_map"]
 [ext_resource type="Script" path="res://scenes/play/CoinView.cs" id="21_coin"]
+[ext_resource type="Script" path="res://scenes/play/OffScreenPointers.cs" id="22_pointers"]
 
 [node name="Play" type="Node2D"]
 script = ExtResource("1_play")
@@ -51,6 +52,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("16_backdrop")
+
+[node name="Pointers" type="Control" parent="Hud/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("22_pointers")
 
 [node name="TopBar" type="MarginContainer" parent="Hud/Root"]
 layout_mode = 1

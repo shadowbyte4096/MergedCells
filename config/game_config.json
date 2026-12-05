@@ -25,7 +25,15 @@
     "openingSeconds": 0.8,
     "openingHoldSeconds": 0,
     "zoomStep": 1.25,
-    "gestureSlop": 14
+    "gestureSlop": 14,
+    "pointerFadeSeconds": 0.15
+  },
+  "levelSelect": {
+    "pageSeconds": 0.25,
+    "turnPercent": 25,
+    "edgePercent": 25,
+    "flickSpeed": 700,
+    "flickSeconds": 0.05
   },
   "campaign": {
     "gatePercent": 66,
@@ -82,8 +90,7 @@
       "5013": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
       "5014": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 3, "oneStarExtraParPercent": 0 },
       "5015": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 3, "oneStarExtraParPercent": 0 }
-    },
-    "undoLimit": 5
+    }
   },
   "generator": {
     "acrossWeight": 40,
@@ -120,7 +127,6 @@
     "minSide": 2,
     "maxSide": 30,
     "maxNameLength": 16,
-    "undoLimit": 5,
     "bands": [
       { "name": "Easy", "minScore": 0 },
       { "name": "Medium", "minScore": 20 },

@@ -13,7 +13,6 @@ public partial class Main : Node
     private const double FrameLogSeconds = 5;
 
     private Campaign campaign;
-    private PlayRules campaignRules;
     private Node screen;
     private Action back;
     private bool atRoot;
@@ -91,7 +90,6 @@ public partial class Main : Node
         try
         {
             GameConfigFile.Current.CheckRanges(campaign.Levels);
-            campaignRules = new PlayRules(GameConfigFile.Current.Campaign.UndoLimit);
             _ = Progress();
             CosmeticsFile.Current.CheckPrices(GameConfigFile.Current.Shop);
         }
@@ -309,7 +307,7 @@ public partial class Main : Node
         }
         play.Start(custom.Map, par, new PlaySetup(custom.Name)
         {
-            Rules = new PlayRules(GameConfigFile.Current.CustomLevels.UndoLimit),
+            Rules = PlayRules.Unlimited,
             Recording = record ? CustomRecording(custom, par, rated) : null,
             PayFinish = custom.IsImported ? moves => PayCustom(custom, par, moves, rated) : null,
             Library = LibraryCardFor(custom),
@@ -464,7 +462,7 @@ public partial class Main : Node
             Stars = stars,
             HasNext = () => Progress().Next(next) is not null,
             RecordFinish = moves => RecordFinish(next, moves, stars),
-            Rules = campaignRules,
+            Rules = PlayRules.Unlimited,
             Tutorial = next.Tutorial,
             Recording = CampaignRecording(next),
             // Asked as the card appears, so a player who turned leaderboards off mid-level never sees the area

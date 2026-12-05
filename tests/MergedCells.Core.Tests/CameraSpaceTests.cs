@@ -15,6 +15,7 @@ public class CameraSpaceTests
         OpeningHoldSeconds = 0,
         ZoomStep = 1.25f,
         GestureSlop = 14,
+        PointerFadeSeconds = 0.15,
     };
 
     internal static CameraSpace Space(

@@ -2,8 +2,8 @@ namespace MergedCells.Core;
 
 /// <summary>
 /// One play of a level as the player sees it: an <see cref="Attempt"/>, the slide being animated, and at most one move
-/// remembered from during that slide. It applies the undo limit in its <see cref="PlayRules"/>, and the campaign's rule
-/// of no undo once the level is won.
+/// remembered from during that slide. It applies the undo limit in its <see cref="PlayRules"/>, and two rules for every
+/// mode: a win is final, and so is a trap's catch, which restarts the attempt once its slide finishes.
 /// </summary>
 public sealed class PlaySession
 {
@@ -52,30 +52,35 @@ public sealed class PlaySession
     }
 
     /// <summary>
-    /// Ends the slide in flight, then makes the remembered move, if any. Returns that move's slide, or null when there
-    /// is none or it's a no-op. With no slide in flight it does nothing and returns null.
+    /// Ends the slide in flight, restarting the attempt if it was caught, then makes the remembered move, if any.
+    /// Returns that move's slide, or null when there is none or it's a no-op. With no slide in flight it does nothing
+    /// and returns null.
     /// </summary>
     public PlayerSlide? FinishSlide()
     {
-        if (Current is null)
+        if (Current is not { } finished)
         {
             return null;
         }
 
-        Current = null;
         var next = remembered;
+        if (finished.Trapped)
+        {
+            Reset();
+        }
+        Current = null;
         remembered = null;
         return next is { } direction ? Start(direction) : null;
     }
 
     /// <summary>
     /// Takes back the last move, including the one in flight, stops the slide and drops any remembered move. Returns
-    /// the undone direction, or null when there's nothing to undo, no undos are left, or the level is won (a win is final
-    /// in the campaign). Only a move taken back uses an undo.
+    /// the undone direction, or null when there's nothing to undo, no undos are left, the level is won, or a trap has
+    /// caught the slide in flight. Only a move taken back uses an undo.
     /// </summary>
     public Direction? Undo()
     {
-        if (IsWon || UndosLeft == 0)
+        if (IsWon || UndosLeft == 0 || Current is { Trapped: true })
         {
             return null;
         }
@@ -93,9 +98,14 @@ public sealed class PlaySession
     // A new Attempt: back to the start with no moves, no history, no slide, no remembered move and every undo back
     public void Restart()
     {
-        attempt = new Attempt(Map);
+        Reset();
         Current = null;
         remembered = null;
+    }
+
+    private void Reset()
+    {
+        attempt = new Attempt(Map);
         UndosLeft = Rules.UndoLimit;
     }
 

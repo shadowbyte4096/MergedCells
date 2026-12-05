@@ -12,7 +12,6 @@ public class LibraryEntriesTests
         MinSide = 2,
         MaxSide = 30,
         MaxNameLength = 16,
-        UndoLimit = 5,
         Bands = [new DifficultyBand { Name = "Easy", MinScore = 0 }, new DifficultyBand { Name = "Hard", MinScore = 1 }],
     };
 

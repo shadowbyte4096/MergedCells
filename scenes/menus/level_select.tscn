@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://themes/icons/forward.svg" id="5_forward"]
 [ext_resource type="Texture2D" path="res://themes/icons/settings.svg" id="6_settings"]
 [ext_resource type="Script" path="res://scenes/play/StarsView.cs" id="7_stars"]
-[ext_resource type="Script" path="res://scenes/menus/DashedPanel.cs" id="8_dashed"]
 [ext_resource type="Script" path="res://scenes/menus/PageDots.cs" id="9_dots"]
 [ext_resource type="PackedScene" path="res://scenes/settings/settings_sheet.tscn" id="10_sheet"]
 
@@ -81,98 +80,41 @@ theme_type_variation = &"BackButton"
 icon = ExtResource("6_settings")
 icon_alignment = 1
 
-[node name="Header" type="MarginContainer" parent="Root/Layout"]
+[node name="Pages" type="Control" parent="Root/Layout"]
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PageHeader"
-
-[node name="Row" type="HBoxContainer" parent="Root/Layout/Header"]
-layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Previous" type="Button" parent="Root/Layout/Header/Row"]
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-size_flags_vertical = 4
+[node name="Clip" type="Control" parent="Root/Layout/Pages"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Strip" type="Control" parent="Root/Layout/Pages/Clip"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Previous" type="Button" parent="Root/Layout/Pages"]
+layout_mode = 0
 focus_mode = 0
 theme_type_variation = &"BackButton"
 icon = ExtResource("4_back")
-icon_alignment = 1
+icon_alignment = 2
 
-[node name="Heading" type="VBoxContainer" parent="Root/Layout/Header/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="ChapterLabel" type="Label" parent="Root/Layout/Header/Row/Heading"]
-layout_mode = 2
-theme_type_variation = &"Title"
-text = "Chapter 1"
-horizontal_alignment = 1
-
-[node name="NameLabel" type="Label" parent="Root/Layout/Header/Row/Heading"]
-layout_mode = 2
-theme_type_variation = &"Muted"
-text = "Plain sliding"
-horizontal_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
-
-[node name="Next" type="Button" parent="Root/Layout/Header/Row"]
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-size_flags_vertical = 4
+[node name="Next" type="Button" parent="Root/Layout/Pages"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
 focus_mode = 0
 theme_type_variation = &"BackButton"
 icon = ExtResource("5_forward")
-icon_alignment = 1
-
-[node name="Middle" type="ScrollContainer" parent="Root/Layout"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Column" type="VBoxContainer" parent="Root/Layout/Middle"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_type_variation = &"PageMiddle"
-
-[node name="GridCentre" type="CenterContainer" parent="Root/Layout/Middle/Column"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Grid" type="GridContainer" parent="Root/Layout/Middle/Column/GridCentre"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"TileGrid"
-columns = 3
-
-[node name="CardCentre" type="CenterContainer" parent="Root/Layout/Middle/Column"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="LockedCard" type="PanelContainer" parent="Root/Layout/Middle/Column/CardCentre"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"LockedCard"
-script = ExtResource("8_dashed")
-
-[node name="Column" type="VBoxContainer" parent="Root/Layout/Middle/Column/CardCentre/LockedCard"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="CardTitle" type="Label" parent="Root/Layout/Middle/Column/CardCentre/LockedCard/Column"]
-layout_mode = 2
-theme_type_variation = &"LockedTitle"
-text = "Chapter 2 · Irregular regions"
-horizontal_alignment = 1
-
-[node name="CardLine" type="Label" parent="Root/Layout/Middle/Column/CardCentre/LockedCard/Column"]
-layout_mode = 2
-theme_type_variation = &"Muted"
-text = "14 stars to open"
-horizontal_alignment = 1
 
 [node name="Dots" type="Control" parent="Root/Layout"]
 layout_mode = 2

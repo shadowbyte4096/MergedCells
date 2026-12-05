@@ -8,14 +8,16 @@ public class GameConfigTests
 {
     // Every group with a value of 1, so each invalid case below breaks exactly one thing
     private const string CameraGroup =
-        """{"readableSquareSize":1,"closestSquareSize":1,"followZonePercent":1,"glideSeconds":1,"openingSeconds":1,"openingHoldSeconds":1,"zoomStep":1,"gestureSlop":1}""";
+        """{"readableSquareSize":1,"closestSquareSize":1,"followZonePercent":1,"glideSeconds":1,"openingSeconds":1,"openingHoldSeconds":1,"zoomStep":1,"gestureSlop":1,"pointerFadeSeconds":1}""";
+
+    private const string LevelSelectGroup = """{"pageSeconds":1,"turnPercent":1,"edgePercent":1,"flickSpeed":1,"flickSeconds":1}""";
 
     private const string StarsGroup =
         """{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1}""";
 
     private const string SlideGroup = """{"squaresPerSecond":1,"maxSeconds":1,"trapShrinkSeconds":1,"trapPauseSeconds":1,"trapGrowSeconds":1,"teleportShrinkSeconds":1,"teleportGrowSeconds":1}""";
 
-    private const string CampaignGroup = """{"gatePercent":1,"chapterGatePercent":{},"chapterStars":{},"levelStars":{},"undoLimit":1}""";
+    private const string CampaignGroup = """{"gatePercent":1,"chapterGatePercent":{},"chapterStars":{},"levelStars":{}}""";
 
     private const string GeneratorGroup =
         """{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":2,"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":1,"maxWallRun":1}""";
@@ -37,7 +39,7 @@ public class GameConfigTests
     private const string BandsGroup = """[{"name":"A","minScore":0}]""";
 
     private const string CustomLevelsGroup =
-        """{"newSide":2,"minSide":2,"maxSide":2,"maxNameLength":1,"undoLimit":1,"bands":""" + BandsGroup + "}";
+        """{"newSide":2,"minSide":2,"maxSide":2,"maxNameLength":1,"bands":""" + BandsGroup + "}";
 
     private const string InfiniteEntry =
         """{"minScore":0,"maxScore":100,"plain":{"minSide":2,"maxSide":2},"twists":{"minSide":2,"maxSide":2}}""";
@@ -69,7 +71,7 @@ public class GameConfigTests
 
     private const string Valid =
         """{"input":{"swipeThreshold":1},"slide":""" + SlideGroup + ""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1},"camera":"""
-        + CameraGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + "}";
+        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + "}";
 
     private const string ChapterThreeStars =
         """{"3":{"twoStarMinExtraMoves":9,"twoStarExtraParPercent":9,"oneStarMinExtraMoves":9,"oneStarExtraParPercent":9}}""";
@@ -95,11 +97,12 @@ public class GameConfigTests
         double hold = 1,
         float zoomStep = 2,
         float slop = 1,
+        double pointerFade = 1,
+        string levelSelect = LevelSelectGroup,
         int gatePercent = 1,
         string chapterStars = "{}",
         string chapterGatePercent = "{}",
         string levelStars = "{}",
-        int undoLimit = 1,
         int maxBlockSide = 2,
         int maxAttempts = 1,
         int maxWallRun = 1,
@@ -115,7 +118,6 @@ public class GameConfigTests
         int minSide = 2,
         int maxSide = 4,
         int maxNameLength = 1,
-        int customUndoLimit = 0,
         string bands = BandsGroup,
         string infinite = InfiniteGroup,
         string server = ServerGroup,
@@ -127,7 +129,7 @@ public class GameConfigTests
         string shop = ShopGroup) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}},"undoLimit":{{{undoLimit}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"undoLimit":{{{customUndoLimit}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}}}""");
+            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}}}""");
 
     // The server group with every value valid unless given
     private static string Server(
@@ -189,6 +191,7 @@ public class GameConfigTests
         Valid.Replace(""","openingHoldSeconds":1""", ""),
         Valid.Replace(""","zoomStep":1""", ""),
         Valid.Replace(""","gestureSlop":1""", ""),
+        Valid.Replace(""","pointerFadeSeconds":1""", ""),
         Valid.Replace("\"zoomStep\":1", "\"zoomStep\":1,\"extra\":1"),
         Valid.Replace("\"zoomStep\":1", "\"zoomStep\":\"1\""),
         Valid.Replace(""","campaign":""" + CampaignGroup, ""),
@@ -209,11 +212,12 @@ public class GameConfigTests
         Valid.Replace("\"levelStars\":{}", "\"levelStars\":{\"2\":null}"),
         Valid.Replace("\"levelStars\":{}", "\"levelStars\":{\"0\":" + StarsGroup + "}"),
         Valid.Replace("\"levelStars\":{}", "\"levelStars\":{\"2\":" + StarsGroup.Replace(",\"oneStarExtraParPercent\":1", "") + "}"),
-        Valid.Replace(",\"undoLimit\":1", ""),
-        Valid.Replace("\"undoLimit\":1", "\"undoLimit\":1.5"),
+        Valid.Replace("\"gatePercent\":1", "\"gatePercent\":1.5"),
+        Valid.Replace("\"levelStars\":{}", "\"levelStars\":{},\"undoLimit\":1"),
+        Valid.Replace("\"maxNameLength\":1", "\"maxNameLength\":1,\"undoLimit\":1"),
         "null",
         Valid.Replace("\"levelStars\":{}", "\"levelStars\":{\"2\":" + StarsGroup.Replace("}", ",\"extra\":1}") + "}"),
-        Valid.Replace("\"undoLimit\":1", "\"undoLimit\":2,\"undoLimit\":1"),
+        Valid.Replace("\"gatePercent\":1", "\"gatePercent\":2,\"gatePercent\":1"),
         Valid.Replace("\"levelStars\":{}", "\"levelStars\":{\"2\":" + StarsGroup + ",\"02\":" + StarsGroup + "}"),
         Valid.Replace(""","generator":""" + GeneratorGroup, ""),
         Valid.Replace(GeneratorGroup, "null"),
@@ -258,6 +262,14 @@ public class GameConfigTests
         Valid.Replace(""","library":""" + LibraryGroup, ""),
         Valid.Replace(LibraryGroup, """{"pageSize":1}"""),
         Valid.Replace(LibraryGroup, """{"pageSize":1,"sizeSteps":[1],"extra":1}"""),
+        Valid.Replace(""","levelSelect":""" + LevelSelectGroup, ""),
+        Valid.Replace(LevelSelectGroup, "null"),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace("}", ",\"extra\":1}")),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace("\"pageSeconds\":1,", "")),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace("\"turnPercent\":1,", "")),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace("\"edgePercent\":1,", "")),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace(",\"flickSpeed\":1", "")),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace(",\"flickSeconds\":1", "")),
         Valid.Replace(""","intro":""" + IntroGroup, ""),
         Valid.Replace(IntroGroup, IntroGroup.Replace("}", ",\"extra\":1}")),
         Valid.Replace(IntroGroup, IntroGroup.Replace("\"openSeconds\":1,", "")),
@@ -312,6 +324,45 @@ public class GameConfigTests
         Assert.Equal(
             (open / 10.0, title / 10.0, hold / 10.0, handoff / 10.0),
             (config.Intro.OpenSeconds, config.Intro.TitleSeconds, config.Intro.HoldSeconds, config.Intro.HandoffSeconds));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Parse_reads_the_level_select_group(byte seconds, byte turn, byte edge, ushort flick, byte hold)
+    {
+        var config = GameConfig.Parse(ConfigText(levelSelect: string.Create(
+            CultureInfo.InvariantCulture,
+            $$"""{"pageSeconds":{{seconds / 10.0}},"turnPercent":{{turn}},"edgePercent":{{edge}},"flickSpeed":{{flick}},"flickSeconds":{{hold / 100.0}}}""")));
+        var group = config.LevelSelect;
+
+        Assert.Equal(
+            (seconds / 10.0, (float)turn, (float)edge, (float)flick, hold / 100.0),
+            (group.PageSeconds, group.TurnPercent, group.EdgePercent, group.FlickSpeed, group.FlickSeconds));
+    }
+
+    [Theory]
+    [InlineData("pageSeconds", 0)]
+    [InlineData("pageSeconds", double.NaN)]
+    [InlineData("turnPercent", 0)]
+    [InlineData("turnPercent", 100)]
+    [InlineData("edgePercent", -1)]
+    [InlineData("edgePercent", 101)]
+    [InlineData("flickSpeed", 0)]
+    [InlineData("flickSpeed", double.PositiveInfinity)]
+    [InlineData("flickSeconds", 0)]
+    [InlineData("flickSeconds", double.NaN)]
+    public void Level_select_config_out_of_range_is_refused(string key, double value)
+    {
+        var levelSelect = new LevelSelectConfig
+        {
+            PageSeconds = key == "pageSeconds" ? value : 0.25,
+            TurnPercent = key == "turnPercent" ? (float)value : 25,
+            EdgePercent = key == "edgePercent" ? (float)value : 25,
+            FlickSpeed = key == "flickSpeed" ? (float)value : 700,
+            FlickSeconds = key == "flickSeconds" ? value : 0.05,
+        };
+
+        Assert.Equal("levelSelect." + key, Assert.Throws<ArgumentOutOfRangeException>(levelSelect.CheckRanges).ParamName);
     }
 
     public static TheoryData<string, double> BadIntroTimes()
@@ -465,11 +516,11 @@ public class GameConfigTests
 
     [Theory]
     [AutoData]
-    public void Parse_reads_the_custom_levels_group(byte maxNameLength, byte undoLimit)
+    public void Parse_reads_the_custom_levels_group(byte maxNameLength)
     {
-        var custom = GameConfig.Parse(ConfigText(maxNameLength: maxNameLength, customUndoLimit: undoLimit)).CustomLevels;
+        var custom = GameConfig.Parse(ConfigText(maxNameLength: maxNameLength)).CustomLevels;
 
-        Assert.Equal((maxNameLength, undoLimit, "A"), (custom.MaxNameLength, custom.UndoLimit, custom.Bands.Single().Name));
+        Assert.Equal((maxNameLength, "A"), (custom.MaxNameLength, custom.Bands.Single().Name));
     }
 
     // Three bands starting at 0, 20 and 80, so each row lands on, inside or past a boundary
@@ -563,11 +614,11 @@ public class GameConfigTests
 
     [Theory]
     [AutoData]
-    public void Parse_reads_the_undo_limit_and_chapter_gate_percentages(int undoLimit, int percent)
+    public void Parse_reads_the_chapter_gate_percentages(int percent)
     {
-        var campaign = GameConfig.Parse(ConfigText(undoLimit: undoLimit, chapterGatePercent: $"{{\"2\":{percent}}}")).Campaign;
+        var campaign = GameConfig.Parse(ConfigText(chapterGatePercent: $"{{\"2\":{percent}}}")).Campaign;
 
-        Assert.Equal((undoLimit, percent), (campaign.UndoLimit, campaign.ChapterGatePercent[2]));
+        Assert.Equal(percent, campaign.ChapterGatePercent[2]);
     }
 
     private const string LevelFourStars =
@@ -689,7 +740,8 @@ public class GameConfigTests
         ConfigText(hold: -1),
         ConfigText(zoomStep: 1),
         ConfigText(slop: -1),
-        ConfigText(undoLimit: -1),
+        ConfigText(pointerFade: 0),
+        ConfigText(levelSelect: LevelSelectGroup.Replace("\"turnPercent\":1", "\"turnPercent\":100")),
         ConfigText(maxBlockSide: 1),
         ConfigText(maxAttempts: 0),
         ConfigText(maxWallRun: 0),
@@ -716,7 +768,6 @@ public class GameConfigTests
         ConfigText(maxSide: 2),
         ConfigText(maxSide: 101),
         ConfigText(maxNameLength: 0),
-        ConfigText(customUndoLimit: -1),
         ConfigText(bands: "[]"),
         ConfigText(bands: """[{"name":"A","minScore":5}]"""),
         ConfigText(bands: """[{"name":"A","minScore":0},{"name":"B","minScore":0}]"""),
@@ -814,9 +865,9 @@ public class GameConfigTests
     [Fact]
     public void A_repeated_key_is_named_in_the_error()
     {
-        var text = Valid.Replace("\"undoLimit\":1", "\"undoLimit\":2,\"undoLimit\":1");
+        var text = Valid.Replace("\"gatePercent\":1", "\"gatePercent\":2,\"gatePercent\":1");
 
-        Assert.Contains("\"undoLimit\"", Assert.Throws<JsonException>(() => GameConfig.Parse(text)).Message, StringComparison.Ordinal);
+        Assert.Contains("\"gatePercent\"", Assert.Throws<JsonException>(() => GameConfig.Parse(text)).Message, StringComparison.Ordinal);
     }
 
     // Swapped numbers: 1 star would be impossible to earn

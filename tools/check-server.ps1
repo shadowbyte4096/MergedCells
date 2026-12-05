@@ -196,6 +196,12 @@ Check "another player's ID is taken" ($reply.Status -eq 200 -and $reply.Json.out
 $reply = Publish $b.Player ([guid]::NewGuid().ToString()) $levelLayout $b.Token
 Check "another player's layout under a new ID is a copy" ($reply.Status -eq 200 -and $reply.Json.outcome -eq 'copy') "status $($reply.Status), $($reply.Json.outcome)"
 
+$reply = Publish $author ([guid]::NewGuid().ToString()) $levelLayout $authorToken
+Check "the author's own layout under a new ID is a copy" ($reply.Status -eq 200 -and $reply.Json.outcome -eq 'copy') "status $($reply.Status), $($reply.Json.outcome)"
+
+$reply = Publish $author $level $levelLayout $authorToken
+Check 'the author republishing a level with its layout publishes it' ($reply.Status -eq 200 -and $reply.Json.outcome -eq 'published') "status $($reply.Status), $($reply.Json.outcome)"
+
 $reply = Publish $b.Player ([guid]::NewGuid().ToString()) $layout $b.Token
 Check "a shipped level's layout is a campaign level" ($reply.Status -eq 200 -and $reply.Json.outcome -eq 'campaign') "status $($reply.Status), $($reply.Json.outcome)"
 

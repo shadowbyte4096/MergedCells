@@ -409,6 +409,99 @@ public class PlaySessionTests
         Assert.Equal(new PlayerSlide(Direction.Down, [new(Start, new(1, 0))], new(1, 0), false), next);
     }
 
+    // On [0, 1] and sliding into the trap at [0, 3]
+    private static PlaySession CaughtSlideInFlight()
+    {
+        var session = OnTheLaneBesideTheStart();
+        session.Request(Direction.Right);
+        return session;
+    }
+
+    [Fact]
+    public void Caught_move_counts_while_the_player_falls()
+    {
+        Assert.Equal(2, CaughtSlideInFlight().Moves);
+    }
+
+    [Fact]
+    public void Finishing_a_caught_slide_restarts_the_attempt()
+    {
+        var session = CaughtSlideInFlight();
+
+        var next = session.FinishSlide();
+
+        Assert.Equal(((PlayerSlide?)null, 0, Start, (PlayerSlide?)null), (next, session.Moves, session.Position, session.Current));
+    }
+
+    [Fact]
+    public void Undo_during_a_caught_slide_is_refused()
+    {
+        var session = CaughtSlideInFlight();
+
+        var undone = session.Undo();
+
+        Assert.Equal(((Direction?)null, 2, Start), (undone, session.Moves, session.Position));
+    }
+
+    [Fact]
+    public void Undo_refused_during_a_caught_slide_keeps_the_remembered_move()
+    {
+        var session = CaughtSlideInFlight();
+        session.Request(Direction.Down);
+        session.Undo();
+
+        var next = session.FinishSlide();
+
+        Assert.Equal(new PlayerSlide(Direction.Down, [new(Start, new(1, 0))], new(1, 0), false), next);
+    }
+
+    [Fact]
+    public void Nothing_is_left_to_undo_after_a_catch()
+    {
+        var session = CaughtSlideInFlight();
+        session.FinishSlide();
+
+        Assert.Null(session.Undo());
+    }
+
+    [Fact]
+    public void Move_remembered_during_a_caught_slide_is_the_new_attempts_first()
+    {
+        var session = CaughtSlideInFlight();
+        session.Request(Direction.Down);
+
+        var next = session.FinishSlide();
+
+        Assert.Equal((new PlayerSlide(Direction.Down, [new(Start, new(1, 0))], new(1, 0), false), 1), (next!.Value, session.Moves));
+    }
+
+    // Down stops on [1, 0]; Right from the start is caught at once
+    [Theory]
+    [AutoData]
+    public void A_catch_refills_a_limited_sessions_undos(int spare)
+    {
+        var session = new PlaySession(TestMaps.TrapBesideTheStart(), new PlayRules(spare + 1));
+        session.Request(Direction.Down);
+        session.FinishSlide();
+        session.Undo();
+        session.Request(Direction.Right);
+
+        session.FinishSlide();
+
+        Assert.Equal(spare + 1, session.UndosLeft);
+    }
+
+    [Fact]
+    public void Restart_during_a_caught_slide_leaves_nothing_to_finish()
+    {
+        var session = CaughtSlideInFlight();
+        session.Restart();
+
+        var next = session.FinishSlide();
+
+        Assert.Equal(((PlayerSlide?)null, 0, (PlayerSlide?)null), (next, session.Moves, session.Current));
+    }
+
     [Fact]
     public void Teleported_move_gives_a_slide_with_both_runs()
     {

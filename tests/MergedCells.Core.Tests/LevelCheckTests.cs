@@ -10,7 +10,6 @@ public class LevelCheckTests
         MinSide = 2,
         MaxSide = 30,
         MaxNameLength = 16,
-        UndoLimit = 5,
         Bands = bands.Select(band => new DifficultyBand { Name = band.Name, MinScore = band.MinScore }).ToArray(),
     };
 

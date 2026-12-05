@@ -16,6 +16,8 @@ public sealed record GameConfig
 
     public required CameraConfig Camera { get; init; }
 
+    public required LevelSelectConfig LevelSelect { get; init; }
+
     public required CampaignConfig Campaign { get; init; }
 
     public required GeneratorConfig Generator { get; init; }
@@ -69,12 +71,12 @@ public sealed record GameConfig
         _ = new CameraSpace(new BoardRect(0, 0, 64, 64), new System.Numerics.Vector2(720, 1280), 24, 64, Camera);
         _ = new PinchTracker(Camera.GestureSlop);
         _ = new DragTracker(Camera.GestureSlop);
-        _ = new PlayRules(Campaign.UndoLimit);
+        _ = new PointerFade(Camera.PointerFadeSeconds);
+        LevelSelect.CheckRanges();
         _ = new MapGenerator(Generator);
         _ = new DifficultyRater(Difficulty);
         _ = new MapClimber(Generator, Difficulty, Climb);
         CustomLevels.CheckRanges();
-        _ = new PlayRules(CustomLevels.UndoLimit);
         Infinite.CheckRanges();
         _ = new MapClimber(Generator, Difficulty, Infinite.Climb(Climb));
         Server.CheckRanges();
@@ -131,6 +133,10 @@ public sealed record GameConfig
         if (config.Camera is null)
         {
             throw new JsonException("The config's \"camera\" group is null.");
+        }
+        if (config.LevelSelect is null)
+        {
+            throw new JsonException("The config's \"levelSelect\" group is null.");
         }
         if (config.Campaign is null)
         {
@@ -386,6 +392,9 @@ public sealed record CameraConfig
 
     // In viewport units: how far a two-finger gesture or a mouse drag must move before it moves the view
     public required float GestureSlop { get; init; }
+
+    // How long an off-screen pointer takes to fade in or out
+    public required double PointerFadeSeconds { get; init; }
 }
 
 public sealed record CampaignConfig
@@ -401,9 +410,6 @@ public sealed record CampaignConfig
 
     // Star thresholds for levels that don't use their chapter's, keyed by level ID
     public required IReadOnlyDictionary<int, StarsConfig> LevelStars { get; init; }
-
-    // Undos per attempt; a restart gives them all back
-    public required int UndoLimit { get; init; }
 }
 
 // Every number is a whole number, so a seed generates the same map on every device

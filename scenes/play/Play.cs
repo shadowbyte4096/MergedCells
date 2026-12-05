@@ -17,6 +17,9 @@ public partial class Play : Node2D, IScreen, IMapWait
     private Control topBar;
     private Control bottomBar;
     private BarBackdrop backdrop;
+    private OffScreenPointers pointers;
+    // Where the board shows between the bars (or the tutorial block), in viewport units
+    private Rect2 band;
     private Control resultsTitleBar;
     private Label titleLabel;
     private Label movesLabel;
@@ -93,6 +96,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         topBar = GetNode<Control>("Hud/Root/TopBar");
         bottomBar = GetNode<Control>("Hud/Root/BottomBar");
         backdrop = GetNode<BarBackdrop>("Hud/Root/BarBackdrop");
+        pointers = GetNode<OffScreenPointers>("Hud/Root/Pointers");
         resultsTitleBar = GetNode<Control>("Hud/Root/Results/TitleBar");
         titleLabel = GetNode<Label>("Hud/Root/TopBar/Row/Heading/TitleLabel");
         movesLabel = GetNode<Label>("Hud/Root/TopBar/Row/Heading/MovesLabel");
@@ -169,6 +173,8 @@ public partial class Play : Node2D, IScreen, IMapWait
         board.GetNode<StartMarker>("StartMarker").Look = look;
         trail.Look = look;
         player.Look = look;
+        pointers.Board = board.Theme;
+        pointers.Look = look;
         GetNode<Control>("Hud/Root").Theme = Looks.Ui(dark);
     }
 
@@ -193,6 +199,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         board.Map = map;
         board.GetNode<StartMarker>("StartMarker").Cell = map.Start;
         StopSlide();
+        pointers.HideAtOnce();
         results.Hide();
         settings.Close();
         newMap.Visible = setup.NewMap;
@@ -245,6 +252,12 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         clock.Tick(delta);
         UpdateSwipeHint();
+        if (session is not null)
+        {
+            var toView = board.GetGlobalTransformWithCanvas();
+            pointers.Follow(
+                band, toView * player.Position, toView * board.CellCentre(session.Map.End), Playing && !results.Visible, delta);
+        }
         if (sliding is null)
         {
             return;
@@ -279,9 +292,18 @@ public partial class Play : Node2D, IScreen, IMapWait
             {
                 break;
             }
-            if (session.FinishSlide() is { } next)
+            var caught = current.Trapped;
+            var next = session.FinishSlide();
+            if (caught)
             {
-                Begin(next);
+                recorder?.Restart(ActiveMs);
+                RefreshMoves();
+                RefreshUndo();
+                GD.Print("Caught: attempt restarted");
+            }
+            if (next is { } remembered)
+            {
+                Begin(remembered);
                 elapsed = leftover;
             }
             else if (session.IsFinished)
@@ -650,6 +672,7 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         var top = tutorialBlock.Visible ? tutorialBlock.GetRect().End.Y : topBar.GetRect().End.Y;
         camera.SetInsets(top, hudRoot.Size.Y - bottomBar.Position.Y);
+        band = new Rect2(0, top, hudRoot.Size.X, bottomBar.Position.Y - top);
         backdrop.SetEdges(topBar.GetRect().End.Y, bottomBar.Position.Y);
     }
 
