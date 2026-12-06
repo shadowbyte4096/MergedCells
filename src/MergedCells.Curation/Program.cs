@@ -4,8 +4,8 @@ namespace MergedCells.Curation;
 
 internal static class Program
 {
-    public const string HelpText = """
-        Merged Cells curation tool: makes campaign level candidates offline, and promotes and retires levels.
+    public const string HelpText = $"""
+        Merged Cells curation tool: makes campaign level candidates offline, promotes and retires levels, and measures them from play records.
         Run it from the repository root, in Release (the climb is the slow part):
           dotnet run --project src/MergedCells.Curation -c Release -- <command> ...
 
@@ -30,6 +30,11 @@ internal static class Program
           server-levels
               Rewrites supabase/levels.sql, the server's list of every level's ID, layout and par, from the
               level files. Promote and retire rewrite it too; this is for after a hand edit.
+          measure <export file>
+              Prints every campaign level's numbers, chapter by chapter, from an export of the server's play
+              records: players, wins, pace (time to the first win against each player's usual time) and its
+              rank in the chapter, restarts, undos, trap catches and moves over par. Export the records with:
+                {MeasureCommand.ExportQuery}
           help
               Shows this.
 
@@ -41,8 +46,8 @@ internal static class Program
           2. Run generate.
           3. Open the page (builds/candidates/.../index.html) in a browser.
           4. Run promote for each pick, then dotnet test, then run supabase/levels.sql on the server.
-          5. Play the chapter.
-          6. Reorder levels by hand in campaign/chapters.json if needed.
+          5. Play the chapter, export the play records and run measure.
+          6. Reorder levels by hand in campaign/chapters.json by measure's pace if needed.
           7. To rework a level, retire it, then promote the new version.
         For a concept level, draw its file in src/MergedCells.Curation/concepts/, run concept <name> in place
         of generate, then carry on from step 3.
@@ -86,6 +91,7 @@ internal static class Program
             "concept" => WithWorkspace(root, workingFolder, workspace => ConceptCommand.Run(workspace, commandArgs)),
             "retire" => WithWorkspace(root, workingFolder, workspace => RetireCommand.Run(workspace, commandArgs)),
             "server-levels" => WithWorkspace(root, workingFolder, workspace => ServerLevelsCommand.Run(workspace, commandArgs)),
+            "measure" => WithWorkspace(root, workingFolder, workspace => MeasureCommand.Run(workspace, commandArgs)),
             _ => new CommandResult(CommandResult.UsageMistake, $"Unknown command \"{command}\".\n\n{HelpText}"),
         };
     }

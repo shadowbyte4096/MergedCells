@@ -110,7 +110,7 @@
     "nearOptimalExtraMoves": 2,
     "bruteForceLookahead": 3,
     "caps": { "awayMoves": 3, "greedyGap": 4, "decoys": 8, "nearOptimalRoutes": 100, "bruteForceExtraMoves": 5 },
-    "weights": { "awayMoves": 100, "greedyGap": 100, "decoys": 100, "nearOptimalRoutes": 100, "bruteForceExtraMoves": 100 },
+    "weights": { "awayMoves": 50, "greedyGap": 50, "decoys": 150, "nearOptimalRoutes": 150, "bruteForceExtraMoves": 100 },
     "modeWeights": {}
   },
   "climb": {
