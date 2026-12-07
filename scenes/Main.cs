@@ -99,6 +99,11 @@ public partial class Main : Node
             GetTree().Quit(1);
             throw;
         }
+        // Before any later build's gate can move, so a chapter open now stays open
+        if (SaveGameFile.Current.RememberOpened(Progress().OpenChapters.Count))
+        {
+            SaveGameFile.Save();
+        }
         WearCosmetics();
         ShowModeSelect();
         StartIntro();
@@ -525,7 +530,8 @@ public partial class Main : Node
         var openBefore = Progress().OpenChapters.Count;
         var finish = SaveGameFile.Current.RecordFinish(finished, moves, stars);
         var paid = Wallet.PayStars(finish);
-        if (finish.IsNewBest || paid > 0)
+        var opened = SaveGameFile.Current.RememberOpened(Progress().OpenChapters.Count);
+        if (finish.IsNewBest || paid > 0 || opened)
         {
             SaveGameFile.Save();
         }

@@ -78,6 +78,49 @@ public class SaveGameJsonTests
     // Version 9 (chunk 28) adds what the player owns and wears from the shop
     internal static string Valid9 => Valid8.Replace("\"version\":8", "\"version\":9")[..^1] + ",\"cosmetics\":" + CosmeticsSection + "}";
 
+    // Version 10 (chunk 21b) adds how many chapters the player has had open
+    internal static string Valid10 => Valid9.Replace("\"version\":9", "\"version\":10")[..^1] + ",\"openedChapters\":3}";
+
+    [Fact]
+    public void Version_10_save_reads_opened_chapters()
+    {
+        Assert.Equal(3, SaveGame.Parse(Valid10).OpenedChapters);
+    }
+
+    [Fact]
+    public void Version_9_save_reads_no_opened_chapters()
+    {
+        Assert.Equal(0, SaveGame.Parse(Valid9).OpenedChapters);
+    }
+
+    [Fact]
+    public void Version_10_save_without_opened_chapters_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid9.Replace("\"version\":9", "\"version\":10")));
+    }
+
+    [Fact]
+    public void Negative_opened_chapters_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid10.Replace("\"openedChapters\":3", "\"openedChapters\":-1")));
+    }
+
+    [Fact]
+    public void Null_opened_chapters_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid10.Replace("\"openedChapters\":3", "\"openedChapters\":null")));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Opened_chapters_round_trip(byte count)
+    {
+        var save = new SaveGame();
+        save.RememberOpened(count);
+
+        Assert.Equal(count, SaveGame.Parse(save.ToJson()).OpenedChapters);
+    }
+
     [Fact]
     public void Version_9_save_reads_what_is_owned()
     {
@@ -324,12 +367,12 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_9_without_the_version_3_keys()
+    public void Written_save_is_version_10_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
 
         Assert.Equal(
-            (9, false, false, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0),
+            (10, false, false, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
                 root.GetProperty("settings").TryGetProperty("recordPlayData", out _),
@@ -338,7 +381,8 @@ public class SaveGameJsonTests
                 root.GetProperty("consents").GetProperty("library").ValueKind,
                 root.GetProperty("player").ValueKind,
                 root.GetProperty("library").GetProperty("published").EnumerateObject().Count(),
-                root.GetProperty("infiniteBests").GetArrayLength()));
+                root.GetProperty("infiniteBests").GetArrayLength(),
+                root.GetProperty("openedChapters").GetInt32()));
     }
 
     [Fact]
@@ -684,8 +728,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("10.0", 10)]
-    [InlineData("10e0", 10)]
+    [InlineData("11.0", 11)]
+    [InlineData("11e0", 11)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

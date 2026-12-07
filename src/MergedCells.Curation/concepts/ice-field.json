@@ -1,0 +1,43 @@
+{
+  "chapter": 6,
+  "band": "insane",
+  "par": [6, 20],
+  "bends": false,
+  "twists": { "wallPercent": 7, "stickyPercent": 0, "trapPercent": 3, "teleporterPercent": 0 },
+  "maxWallRun": 1,
+  "candidates": 16,
+  "blocks": [
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A E A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A",
+    "A A A A A A A A A A A A A A A"
+  ],
+  "tiles": [
+    "s s s . . . . . . . . - . . .",
+    "s s s . . . . . . . . - . . .",
+    ". . . . . . . . . . . x # . .",
+    ". . . . . . . . . . . - - . .",
+    ". . . . . . . . . . . - . . .",
+    ". . . . . . . . . . . x # . .",
+    ". . . . . . . . . . . - - . .",
+    ". . . . . . . . . . . - . . .",
+    ". . . . . . . . . . . - # . .",
+    ". . . . . . . . . . . - - . .",
+    ". . . . . . . . . . . - . . .",
+    "- - - - - - - - - - - . - - -",
+    ". . . . . . . . . . . - . . .",
+    ". . . . . . . . . . . - . . .",
+    ". . . . . . . . . . . - . . ."
+  ]
+}

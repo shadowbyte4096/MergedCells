@@ -7,15 +7,26 @@ namespace MergedCells.Curation;
 
 internal sealed record PageLevel(Level Level, int Score);
 
-internal sealed record PageCandidate(string File, ClimbedMap Climbed, StarsConfig? Limits, string PromoteCommand, TwistChecks Checks);
+internal sealed record PageCandidate(string File, ClimbedMap Climbed, StarsConfig? Limits, string PromoteCommand, TwistChecks Checks, PageReach? Reach = null);
 
-// The per-twist checks a card shows, worked out once per hit: the trap squares and the pairs (by their place in the map's
-// order) whose removal alone changes nothing, measured against the metrics the climb already holds. A later per-twist row
-// is one more field here
-internal sealed record TwistChecks(IReadOnlyList<Cell> TrapsThatDontMatter, IReadOnlyList<int> PairsThatDontMatter)
+// The band a candidate aimed at, the band its score reached, whether it hit, and the star-limit rule of the band its
+// limits came from
+internal sealed record PageReach(string Aimed, string Reached, bool IsHit, int? OneStarExtraMoves);
+
+// The per-twist checks a card shows, worked out once per shown candidate: the trap squares and the pairs (by their place in
+// the map's order) whose removal alone changes nothing, and how much each kind matters, measured against the metrics the
+// climb already holds. A later per-twist row is one more field here
+internal sealed record TwistChecks(
+    IReadOnlyList<Cell> TrapsThatDontMatter,
+    IReadOnlyList<int> PairsThatDontMatter,
+    IReadOnlyList<(TwistKind Kind, int Changes)> ByKind)
 {
-    public static TwistChecks Of(Map map, DifficultyMetrics metrics, DifficultyRater rater) =>
-        new(TwistReliance.TrapsThatDontMatter(map, metrics, rater), TwistReliance.PairsThatDontMatter(map, metrics, rater));
+    // byKind, when the page already measured it for the chapter's floor
+    public static TwistChecks Of(Map map, DifficultyMetrics metrics, DifficultyRater rater, IReadOnlyList<(TwistKind Kind, int Changes)>? byKind = null) =>
+        new(
+            TwistReliance.TrapsThatDontMatter(map, metrics, rater),
+            TwistReliance.PairsThatDontMatter(map, metrics, rater),
+            byKind ?? TwistReliance.ByKind(map, metrics, rater));
 }
 
 // A concept batch's page shows the concept's name and its two layers as drawn
@@ -61,7 +72,8 @@ internal static class CandidatePage
         int climbs,
         IReadOnlyList<PageLevel> shipped,
         IReadOnlyList<PageCandidate> candidates,
-        PageConcept? concept = null)
+        PageConcept? concept = null,
+        bool keepsMisses = false)
     {
         var title = concept is null
             ? $"Chapter {chapter} · {Encode(band)} · seed {seed}"
@@ -77,7 +89,15 @@ internal static class CandidatePage
             page.Append($"<p class=\"recipe\">Skeleton (blocks, then tiles), {wallRun}:</p>\n")
                 .Append($"<pre>{Encode(string.Join("\n", concept.Blocks))}</pre>\n<pre>{Encode(string.Join("\n", concept.Tiles))}</pre>\n");
         }
-        page.Append($"<p class=\"recipe\">{candidates.Count} of {climbs} climbs hit the target.</p>\n");
+        var hits = candidates.Count(candidate => candidate.Reach?.IsHit ?? true);
+        // A miss can score inside the band it aimed at and still fall short of that band's bars
+        var shortOfBars = candidates.Count(candidate => candidate.Reach is { IsHit: false } reach && reach.Reached == reach.Aimed);
+        var missed = shortOfBars == 0
+            ? $"{candidates.Count - hits} more reached another band"
+            : $"{candidates.Count - hits - shortOfBars} more reached another band and {shortOfBars} more scored as {band} but missed its bars";
+        page.Append(keepsMisses
+            ? $"<p class=\"recipe\">{hits} of {climbs} climbs hit {Encode(band)}; {Encode(missed)}, all meeting the chapter's floor, hardest first.</p>\n"
+            : $"<p class=\"recipe\">{hits} of {climbs} climbs hit the target.</p>\n");
 
         page.Append("<h2>Already in the chapter</h2>\n<div class=\"shipped\">\n");
         foreach (var (level, score) in shipped)
@@ -120,15 +140,26 @@ internal static class CandidatePage
             rows.Add(("Pairs that matter", PairsThatMatter(map.Teleporters.Count, candidate.Checks.PairsThatDontMatter)));
             rows.Add(("Average pair distance", AverageDistance(map.Teleporters)));
         }
+        if (candidate.Checks.ByKind.Count > 0)
+        {
+            rows.Add(("Each kind", EachKind(candidate.Checks.ByKind)));
+        }
         var card = new StringBuilder("<div class=\"candidate\">\n")
             .Append($"<h3>{Encode(candidate.File)}</h3>\n{Picture(map, 320)}\n<table class=\"numbers\">\n");
         foreach (var (name, value) in rows)
         {
             card.Append($"<tr><td>{name}</td><td>{Encode(value)}</td></tr>\n");
         }
-        card.Append("</table>\n")
-            .Append($"<p class=\"note\">{Encode(Twists(map, solution.Par!.Value))}</p>\n")
-            .Append($"<p class=\"note\">{Encode(Limits(candidate.Limits, recipe, solution.Par!.Value))}</p>\n")
+        card.Append("</table>\n");
+        if (candidate.Reach is { } reach)
+        {
+            var note = reach.IsHit ? $"Band: {reach.Reached}."
+                : reach.Reached == reach.Aimed ? $"Scored as {reach.Aimed} but missed its bars."
+                : $"Aimed at {reach.Aimed}, reached {reach.Reached}.";
+            card.Append($"<p class=\"note\">{Encode(note)}</p>\n");
+        }
+        card.Append($"<p class=\"note\">{Encode(Twists(map, solution.Par!.Value))}</p>\n")
+            .Append($"<p class=\"note\">{Encode(Limits(candidate.Limits, candidate.Reach is { } reached ? reached.OneStarExtraMoves : recipe.OneStarExtraMoves, solution.Par!.Value))}</p>\n")
             .Append($"<pre>{Encode(candidate.PromoteCommand)}</pre>\n</div>\n");
         return card.ToString();
     }
@@ -164,6 +195,21 @@ internal static class CandidatePage
         var count = $"{Number(pairs - idle.Count)} of {Number(pairs)}";
         return idle.Count == 0 ? count : $"{count} (not {string.Join(", ", idle.Select(TeleporterLetters.For))})";
     }
+
+    // A new kind of twist adds its word here
+    private static readonly IReadOnlyDictionary<TwistKind, string> KindWords = new Dictionary<TwistKind, string>
+    {
+        [TwistKind.Walls] = "walls",
+        [TwistKind.Sticky] = "sticky squares",
+        [TwistKind.Traps] = "traps",
+        [TwistKind.Teleporters] = "pairs",
+    };
+
+    // "walls 2, traps 1, pairs 3": how many of the four measures change without each kind
+    public static string EachKind(IReadOnlyList<(TwistKind Kind, int Changes)> byKind) =>
+        string.Join(", ", byKind.Select(entry => $"{KindWord(entry.Kind)} {Number(entry.Changes)}"));
+
+    public static string KindWord(TwistKind kind) => KindWords[kind];
 
     // Rows plus columns between each pair's two squares, averaged
     private static string AverageDistance(IReadOnlyList<TeleporterPair> pairs) =>
@@ -202,11 +248,11 @@ internal static class CandidatePage
             : "Without the twists it can't be won.";
     }
 
-    private static string Limits(StarsConfig? limits, BandRecipe recipe, int par)
+    private static string Limits(StarsConfig? limits, int? oneStarExtraMoves, int par)
     {
         if (limits is null)
         {
-            return recipe.OneStarExtraMoves is null ? "Uses the chapter's star thresholds." : "No reachable star limits.";
+            return oneStarExtraMoves is null ? "Uses the chapter's star thresholds." : "No reachable star limits.";
         }
         return $"2 stars within par + {limits.TwoStarMinExtraMoves} ({par + limits.TwoStarMinExtraMoves} moves), "
             + $"1 star within par + {limits.OneStarMinExtraMoves} ({par + limits.OneStarMinExtraMoves} moves).";

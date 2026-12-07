@@ -15,6 +15,32 @@ public class RecipesTests
 
     private static string WithBand(string band) => Valid.Replace(Band, band);
 
+    private static string WithFloor(string floor) => Valid.Replace("\"bends\":false,", $"\"bends\":false,\"floor\":{floor},");
+
+    [Fact]
+    public void Chapter_floor_reads_its_minimums_and_reliance()
+    {
+        var floor = Recipes.Parse(WithFloor("""{"minimums":{"bruteForceExtraMoves":1},"minTwistReliance":2}""")).Chapters[1].Floor;
+
+        Assert.Equal((0, 100, (int?)1, 2), (floor!.MinScore, floor.MaxScore, floor.Minimums!.BruteForceExtraMoves, floor.MinTwistReliance));
+    }
+
+    [Fact]
+    public void Chapter_without_a_floor_reads_null()
+    {
+        Assert.Null(Recipes.Parse(Valid).Chapters[1].Floor);
+    }
+
+    [Theory]
+    [InlineData("""{"minimums":{"decoys":-1}}""", "chapters.1.floor.minimums.decoys")]
+    [InlineData("""{"minTwistReliance":-1}""", "chapters.1.floor.minTwistReliance")]
+    public void Floor_problem_names_its_key(string floor, string key)
+    {
+        var problem = Assert.Throws<JsonException>(() => Recipes.Parse(WithFloor(floor)));
+
+        Assert.Contains(key, problem.Message, StringComparison.Ordinal);
+    }
+
     public static TheoryData<string> InvalidTexts => new()
     {
         Valid[..^1] + ",\"extra\":1}",
@@ -44,6 +70,9 @@ public class RecipesTests
         WithBand(Band.Replace("\"maxScore\":10", "\"maxScore\":10,\"minimums\":{\"loops\":1}")),
         WithBand(Band.Replace("\"maxScore\":10", "\"maxScore\":10,\"minTwistReliance\":-1")),
         WithBand(Band.Replace("\"twists\":null,", "")),
+        WithFloor("""{"minimums":{"bruteForceExtraMoves":-1}}"""),
+        WithFloor("""{"minTwistReliance":-1}"""),
+        WithFloor("""{"minScore":20}"""),
         Valid.Replace("\"minRoutes\":10", "\"minRoutes\":0"),
         Valid.Replace("\"maxExtraMoves\":10", "\"maxExtraMoves\":21"),
         "null",

@@ -18,6 +18,9 @@ public sealed record LevelSelectConfig
     // The flick speed is measured over at least this much of the drag's end, so input noise between two events can't decide it
     public required double FlickSeconds { get; init; }
 
+    // Where a chapter's page opens: its current level's tile this far down the page's visible height, as a percentage
+    public required float CurrentTilePercent { get; init; }
+
     public void CheckRanges()
     {
         if (!double.IsFinite(PageSeconds) || PageSeconds <= 0)
@@ -39,6 +42,10 @@ public sealed record LevelSelectConfig
         if (!double.IsFinite(FlickSeconds) || FlickSeconds <= 0)
         {
             throw new ArgumentOutOfRangeException("levelSelect.flickSeconds", FlickSeconds, "Must be positive.");
+        }
+        if (!(CurrentTilePercent >= 0 && CurrentTilePercent <= 100))
+        {
+            throw new ArgumentOutOfRangeException("levelSelect.currentTilePercent", CurrentTilePercent, "Must be from 0 to 100.");
         }
     }
 }

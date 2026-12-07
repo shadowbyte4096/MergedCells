@@ -11,19 +11,21 @@ public sealed class CampaignProgress
     private readonly Dictionary<int, int?> starsById;
     private readonly Dictionary<int, int> gateByChapter;
 
-    private CampaignProgress(Campaign campaign, Dictionary<int, int?> starsById, Dictionary<int, int> gateByChapter)
+    private CampaignProgress(Campaign campaign, Dictionary<int, int?> starsById, Dictionary<int, int> gateByChapter, int remembered)
     {
         this.campaign = campaign;
         this.starsById = starsById;
         this.gateByChapter = gateByChapter;
         TotalStars = starsById.Values.Sum(stars => stars ?? 0);
-        OpenChapters = campaign.Chapters.TakeWhile(chapter => gateByChapter[chapter.Number] <= TotalStars).ToArray();
+        OpenChapters = campaign.Chapters
+            .TakeWhile((chapter, index) => index < remembered || gateByChapter[chapter.Number] <= TotalStars)
+            .ToArray();
     }
 
     public int TotalStars { get; }
 
     // Always the first few chapters: a chapter opens only once the one before it has, as a chapter's own gate
-    // percentage can make its gate lower than an earlier one's
+    // percentage can make its gate lower than an earlier one's. Chapters the save remembers opening stay open
     public IReadOnlyList<Chapter> OpenChapters { get; }
 
     public Chapter Furthest => OpenChapters[^1];
@@ -62,7 +64,7 @@ public sealed class CampaignProgress
             }
             earlierLevels += chapter.Levels.Count;
         }
-        return new CampaignProgress(campaign, starsById, gateByChapter);
+        return new CampaignProgress(campaign, starsById, gateByChapter, save.OpenedChapters);
     }
 
     private static void CheckPercent(int percent, string name)

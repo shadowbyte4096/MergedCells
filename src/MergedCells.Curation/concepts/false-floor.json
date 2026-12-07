@@ -1,0 +1,29 @@
+{
+  "chapter": 6,
+  "band": "medium",
+  "par": [3, 12],
+  "bends": true,
+  "twists": { "wallPercent": 4, "stickyPercent": 0, "trapPercent": 3, "teleporterPercent": 0 },
+  "maxWallRun": null,
+  "candidates": 20,
+  "blocks": [
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . A A A A A .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . E ."
+  ],
+  "tiles": [
+    "s s . . . . . .",
+    "s s . . . . . .",
+    ". . . . . . . .",
+    ". . - - - - x #",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . ."
+  ]
+}

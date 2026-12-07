@@ -72,6 +72,38 @@ public class CandidatePageTests
         Assert.Contains("&lt;Odd&gt;", page, StringComparison.Ordinal);
     }
 
+    // Level 26 (a wall at [0, 3]) with a trap at [1, 4] and a pair between [1, 0] and [0, 4]
+    private static Map EveryKind()
+    {
+        var wall = FixtureLevels.ById(26).Map;
+        var tiles = wall.TileGrid();
+        tiles[1, 4] = Tile.Trap;
+        return Map.Create(wall.RegionGrid(), wall.Start, wall.End, tiles, [new TeleporterPair(new(1, 0), new(0, 4))]);
+    }
+
+    [Fact(Timeout = 10_000)]
+    public async Task Map_with_twists_shows_each_kind()
+    {
+        var map = EveryKind();
+        var rater = new DifficultyRater(DifficultyConfigs.With());
+        var byKind = TwistReliance.ByKind(map, rater.Measure(map)!, rater).ToDictionary(entry => entry.Kind, entry => entry.Changes);
+
+        var page = await Task.Run(() => PageOf(map), TestContext.Current.CancellationToken);
+
+        Assert.Contains(
+            $"<tr><td>Each kind</td><td>walls {byKind[TwistKind.Walls]}, traps {byKind[TwistKind.Traps]}, pairs {byKind[TwistKind.Teleporters]}</td></tr>",
+            page,
+            StringComparison.Ordinal);
+    }
+
+    [Fact(Timeout = 10_000)]
+    public async Task Map_without_twists_has_no_kind_row()
+    {
+        var page = await Task.Run(() => PageOf(TestMaps.Example()), TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain("Each kind", page, StringComparison.Ordinal);
+    }
+
     private static readonly PageConcept Gap = new("the-gap", 1, ["A A E", ". . .", ". . ."], ["S . -", "# . #", ". . ."]);
 
     [Theory(Timeout = 10_000)]
@@ -152,6 +184,61 @@ public class CandidatePageTests
     public void Card_has_no_pair_rows_for_a_map_without_pairs(string row)
     {
         Assert.DoesNotContain(row, PageOf(TestMaps.Example()), StringComparison.Ordinal);
+    }
+
+    // A page that keeps near misses, with one card for the example map per reach
+    private static string MissesPage(int climbs, params PageReach[] reaches)
+    {
+        var map = TestMaps.Example();
+        var rater = new DifficultyRater(DifficultyConfigs.With());
+        var metrics = rater.Measure(map)!;
+        var climbed = new ClimbedMap(map, Solver.Solve(map), metrics, rater.Score(metrics, DifficultyMode.Campaign), null, 0);
+        var checks = TwistChecks.Of(map, metrics, rater);
+        var candidates = reaches.Select((reach, i) => new PageCandidate($"c{i + 1}.json", climbed, null, $"promote c{i + 1}.json", checks, reach)).ToArray();
+        return CandidatePage.Write(1, "hard", Band, 1, climbs, [], candidates, keepsMisses: true);
+    }
+
+    private static readonly PageReach Hit = new("hard", "hard", true, 2);
+
+    private static readonly PageReach OtherBand = new("hard", "extreme", false, 2);
+
+    private static readonly PageReach ShortOfBars = new("hard", "hard", false, 2);
+
+    [Theory]
+    [AutoData]
+    public void A_miss_scored_in_its_aimed_band_says_it_missed_the_band_s_bars(byte extra)
+    {
+        var page = MissesPage(1 + extra, ShortOfBars);
+
+        Assert.Equal(
+            (true, false),
+            (page.Contains("Scored as hard but missed its bars.", StringComparison.Ordinal), page.Contains("Aimed at hard", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Header_counts_misses_short_of_the_bars_apart_from_misses_in_another_band(byte extra)
+    {
+        var climbs = 4 + extra;
+
+        var page = MissesPage(climbs, Hit, OtherBand, ShortOfBars, ShortOfBars);
+
+        Assert.Contains(
+            $"1 of {climbs} climbs hit hard; 1 more reached another band and 2 more scored as hard but missed its bars, all meeting the chapter's floor, hardest first.",
+            page,
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [AutoData]
+    public void Header_without_misses_short_of_the_bars_counts_only_other_bands(byte extra)
+    {
+        var climbs = 2 + extra;
+
+        var page = MissesPage(climbs, Hit, OtherBand);
+
+        Assert.Contains(
+            $"1 of {climbs} climbs hit hard; 1 more reached another band, all meeting the chapter's floor, hardest first.", page, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -13,6 +13,7 @@ public class PageDragTests
         EdgePercent = 25,
         FlickSpeed = 700,
         FlickSeconds = 0.05,
+        CurrentTilePercent = 33,
     };
 
     private static readonly PageEdges BothNeighbours = new(720, true, true);

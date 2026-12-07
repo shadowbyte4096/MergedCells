@@ -17,6 +17,53 @@ public class TwistRelianceTests
         Assert.Equal(0, TwistReliance.Of(Example(), Rater));
     }
 
+    // Level 26 (2×5, a wall at [0, 3]) with a trap at [1, 4] and a pair between [1, 0] and [0, 4]: still won by Right, Down
+    private static Map EveryKind()
+    {
+        var wall = Shipped(26).Map;
+        var tiles = wall.TileGrid();
+        tiles[1, 4] = Tile.Trap;
+        return Map.Create(wall.RegionGrid(), wall.Start, wall.End, tiles, [new TeleporterPair(new(1, 0), new(0, 4))]);
+    }
+
+    private static IReadOnlyList<(TwistKind Kind, int Changes)> ByKind(Map map) => TwistReliance.ByKind(map, Rater.Measure(map)!, Rater);
+
+    [Fact]
+    public void By_kind_lists_each_kind_on_the_map_in_order()
+    {
+        Assert.Equal([TwistKind.Walls, TwistKind.Traps, TwistKind.Teleporters], ByKind(EveryKind()).Select(entry => entry.Kind));
+    }
+
+    [Fact]
+    public void By_kind_is_empty_without_twists()
+    {
+        Assert.Empty(ByKind(Example()));
+    }
+
+    [Fact]
+    public void By_kind_counts_most_when_the_map_cannot_be_won_without_a_kind()
+    {
+        Assert.Equal([(TwistKind.Walls, TwistReliance.Most)], ByKind(Ring(Walls(3, 3, (0, 2)))));
+    }
+
+    [Theory]
+    [InlineData(26)]
+    [InlineData(32)]
+    public void Reliance_is_the_least_by_kind(int id)
+    {
+        var map = Shipped(id).Map;
+
+        Assert.Equal(ByKind(map).Min(entry => entry.Changes), TwistReliance.Of(map, Rater));
+    }
+
+    [Fact]
+    public void Reliance_of_every_kind_is_the_least_by_kind()
+    {
+        var map = EveryKind();
+
+        Assert.Equal(ByKind(map).Min(entry => entry.Changes), TwistReliance.Of(map, Rater));
+    }
+
     // Wall: par 2, and 3 without the wall (par changes). Teleport: par 2, and 4 without the pair (par changes)
     [Theory]
     [InlineData(26, 1)]

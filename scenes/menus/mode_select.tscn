@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/settings/settings_sheet.tscn" id="6_sheet"]
 [ext_resource type="PackedScene" path="res://scenes/settings/consent_sheet.tscn" id="7_ask"]
 [ext_resource type="Script" path="res://scenes/play/CoinView.cs" id="8_coin"]
+[ext_resource type="Texture2D" path="res://themes/icons/discord-symbol-blurple.svg" id="9_discord"]
 
 [node name="ModeSelect" type="CanvasLayer"]
 script = ExtResource("1_mode")
@@ -159,6 +160,16 @@ size_flags_horizontal = 4
 focus_mode = 0
 theme_type_variation = &"CaptionButton"
 text = "Credits"
+
+[node name="Discord" type="TextureButton" parent="Root/BottomBar"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+focus_mode = 0
+texture_normal = ExtResource("9_discord")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Settings" parent="Root" instance=ExtResource("6_sheet")]
 layout_mode = 1

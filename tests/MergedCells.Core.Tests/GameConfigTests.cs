@@ -10,7 +10,7 @@ public class GameConfigTests
     private const string CameraGroup =
         """{"readableSquareSize":1,"closestSquareSize":1,"followZonePercent":1,"glideSeconds":1,"openingSeconds":1,"openingHoldSeconds":1,"zoomStep":1,"gestureSlop":1,"pointerFadeSeconds":1}""";
 
-    private const string LevelSelectGroup = """{"pageSeconds":1,"turnPercent":1,"edgePercent":1,"flickSpeed":1,"flickSeconds":1}""";
+    private const string LevelSelectGroup = """{"pageSeconds":1,"turnPercent":1,"edgePercent":1,"flickSpeed":1,"flickSeconds":1,"currentTilePercent":1}""";
 
     private const string StarsGroup =
         """{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1}""";
@@ -270,6 +270,7 @@ public class GameConfigTests
         Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace("\"edgePercent\":1,", "")),
         Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace(",\"flickSpeed\":1", "")),
         Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace(",\"flickSeconds\":1", "")),
+        Valid.Replace(LevelSelectGroup, LevelSelectGroup.Replace(",\"currentTilePercent\":1", "")),
         Valid.Replace(""","intro":""" + IntroGroup, ""),
         Valid.Replace(IntroGroup, IntroGroup.Replace("}", ",\"extra\":1}")),
         Valid.Replace(IntroGroup, IntroGroup.Replace("\"openSeconds\":1,", "")),
@@ -328,16 +329,16 @@ public class GameConfigTests
 
     [Theory]
     [AutoData]
-    public void Parse_reads_the_level_select_group(byte seconds, byte turn, byte edge, ushort flick, byte hold)
+    public void Parse_reads_the_level_select_group(byte seconds, byte turn, byte edge, ushort flick, byte hold, byte tile)
     {
         var config = GameConfig.Parse(ConfigText(levelSelect: string.Create(
             CultureInfo.InvariantCulture,
-            $$"""{"pageSeconds":{{seconds / 10.0}},"turnPercent":{{turn}},"edgePercent":{{edge}},"flickSpeed":{{flick}},"flickSeconds":{{hold / 100.0}}}""")));
+            $$"""{"pageSeconds":{{seconds / 10.0}},"turnPercent":{{turn}},"edgePercent":{{edge}},"flickSpeed":{{flick}},"flickSeconds":{{hold / 100.0}},"currentTilePercent":{{tile}}}""")));
         var group = config.LevelSelect;
 
         Assert.Equal(
-            (seconds / 10.0, (float)turn, (float)edge, (float)flick, hold / 100.0),
-            (group.PageSeconds, group.TurnPercent, group.EdgePercent, group.FlickSpeed, group.FlickSeconds));
+            (seconds / 10.0, (float)turn, (float)edge, (float)flick, hold / 100.0, (float)tile),
+            (group.PageSeconds, group.TurnPercent, group.EdgePercent, group.FlickSpeed, group.FlickSeconds, group.CurrentTilePercent));
     }
 
     [Theory]
@@ -351,6 +352,9 @@ public class GameConfigTests
     [InlineData("flickSpeed", double.PositiveInfinity)]
     [InlineData("flickSeconds", 0)]
     [InlineData("flickSeconds", double.NaN)]
+    [InlineData("currentTilePercent", -1)]
+    [InlineData("currentTilePercent", 101)]
+    [InlineData("currentTilePercent", double.NaN)]
     public void Level_select_config_out_of_range_is_refused(string key, double value)
     {
         var levelSelect = new LevelSelectConfig
@@ -360,6 +364,7 @@ public class GameConfigTests
             EdgePercent = key == "edgePercent" ? (float)value : 25,
             FlickSpeed = key == "flickSpeed" ? (float)value : 700,
             FlickSeconds = key == "flickSeconds" ? value : 0.05,
+            CurrentTilePercent = key == "currentTilePercent" ? (float)value : 33,
         };
 
         Assert.Equal("levelSelect." + key, Assert.Throws<ArgumentOutOfRangeException>(levelSelect.CheckRanges).ParamName);

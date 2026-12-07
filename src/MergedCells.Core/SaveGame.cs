@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -119,6 +119,27 @@ public sealed class SaveGame
             throw new ArgumentException($"\"{id}\" isn't owned, so it can't be chosen.", nameof(id));
         }
         return id;
+    }
+
+    /// <summary>
+    /// How many chapters, from chapter 1, the player has had open (since version 10). A chapter once open stays open
+    /// when a later build raises its gate. A count, so it assumes chapters are only ever added at the end.
+    /// </summary>
+    public int OpenedChapters { get; private set; }
+
+    /// <summary>
+    /// Raises <see cref="OpenedChapters"/> to <paramref name="count"/> when that's more, and says whether it changed; it
+    /// never lowers it. Throws <see cref="ArgumentOutOfRangeException"/> for a negative count.
+    /// </summary>
+    public bool RememberOpened(int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        if (count <= OpenedChapters)
+        {
+            return false;
+        }
+        OpenedChapters = count;
+        return true;
     }
 
     /// <summary>The personal bests for one infinite choice, or null when no run at it has raised any (since version 7).</summary>
@@ -386,6 +407,7 @@ public sealed class SaveGame
         keys.Require(keys.Root, "infiniteBests", 7);
         keys.Require(keys.Root, "coins", 8);
         keys.Require(keys.Root, "cosmetics", 9);
+        keys.Require(keys.Root, "openedChapters", 10);
         if (keys.Number >= 4)
         {
             keys.Require(keys.Consents, "library", 6);
@@ -430,6 +452,15 @@ public sealed class SaveGame
         if (keys.Number >= 9)
         {
             ReadCosmetics(save, file.Cosmetics ?? throw new JsonException("The save's \"cosmetics\" is null."));
+        }
+        if (keys.Number >= 10)
+        {
+            var opened = file.OpenedChapters ?? throw new JsonException("The save's \"openedChapters\" is null.");
+            if (opened < 0)
+            {
+                throw new JsonException($"The save's \"openedChapters\" is {opened}; it must be at least 0.");
+            }
+            save.OpenedChapters = opened;
         }
         return save;
     }
@@ -684,6 +715,7 @@ public sealed class SaveGame
                 Theme = chosenTheme,
                 Look = chosenLook,
             },
+            OpenedChapters = OpenedChapters,
         };
         return JsonSerializer.Serialize(file, SaveJsonContext.Default.SaveJson) + "\n";
     }
@@ -802,6 +834,9 @@ internal sealed record SaveJson
 
     // Since version 9 (chunk 28)
     public CosmeticsSaveJson? Cosmetics { get; init; }
+
+    // Since version 10 (chunk 21b)
+    public int? OpenedChapters { get; init; }
 }
 
 internal sealed record CosmeticsSaveJson

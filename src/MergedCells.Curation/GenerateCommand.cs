@@ -75,6 +75,7 @@ internal static class GenerateCommand
             seed,
             batch,
             null,
+            null,
             "loosen the band's target in src/MergedCells.Curation/recipes.json");
     }
 }

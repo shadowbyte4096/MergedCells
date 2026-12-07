@@ -1,5 +1,14 @@
 namespace MergedCells.Core;
 
+// The kinds of twist reliance measures, in the order it takes them off
+internal enum TwistKind
+{
+    Walls,
+    Sticky,
+    Traps,
+    Teleporters,
+}
+
 /// <summary>
 /// How much a map's twists matter. A twist earns its place when taking its kind off, with everything else staying,
 /// changes what the map feels like: par, the decoys on the best route, the moves a brute-force player wastes, or the
@@ -29,26 +38,29 @@ public static class TwistReliance
     }
 
     // For the climber, which has already measured the map
-    internal static int Of(Map map, DifficultyMetrics metrics, DifficultyRater rater)
+    internal static int Of(Map map, DifficultyMetrics metrics, DifficultyRater rater) => Least(ByKind(map, metrics, rater));
+
+    // The reliance from ByKind's list: the least over the kinds, 0 with none
+    internal static int Least(IReadOnlyList<(TwistKind Kind, int Changes)> byKind) =>
+        byKind.Count == 0 ? 0 : byKind.Min(entry => entry.Changes);
+
+    // Each kind on the map, in TwistKind's order, with how many of the four measures change when that kind alone is taken off
+    internal static IReadOnlyList<(TwistKind Kind, int Changes)> ByKind(Map map, DifficultyMetrics metrics, DifficultyRater rater)
     {
         var tiles = map.TileGrid();
-        var without = new List<Map>();
-        foreach (var tile in new[] { Tile.Wall, Tile.Sticky, Tile.Trap })
+        var without = new List<(TwistKind Kind, Map Map)>();
+        foreach (var (kind, tile) in new[] { (TwistKind.Walls, Tile.Wall), (TwistKind.Sticky, Tile.Sticky), (TwistKind.Traps, Tile.Trap) })
         {
             if (Contains(tiles, tile))
             {
-                without.Add(WithoutTile(map, tile));
+                without.Add((kind, WithoutTile(map, tile)));
             }
         }
         if (map.Teleporters.Count > 0)
         {
-            without.Add(Map.Create(map.RegionGrid(), map.Start, map.End, map.HasTiles ? map.TileGrid() : null));
+            without.Add((TwistKind.Teleporters, Map.Create(map.RegionGrid(), map.Start, map.End, map.HasTiles ? map.TileGrid() : null)));
         }
-        if (without.Count == 0)
-        {
-            return 0;
-        }
-        return without.Min(plain => rater.Measure(plain) is { } other ? Changes(metrics, other) : Most);
+        return without.Select(entry => (entry.Kind, rater.Measure(entry.Map) is { } other ? Changes(metrics, other) : Most)).ToArray();
     }
 
     // The traps, in reading order, that change none of par, decoys, brute-force excess and away moves when that one square

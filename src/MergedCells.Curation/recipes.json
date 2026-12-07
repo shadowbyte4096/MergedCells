@@ -57,8 +57,9 @@
       }
     },
     "6": {
-      "name": "Combination 1",
+      "name": "Mixed twists",
       "bends": true,
+      "floor": { "minimums": { "bruteForceExtraMoves": 1 }, "minTwistReliance": 1 },
       "bands": {
         "easy": { "sizes": [9, 11], "par": [3, 10], "twists": { "wallPercent": 6, "stickyPercent": 0, "trapPercent": 3, "teleporterPercent": 0 }, "candidates": 20, "oneStarExtraMoves": null, "target": { "minScore": 0, "maxScore": 19, "minTwistReliance": 1 } },
         "medium": { "sizes": [11, 13], "par": [6, 16], "twists": { "wallPercent": 6, "stickyPercent": 0, "trapPercent": 3, "teleporterPercent": 0 }, "candidates": 20, "oneStarExtraMoves": 2, "target": { "minScore": 20, "maxScore": 39, "minimums": { "bruteForceExtraMoves": 2 }, "minTwistReliance": 1 } },

@@ -20,6 +20,11 @@ internal static class Program
               layer fixes blocks (a letter each, E the end, . free) and its "tiles" layer fixes walls (#) and
               traps (x), with - for nothing, . where the tool may add twists, and S for the start or s for
               squares the start may use.
+          code <share code> --chapter <n>
+              Turns a level someone sent or published (its MC1- share code, even inside a longer message: quote
+              it) into a level file under builds/candidates/codes/, after checking it can be won and has no
+              looping slide or dead end, and prints its score, its band in that chapter's recipe and the promote
+              command.
           promote <candidate file> --name "<name>" [--after <id>] [--band <band>]
               Makes the candidate a level file under its chapter's next ID (chapter 3's are 3001 to 3999),
               adds it to its chapter in campaign/chapters.json (at the end, or after level <id>) and sets its
@@ -51,6 +56,7 @@ internal static class Program
           7. To rework a level, retire it, then promote the new version.
         For a concept level, draw its file in src/MergedCells.Curation/concepts/, run concept <name> in place
         of generate, then carry on from step 3.
+        For a level someone sent or published, run code <share code> --chapter <n>, then carry on from step 4.
 
         """;
 
@@ -88,6 +94,7 @@ internal static class Program
             "help" => new CommandResult(CommandResult.Done, HelpText),
             "generate" => WithWorkspace(root, workingFolder, workspace => GenerateCommand.Run(workspace, commandArgs)),
             "promote" => WithWorkspace(root, workingFolder, workspace => PromoteCommand.Run(workspace, commandArgs)),
+            "code" => WithWorkspace(root, workingFolder, workspace => CodeCommand.Run(workspace, commandArgs)),
             "concept" => WithWorkspace(root, workingFolder, workspace => ConceptCommand.Run(workspace, commandArgs)),
             "retire" => WithWorkspace(root, workingFolder, workspace => RetireCommand.Run(workspace, commandArgs)),
             "server-levels" => WithWorkspace(root, workingFolder, workspace => ServerLevelsCommand.Run(workspace, commandArgs)),

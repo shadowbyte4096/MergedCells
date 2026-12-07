@@ -254,4 +254,36 @@ public class SaveGameTests
         Assert.Throws<ArgumentOutOfRangeException>(() => save.RecordFinish(level, 2, Shipped));
         Assert.Null(save.BestMoves(level));
     }
+
+    [Fact]
+    public void Remember_opened_raises_and_says_so()
+    {
+        var save = new SaveGame();
+
+        Assert.Equal((true, 2), (save.RememberOpened(2), save.OpenedChapters));
+    }
+
+    [Fact]
+    public void Remember_opened_never_lowers()
+    {
+        var save = new SaveGame();
+        save.RememberOpened(2);
+
+        Assert.Equal((false, 2), (save.RememberOpened(1), save.OpenedChapters));
+    }
+
+    [Fact]
+    public void Remember_opened_the_same_count_says_nothing_changed()
+    {
+        var save = new SaveGame();
+        save.RememberOpened(2);
+
+        Assert.False(save.RememberOpened(2));
+    }
+
+    [Fact]
+    public void Remember_opened_rejects_a_negative_count()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SaveGame().RememberOpened(-1));
+    }
 }

@@ -65,6 +65,19 @@ public sealed class GenerateCommandTests : IDisposable
         Assert.Equal(["c1.json"], Candidates());
     }
 
+    // A floor every map meets and a band no 5x5 map reaches: floors are for concept pages, so nothing shows
+    [Fact(Timeout = 60_000)]
+    public async Task With_a_chapter_floor_only_hits_show()
+    {
+        temp.WriteRecipes(TinyRecipe
+            .Replace("\"bends\":false,", "\"bends\":false,\"floor\":{\"minimums\":{\"bruteForceExtraMoves\":0}},", StringComparison.Ordinal)
+            .Replace("\"maxScore\":100}}", "\"maxScore\":100}},\"top\":{\"sizes\":[5,5],\"par\":[2,4],\"twists\":null,\"candidates\":1,\"oneStarExtraMoves\":2,\"target\":{\"minScore\":100,\"maxScore\":100}}", StringComparison.Ordinal));
+
+        await Task.Run(() => Generate("1", "top"), TestContext.Current.CancellationToken);
+
+        Assert.Empty(Directory.GetFiles(Path.Combine(temp.Workspace.CandidatesFolder, "chapter-1-top-seed-1"), "c*.json"));
+    }
+
     [Fact(Timeout = 30_000)]
     public async Task Rerun_keeps_other_files_in_the_folder()
     {

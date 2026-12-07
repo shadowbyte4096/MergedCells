@@ -13,8 +13,9 @@ internal sealed record RecipeFile(StarLimitRecipe StarLimits, IReadOnlyDictionar
 // looking up to MaxExtraMoves past par
 internal sealed record StarLimitRecipe(int MinRoutes, int MaxExtraMoves);
 
-// Name is used only when promote starts the chapter in chapters.json
-internal sealed record ChapterRecipe(string Name, bool Bends, IReadOnlyDictionary<string, BandRecipe> Bands);
+// Name is used only when promote starts the chapter in chapters.json. Floor, when given, is what a concept climb that
+// missed its band must still meet to show on the page (a score of 0 to 100, so only its minimums and reliance count)
+internal sealed record ChapterRecipe(string Name, bool Bends, IReadOnlyDictionary<string, BandRecipe> Bands, DifficultyTarget? Floor);
 
 // OneStarExtraMoves null leaves a promoted level on its chapter's star thresholds
 internal sealed record BandRecipe(
@@ -69,7 +70,13 @@ internal static class Recipes
             Require(BandName.IsMatch(bandName), bandPath, "needs a name of lowercase words joined by hyphens, such as \"hard\" or \"last-one\"");
             bands[bandName] = Band(band ?? throw Problem(bandPath, "is null"), bandPath);
         }
-        return new ChapterRecipe(name, chapter.Bends, bands);
+        DifficultyTarget? floor = null;
+        if (chapter.Floor is { } given)
+        {
+            Require(given.MinTwistReliance >= 0, $"{path}.floor.minTwistReliance", "must be at least 0");
+            floor = new DifficultyTarget(0, 100, Minimums(given.Minimums, $"{path}.floor"), given.MinTwistReliance);
+        }
+        return new ChapterRecipe(name, chapter.Bends, bands, floor);
     }
 
     private static BandRecipe Band(RecipeBandJson band, string path)
@@ -104,19 +111,23 @@ internal static class Recipes
         Require(target.MinScore is >= 0 and <= 100, $"{path}.minScore", "must be from 0 to 100");
         Require(target.MaxScore >= target.MinScore && target.MaxScore <= 100, $"{path}.maxScore", "must be from minScore to 100");
         Require(target.MinTwistReliance >= 0, $"{path}.minTwistReliance", "must be at least 0");
-        MetricMinimums? minimums = null;
-        if (target.Minimums is { } given)
+        return new DifficultyTarget(target.MinScore, target.MaxScore, Minimums(target.Minimums, path), target.MinTwistReliance);
+    }
+
+    private static MetricMinimums? Minimums(RecipeMinimumsJson? given, string path)
+    {
+        if (given is null)
         {
-            foreach (var (least, key) in new[]
-            {
-                ((long?)given.AwayMoves, "awayMoves"), (given.GreedyGap, "greedyGap"), (given.Decoys, "decoys"), (given.NearOptimalRoutes, "nearOptimalRoutes"), (given.BruteForceExtraMoves, "bruteForceExtraMoves"),
-            })
-            {
-                Require(least is null or >= 0, $"{path}.minimums.{key}", "must be at least 0");
-            }
-            minimums = new MetricMinimums(given.AwayMoves, given.GreedyGap, given.Decoys, given.NearOptimalRoutes, given.BruteForceExtraMoves);
+            return null;
         }
-        return new DifficultyTarget(target.MinScore, target.MaxScore, minimums, target.MinTwistReliance);
+        foreach (var (least, key) in new[]
+        {
+            ((long?)given.AwayMoves, "awayMoves"), (given.GreedyGap, "greedyGap"), (given.Decoys, "decoys"), (given.NearOptimalRoutes, "nearOptimalRoutes"), (given.BruteForceExtraMoves, "bruteForceExtraMoves"),
+        })
+        {
+            Require(least is null or >= 0, $"{path}.minimums.{key}", "must be at least 0");
+        }
+        return new MetricMinimums(given.AwayMoves, given.GreedyGap, given.Decoys, given.NearOptimalRoutes, given.BruteForceExtraMoves);
     }
 
     private static void Require(bool holds, string path, string rule)
@@ -151,6 +162,15 @@ internal sealed record RecipeChapterJson
     public required bool Bends { get; init; }
 
     public required Dictionary<string, RecipeBandJson> Bands { get; init; }
+
+    public RecipeFloorJson? Floor { get; init; }
+}
+
+internal sealed record RecipeFloorJson
+{
+    public RecipeMinimumsJson? Minimums { get; init; }
+
+    public int MinTwistReliance { get; init; }
 }
 
 internal sealed record RecipeBandJson

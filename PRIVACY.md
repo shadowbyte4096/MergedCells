@@ -68,7 +68,7 @@ If you send the developer a level for the game (see "Sending a level for the gam
 
 ## Discord
 
-Settings and the level library have a link to the game's Discord server. Tapping it opens Discord or your browser. The game sends nothing to Discord, and nothing about you goes with the link. Discord is run under its own [privacy policy](https://discord.com/privacy) and terms, and it's for people aged 13 and over (older in some countries). Anything you post in the server is seen by the developer, the server's moderators and its other members. A level you send the developer there is kept as "Sending a level for the game" says.
+The main screen (Discord's logo, bottom right), settings and the level library have a link to the game's Discord server. Tapping it opens Discord or your browser. The game sends nothing to Discord, and nothing about you goes with the link. Discord is run under its own [privacy policy](https://discord.com/privacy) and terms, and it's for people aged 13 and over (older in some countries). Anything you post in the server is seen by the developer, the server's moderators and its other members. A level you send the developer there is kept as "Sending a level for the game" says.
 
 ## Your random player ID
 

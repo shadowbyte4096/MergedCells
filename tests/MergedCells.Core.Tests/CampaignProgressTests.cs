@@ -1,3 +1,5 @@
+using AutoFixture.Xunit3;
+
 namespace MergedCells.Core.Tests;
 
 // Par 3 with the shipped thresholds: 3 moves earn 3 stars, 4–5 earn 2, 6–7 earn 1, 8 or more earn 0
@@ -129,6 +131,38 @@ public class CampaignProgressTests
         var progress = CampaignProgress.Of(campaign, Finished(campaign, (1, 3), (2, 6)), Config());
 
         Assert.Equal((4, true, 2), (progress.TotalStars, progress.IsOpen(campaign.Chapters[1]), progress.Furthest.Number));
+    }
+
+    [Fact]
+    public void Remembered_chapter_stays_open_when_its_gate_is_no_longer_met()
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.RememberOpened(2);
+
+        Assert.Equal("1,2", Numbers(CampaignProgress.Of(campaign, save, Config()).OpenChapters));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Remembered_count_beyond_the_campaign_opens_every_chapter(byte extra)
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.RememberOpened(campaign.Chapters.Count + 1 + extra);
+
+        Assert.Equal("1,2,3", Numbers(CampaignProgress.Of(campaign, save, Config()).OpenChapters));
+    }
+
+    // 3 + 3 + 2 stars reach chapter 3's gate of 7 at 55%
+    [Fact]
+    public void Gates_open_beyond_a_smaller_remembered_count()
+    {
+        var campaign = Campaign();
+        var save = Finished(campaign, (1, 3), (2, 3), (3, 4));
+        save.RememberOpened(1);
+
+        Assert.Equal("1,2,3", Numbers(CampaignProgress.Of(campaign, save, Config()).OpenChapters));
     }
 
     [Fact]
@@ -275,6 +309,18 @@ public class CampaignProgressTests
         var progress = CampaignProgress.Of(campaign, new SaveGame(), config);
 
         Assert.Equal((false, "1"), (progress.IsOpen(campaign.Chapters[2]), Numbers(progress.OpenChapters)));
+    }
+
+    // Chapter 2's gate is 6 and chapter 3's 0: the remembered chapter 2 is open, so chapter 3's met gate opens it
+    [Fact]
+    public void A_lower_gate_after_the_remembered_chapters_opens_its_chapter()
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.RememberOpened(2);
+        var config = Config(55, chapterGatePercent: new Dictionary<int, int> { [2] = 100, [3] = 0 });
+
+        Assert.Equal("1,2,3", Numbers(CampaignProgress.Of(campaign, save, config).OpenChapters));
     }
 
     [Theory]

@@ -86,6 +86,7 @@ internal static class ConceptCommand
             seed,
             batch,
             new PageConcept(name, concept.MaxWallRun, concept.Blocks, concept.Tiles),
+            chapter.Floor,
             $"change the skeleton or the par range in src/MergedCells.Curation/concepts/{name}.json");
     }
 }

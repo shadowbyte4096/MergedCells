@@ -30,13 +30,107 @@ public sealed class ConceptCommandTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
-    private void WriteConcept(string name, int chapter, string band)
+    private void WriteConcept(string name, int chapter, string band, string[]? tiles = null)
     {
         Directory.CreateDirectory(temp.Workspace.ConceptsFolder);
         static string Layer(string[] rows) => "[" + string.Join(", ", rows.Select(row => $"\"{row}\"")) + "]";
         File.WriteAllText(
             Path.Combine(temp.Workspace.ConceptsFolder, $"{name}.json"),
-            $$"""{"chapter": {{chapter}}, "band": "{{band}}", "par": [1, 20], "bends": false, "twists": null, "maxWallRun": null, "candidates": 2, "blocks": {{Layer(Blocks)}}, "tiles": {{Layer(Tiles)}}}""");
+            $$"""{"chapter": {{chapter}}, "band": "{{band}}", "par": [1, 20], "bends": false, "twists": null, "maxWallRun": null, "candidates": 2, "blocks": {{Layer(Blocks)}}, "tiles": {{Layer(tiles ?? Tiles)}}}""");
+    }
+
+    // Chapter 1 with "low" (0 to 99) and "top" (100, which no 6x6 map reaches), and the floor given
+    private void WriteFloorRecipe(string floor)
+    {
+        const string Low =
+            """{"sizes":[6,6],"par":[1,20],"twists":null,"candidates":2,"oneStarExtraMoves":null,"target":{"minScore":0,"maxScore":99}}""";
+        const string Top =
+            """{"sizes":[6,6],"par":[1,20],"twists":null,"candidates":2,"oneStarExtraMoves":2,"target":{"minScore":100,"maxScore":100}}""";
+        temp.WriteRecipes(
+            "{\"starLimits\":{\"minRoutes\":10,\"maxExtraMoves\":10},\"chapters\":{\"1\":{\"name\":\"Recipe 1\",\"bends\":false,\"floor\":"
+            + floor + ",\"bands\":{\"low\":" + Low + ",\"top\":" + Top + "}}}}");
+    }
+
+    private static readonly string[] NoTwists = ["s s . . . .", ". . . . . .", ". . . . . .", ". . . . . .", ". . . . . .", ". . . . . ."];
+
+    [Fact(Timeout = 120_000)]
+    public async Task With_a_floor_a_miss_that_meets_it_is_shown()
+    {
+        WriteFloorRecipe("""{"minimums":{"bruteForceExtraMoves":0}}""");
+        WriteConcept("high", 1, "top");
+
+        var result = await Task.Run(() => Concept("high", "--count", "2"), TestContext.Current.CancellationToken);
+        var page = File.ReadAllText(Path.Combine(Folder("high"), "index.html"));
+
+        Assert.Equal(
+            (true, true, true),
+            (page.Contains("Aimed at top, reached low", StringComparison.Ordinal),
+                page.Contains("--name &quot;NAME&quot; --band low", StringComparison.Ordinal),
+                result.Output.Contains("more missed it but meet the chapter's floor", StringComparison.Ordinal)));
+    }
+
+    // "low" has no star-limit rule, so a miss landing there keeps the chapter's thresholds, as its --band low line does
+    [Fact(Timeout = 120_000)]
+    public async Task A_miss_in_a_band_without_star_limits_says_it_uses_the_chapter_s_thresholds()
+    {
+        WriteFloorRecipe("""{"minimums":{"bruteForceExtraMoves":0}}""");
+        WriteConcept("high", 1, "top");
+
+        await Task.Run(() => Concept("high", "--count", "2"), TestContext.Current.CancellationToken);
+        var page = File.ReadAllText(Path.Combine(Folder("high"), "index.html"));
+
+        Assert.Equal(
+            (true, false),
+            (page.Contains("Uses the chapter&#39;s star thresholds.", StringComparison.Ordinal), page.Contains("No reachable star limits.", StringComparison.Ordinal)));
+    }
+
+    [Fact(Timeout = 120_000)]
+    public async Task With_a_floor_a_miss_below_it_is_dropped()
+    {
+        WriteFloorRecipe("""{"minimums":{"decoys":1000}}""");
+        WriteConcept("high", 1, "top");
+
+        var result = await Task.Run(() => Concept("high", "--count", "2"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            (0, true),
+            (Directory.GetFiles(Folder("high"), "c*.json").Length, result.Output.Contains("None hit the target", StringComparison.Ordinal)));
+    }
+
+    [Fact(Timeout = 120_000)]
+    public async Task Floor_reliance_counts_when_the_band_asks_none()
+    {
+        WriteFloorRecipe("""{"minTwistReliance":1}""");
+        WriteConcept("plain", 1, "top", NoTwists);
+
+        await Task.Run(() => Concept("plain", "--count", "2"), TestContext.Current.CancellationToken);
+
+        Assert.Empty(Directory.GetFiles(Folder("plain"), "c*.json"));
+    }
+
+    private static BandRecipe BandOf(int minScore, int maxScore) => new(6, 6, 1, 20, null, 2, null, new DifficultyTarget(minScore, maxScore));
+
+    private static readonly IReadOnlyDictionary<string, BandRecipe> ScoreBands = new Dictionary<string, BandRecipe>
+    {
+        ["easy"] = BandOf(0, 19),
+        ["medium"] = BandOf(20, 39),
+        ["insane"] = BandOf(80, 89),
+    };
+
+    [Theory]
+    [InlineData(0, "easy")]
+    [InlineData(19, "easy")]
+    [InlineData(20, "medium")]
+    [InlineData(85, "insane")]
+    public void Band_for_a_score_in_a_range_is_that_band(int score, string band)
+    {
+        Assert.Equal(band, CandidateBatch.BandFor(score, ScoreBands));
+    }
+
+    [Fact]
+    public void Band_for_a_score_above_every_range_is_the_top_band()
+    {
+        Assert.Equal("insane", CandidateBatch.BandFor(95, ScoreBands));
     }
 
     private string Folder(string name = "gap") => Path.Combine(temp.Workspace.CandidatesFolder, $"concept-{name}-seed-1");
