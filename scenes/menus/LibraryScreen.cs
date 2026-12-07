@@ -100,8 +100,9 @@ public partial class LibraryScreen : CanvasLayer, IScreen
         liked = GetNode<Button>("Root/Layout/SortRow/Switch/Liked");
         difficulty = GetNode<Button>("Root/Layout/FilterRow/Filters/Difficulty");
         size = GetNode<Button>("Root/Layout/FilterRow/Filters/Size");
+        LevelRows.SetDeadzone(GetNode<ScrollContainer>("Root/Layout/Scroll"));
         list = GetNode<VBoxContainer>("Root/Layout/Scroll/Margin/Column/List");
-        state = GetNode<Label>("Root/Layout/Scroll/Margin/Column/State");
+        state =GetNode<Label>("Root/Layout/Scroll/Margin/Column/State");
         retry = GetNode<Button>("Root/Layout/Scroll/Margin/Column/Retry");
         more = GetNode<Button>("Root/Layout/Scroll/Margin/Column/More");
         unblock = GetNode<Button>("Root/Layout/Scroll/Margin/Column/Unblock");

@@ -74,6 +74,16 @@ jobs:
             ~/.local/share/godot/export_templates
           key: godot-${{ env.GODOT_VERSION }}-mono-${{ env.GODOT_TEMPLATES }}
 
+      # Maven Central answers GitHub's shared runner addresses with 429 Too Many Requests at times, failing the Android
+      # export. Godot's build template fixes what Gradle downloads, so the Godot version is the whole key.
+      - name: Cache Gradle's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.GODOT_VERSION }}
+
       - name: Download Godot
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |

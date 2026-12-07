@@ -65,8 +65,8 @@ public static class LevelRows
         return panel;
     }
 
-    // A see-through button over the whole row takes the tap. It passes presses on, so the scroll container can drag, and
-    // ignores a press at the end of a drag (dragged: whether the touch has moved past the swipe distance)
+    // A see-through button over the whole row takes the tap. It passes presses on, so the scroll container can drag (give
+    // it SetDeadzone), and ignores a press at the end of a drag (dragged: whether the touch has moved past the swipe distance)
     public static MarginContainer Pressable(Control panel, Action pressed, Func<bool> dragged)
     {
         var row = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -87,6 +87,11 @@ public static class LevelRows
         row.AddChild(button);
         return row;
     }
+
+    // For a scroll container holding Pressable rows. Godot cancels a row's press once its list starts scrolling, and at
+    // its default deadzone of 0 a tap that wobbles starts one
+    public static void SetDeadzone(ScrollContainer scroll) =>
+        scroll.ScrollDeadzone = (int)GameConfigFile.Current.Input.SwipeThreshold;
 
     private static Label Line(string text, string variation) => new()
     {

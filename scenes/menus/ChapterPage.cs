@@ -28,6 +28,8 @@ public partial class ChapterPage : VBoxContainer
         chapterLabel = GetNode<Label>("Header/Heading/ChapterLabel");
         nameLabel = GetNode<Label>("Header/Heading/NameLabel");
         middle = GetNode<ScrollContainer>("Middle");
+        // Godot cancels a tile's press once its page starts scrolling, so a tap that wobbles mustn't start one
+        middle.ScrollDeadzone = (int)GameConfigFile.Current.Input.SwipeThreshold;
         column = GetNode<Control>("Middle/Column");
         grid = GetNode<GridContainer>("Middle/Column/GridCentre/Grid");
         card = GetNode<Control>("Middle/Column/CardCentre/LockedCard");

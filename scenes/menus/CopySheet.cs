@@ -15,6 +15,7 @@ public partial class CopySheet : EditorSheet
         base._Ready();
         list = GetNode<VBoxContainer>("Sheet/Column/Scroll/List");
         scroll = GetNode<ScrollContainer>("Sheet/Column/Scroll");
+        LevelRows.SetDeadzone(scroll);
     }
 
     public void Open(IEnumerable<Control> items)

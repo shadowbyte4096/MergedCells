@@ -56,8 +56,9 @@ public partial class ShopScreen : CanvasLayer, IScreen
         root = GetNode<Control>("Root");
         topBar = GetNode<Control>("Root/Layout/TopBar");
         bottomPad = GetNode<Control>("Root/Layout/BottomPad");
+        LevelRows.SetDeadzone(GetNode<ScrollContainer>("Root/Layout/Scroll"));
         list = GetNode<VBoxContainer>("Root/Layout/Scroll/Margin/List");
-        balanceLabel = GetNode<Label>("Root/Layout/TopBar/Row/Balance/BalanceLabel");
+        balanceLabel =GetNode<Label>("Root/Layout/TopBar/Row/Balance/BalanceLabel");
         sheet = GetNode<ShopSheet>("Root/Sheet");
         GetNode<Button>("Root/Layout/TopBar/Row/Back").Pressed += () => BackPressed?.Invoke();
         sheet.ActionPressed += offer =>

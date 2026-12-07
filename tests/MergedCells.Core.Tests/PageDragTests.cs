@@ -46,6 +46,42 @@ public class PageDragTests
         Assert.False(drag.Following);
     }
 
+    // The page's scroll container moves it, so the tile the drag started on mustn't open when the finger lifts
+    [Theory]
+    [InlineData(-60, true)]
+    [InlineData(60, true)]
+    [InlineData(30, false)]
+    public void Vertical_drag_past_the_threshold_scrolls(float dy, bool scrolled)
+    {
+        var drag = PressedAt(400);
+
+        drag.Drag(0, 400, Y + dy, 0.1);
+
+        Assert.Equal(scrolled, drag.Scrolled);
+    }
+
+    [Fact]
+    public void Sideways_drag_does_not_scroll()
+    {
+        var drag = PressedAt(400);
+
+        drag.Drag(0, 300, Y + 20, 0.1);
+
+        Assert.False(drag.Scrolled);
+    }
+
+    [Fact]
+    public void Next_press_clears_scrolled()
+    {
+        var drag = PressedAt(400);
+        drag.Drag(0, 400, Y + 60, 0.1);
+        drag.Release(0, 400, Y + 60, 0.2);
+
+        drag.Press(0, 400, Y, 1, BothNeighbours);
+
+        Assert.False(drag.Scrolled);
+    }
+
     [Theory]
     [InlineData(-100, -60)]
     [InlineData(100, 60)]

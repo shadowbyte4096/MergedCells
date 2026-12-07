@@ -275,4 +275,28 @@ public class LevelFingerprintTests
     {
         Assert.Throws<ArgumentNullException>(() => LevelFingerprint.Of((Level)null!));
     }
+
+    private static Level ExampleLevel(int id, string name, int par) =>
+        new(Positive(id), name, 1, TestMaps.Example(), Positive(par));
+
+    [Theory]
+    [AutoData]
+    public void Same_level_gives_the_remembered_fingerprint(int id, string name, int par)
+    {
+        var level = ExampleLevel(id, name, par);
+
+        Assert.Same(LevelFingerprint.Of(level), LevelFingerprint.Of(level));
+    }
+
+    [Theory]
+    [AutoData]
+    public void A_copy_with_another_par_gets_its_own_fingerprint(int id, string name, int par)
+    {
+        var level = ExampleLevel(id, name, par);
+        _ = LevelFingerprint.Of(level);
+
+        var copy = level with { Par = level.Par + 1 };
+
+        Assert.Equal(LevelFingerprint.Of(copy.Map, copy.Par), LevelFingerprint.Of(copy));
+    }
 }

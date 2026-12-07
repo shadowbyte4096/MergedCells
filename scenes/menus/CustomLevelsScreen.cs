@@ -91,6 +91,7 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
         root = GetNode<Control>("Root");
         topBar = GetNode<Control>("Root/Layout/TopBar");
         bottomPad = GetNode<Control>("Root/Layout/BottomPad");
+        LevelRows.SetDeadzone(GetNode<ScrollContainer>("Root/Layout/Scroll"));
         list = GetNode<VBoxContainer>("Root/Layout/Scroll/Margin/List");
         empty = GetNode<Label>("Root/Layout/Scroll/Margin/List/Empty");
         notice = GetNode<Label>("Root/Layout/Notice");

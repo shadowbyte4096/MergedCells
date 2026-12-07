@@ -91,7 +91,6 @@
       "5013": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
       "5014": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 3, "oneStarExtraParPercent": 0 },
       "5015": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 3, "oneStarExtraParPercent": 0 },
-      "6001": { "twoStarMinExtraMoves": 4, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 5, "oneStarExtraParPercent": 0 },
       "6002": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 4, "oneStarExtraParPercent": 0 },
       "6003": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
       "6004": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
@@ -132,7 +131,8 @@
       "6039": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 3, "oneStarExtraParPercent": 0 },
       "6040": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
       "6041": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
-      "6042": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 }
+      "6042": { "twoStarMinExtraMoves": 1, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 2, "oneStarExtraParPercent": 0 },
+      "6043": { "twoStarMinExtraMoves": 2, "twoStarExtraParPercent": 0, "oneStarMinExtraMoves": 3, "oneStarExtraParPercent": 0 }
     }
   },
   "generator": {

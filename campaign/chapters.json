@@ -5,6 +5,6 @@
     { "name": "Walls", "levels": [3001, 3002, 3016, 3004, 3006, 3011, 3005, 3009, 3010, 3013, 3007, 3014, 3012, 3008, 3015], "intro": ["Walls stop a slide one square short.", "Use them to stop where you need to."] },
     { "name": "Traps", "levels": [4001, 4002, 4017, 4016, 4006, 4008, 4005, 4012, 4011, 4010, 4015, 4007, 4013, 4014, 4009], "intro": ["Traps send you back to the start.", "Your moves go back to 0, so steer clear."] },
     { "name": "Teleporters", "levels": [5001, 5002, 5005, 5003, 5006, 5007, 5012, 5004, 5014, 5010, 5011, 5008, 5013, 5009, 5015], "intro": ["Teleporters come in lettered pairs.", "Slide into one and you come out of the other, still sliding."] },
-    { "name": "Mixed twists", "levels": [6012, 6029, 6013, 6002, 6020, 6021, 6028, 6035, 6001, 6003, 6024, 6030, 6014, 6016, 6022, 6023, 6036, 6015, 6031, 6037, 6004, 6005, 6025, 6006, 6007, 6008, 6032, 6033, 6009, 6010, 6017, 6040, 6018, 6026, 6038, 6039, 6027, 6042, 6041, 6019, 6034, 6011], "intro": ["Walls, traps and teleporters, all at once.", "Every twist on a level matters."] }
+    { "name": "Mixed twists", "levels": [6035, 6028, 6014, 6012, 6024, 6020, 6016, 6026, 6043, 6021, 6038, 6039, 6013, 6018, 6032, 6031, 6037, 6023, 6040, 6025, 6003, 6029, 6006, 6002, 6008, 6015, 6019, 6009, 6041, 6010, 6034, 6004, 6022, 6017, 6036, 6030, 6027, 6005, 6042, 6011, 6033, 6007], "intro": ["Walls, traps and teleporters, all at once.", "Every twist on a level matters."] }
   ]
 }

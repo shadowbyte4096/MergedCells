@@ -35,8 +35,8 @@ public partial class LevelSelect : CanvasLayer, IScreen
     private double slideElapsed;
     private bool dark;
 
-    // Set by a drag that followed the finger, so the tile it started on doesn't open on release. Godot sends the tile its
-    // own emulated mouse release, so marking the touch handled wouldn't stop it.
+    // Set by a drag that followed the finger or scrolled the page, so the tile it started on doesn't open on release. Godot
+    // sends the tile its own emulated mouse release, so marking the touch handled wouldn't stop it.
     private bool swiped;
 
     public event Action<Level> LevelChosen;
@@ -141,6 +141,10 @@ public partial class LevelSelect : CanvasLayer, IScreen
                     swiped = true;
                     offset = drag.Offset;
                     Place();
+                }
+                else if (drag.Scrolled)
+                {
+                    swiped = true;
                 }
                 break;
         }

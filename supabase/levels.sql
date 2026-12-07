@@ -76,7 +76,6 @@ insert into game.levels (id, layout, par) values
   (5013, '5271f343ac5aff09', 8),
   (5014, '7c0cfe5b7841c0fa', 8),
   (5015, '183d3d5d6e612a25', 6),
-  (6001, '1d7bb14d05c6b618', 6),
   (6002, 'b58d3106d463477c', 6),
   (6003, '9afc8bfe9305bb16', 7),
   (6004, '2a50db3c6168e035', 21),
@@ -117,5 +116,6 @@ insert into game.levels (id, layout, par) values
   (6039, '22b5d0f11e3f5b2e', 12),
   (6040, '08768af757553b4f', 10),
   (6041, '8e4b7794117f74e0', 13),
-  (6042, 'cb58fd5db7fb2ce4', 9)
+  (6042, 'cb58fd5db7fb2ce4', 9),
+  (6043, '6c3e683e03685319', 6)
 on conflict (id, layout) do nothing;

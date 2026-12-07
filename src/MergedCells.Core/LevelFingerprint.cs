@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace MergedCells.Core;
 
 /// <summary>
@@ -13,10 +15,13 @@ public static class LevelFingerprint
     private const int TilesSection = 1;
     private const int TeleportersSection = 2;
 
+    // Level and Map never change once built, so a fingerprint can be remembered; weak, so it keeps no level alive
+    private static readonly ConditionalWeakTable<Level, string> Remembered = new();
+
     public static string Of(Level level)
     {
         ArgumentNullException.ThrowIfNull(level);
-        return Of(level.Map, level.Par);
+        return Remembered.GetValue(level, remembered => Of(remembered.Map, remembered.Par));
     }
 
     /// <summary>16 lowercase hexadecimal digits. Region IDs are relabelled in reading order first, so renumbering

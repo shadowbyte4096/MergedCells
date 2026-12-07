@@ -22,7 +22,6 @@ public sealed class PageDrag
     private readonly HashSet<int> down = [];
     private int finger;
     private bool spoiled;
-    private bool vertical;
     private float startX;
     private float startY;
     private PageEdges edges;
@@ -37,6 +36,9 @@ public sealed class PageDrag
     }
 
     public bool Following { get; private set; }
+
+    // The gesture passed the threshold vertically, so the page's scroll container has it; kept until the next press
+    public bool Scrolled { get; private set; }
 
     // Any finger down, following or not
     public bool Touching => down.Count > 0;
@@ -59,7 +61,7 @@ public sealed class PageDrag
         this.finger = finger;
         this.edges = edges;
         spoiled = false;
-        vertical = false;
+        Scrolled = false;
         Following = false;
         Offset = 0;
         startX = x;
@@ -70,7 +72,7 @@ public sealed class PageDrag
 
     public void Drag(int finger, float x, float y, double seconds)
     {
-        if (!down.Contains(finger) || finger != this.finger || spoiled || vertical)
+        if (!down.Contains(finger) || finger != this.finger || spoiled || Scrolled)
         {
             return;
         }
@@ -93,7 +95,7 @@ public sealed class PageDrag
             }
             if (Math.Abs(dy) >= Math.Abs(dx))
             {
-                vertical = true;
+                Scrolled = true;
                 return;
             }
             Following = true;

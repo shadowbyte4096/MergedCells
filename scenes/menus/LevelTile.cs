@@ -15,6 +15,8 @@ public partial class LevelTile : Button
     public override void _Ready()
     {
         FocusMode = FocusModeEnum.None;
+        // Passed on, so a drag that starts on a tile scrolls the page
+        MouseFilter = MouseFilterEnum.Pass;
         CustomMinimumSize = new Vector2(GetThemeConstant("width", ThemeType), GetThemeConstant("height", ThemeType));
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
