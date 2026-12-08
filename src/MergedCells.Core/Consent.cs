@@ -57,11 +57,12 @@ public static class ConsentWordings
     // chunk 22's switch, which said records stay on the phone
     public static readonly ConsentWording PlayData = new(
         ConsentKind.PlayData,
-        Version: 1,
+        Version: 2,
         Offered: true,
         AskTitle: "Help tune the puzzles?",
-        Body: "Merged Cells can record how you play each map: the map, your moves, times, undos and restarts, with a random ID "
-            + "and never your name. Records are sent to the developer's server automatically, then deleted from this device. "
+        Body: "Merged Cells can record how you play each map: the map, your moves, times, undos, restarts and hints, with a "
+            + "random ID and never your name. Records are sent to the developer's server automatically, then deleted from this "
+            + "device. "
             + "They're used only to tune how hard maps are.",
         Small: "Change this or delete your records any time in Settings. If you're under 16, check with a parent first.",
         No: "No thanks",
@@ -71,8 +72,8 @@ public static class ConsentWordings
         ChangedNo: "Stop recording",
         ChangedYes: "Keep recording",
         SwitchLabel: "Record play data",
-        SwitchNote: "The map, your moves, times and undos, with a random ID and never your name, for tuning difficulty. Sent to "
-            + "the developer's server automatically, then deleted from this device.");
+        SwitchNote: "The map, your moves, times, undos and hints, with a random ID and never your name, for tuning difficulty. Sent "
+            + "to the developer's server automatically, then deleted from this device.");
 
     // Its Version is raised the same way
     public static readonly ConsentWording Leaderboards = new(

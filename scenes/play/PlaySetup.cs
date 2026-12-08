@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MergedCells.Core;
 
 namespace MergedCells;
@@ -39,6 +40,9 @@ public sealed record PlaySetup(string Title)
     // Shows the New map button
     public bool NewMap { get; init; }
 
+    // Played after New map's second tap while the next map is made: the solver's path from the start; null plays nothing
+    public IReadOnlyList<Direction> ParRoute { get; init; }
+
     // The results card's "Everyone's best moves", asked as the card appears; null, or a null answer, hides it
     public Func<LeaderboardSource> Leaderboard { get; init; }
 
@@ -48,4 +52,7 @@ public sealed record PlaySetup(string Title)
 
     // Starts each visit's play record (at the map's start and at each Retry); null records nothing
     public Func<PlayRecorder> Recording { get; init; }
+
+    // The Hint button's hints; null hides it
+    public HintSource Hints { get; init; }
 }

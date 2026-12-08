@@ -286,4 +286,76 @@ public class SaveGameTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SaveGame().RememberOpened(-1));
     }
+
+    [Fact]
+    public void Finish_after_a_hint_is_a_hinted_best()
+    {
+        var save = new SaveGame();
+        var level = LevelWith(4);
+        save.UseHint(level);
+
+        save.RecordFinish(level, 5, Shipped);
+
+        Assert.Equal(((int?)5, (int?)null), (save.BestMoves(level), save.LeaderboardBest(level)));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Finish_before_any_hint_is_not_hinted(int extra)
+    {
+        var save = new SaveGame();
+        var level = LevelWith(4);
+        var moves = level.Par + Math.Abs(extra % 20);
+
+        save.RecordFinish(level, moves, Shipped);
+
+        Assert.Equal((int?)moves, save.LeaderboardBest(level));
+    }
+
+    [Fact]
+    public void Best_made_before_the_first_hint_stays_unhinted()
+    {
+        var save = new SaveGame();
+        var level = LevelWith(4);
+        save.RecordFinish(level, 5, Shipped);
+        save.UseHint(level);
+
+        save.RecordFinish(level, 6, Shipped);
+
+        Assert.Equal((int?)5, save.LeaderboardBest(level));
+    }
+
+    [Fact]
+    public void Later_best_on_a_hinted_level_is_still_hinted()
+    {
+        var save = new SaveGame();
+        var level = LevelWith(4);
+        save.UseHint(level);
+        save.RecordFinish(level, 6, Shipped);
+
+        save.RecordFinish(level, 5, Shipped);
+
+        Assert.Equal(((int?)5, (int?)null), (save.BestMoves(level), save.LeaderboardBest(level)));
+    }
+
+    [Fact]
+    public void Leaderboard_best_of_an_unfinished_level_is_null()
+    {
+        Assert.Null(new SaveGame().LeaderboardBest(LevelWith(4)));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Hints_add_up_per_level(byte uses, int otherId)
+    {
+        var save = new SaveGame();
+        var level = LevelWith(4);
+        var other = LevelWith(Positive(otherId) + 4);
+        for (var use = 0; use < uses; use++)
+        {
+            save.UseHint(level);
+        }
+
+        Assert.Equal((uses + 1, 0), (save.UseHint(level), save.HintsUsed(other)));
+    }
 }

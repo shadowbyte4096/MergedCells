@@ -114,6 +114,8 @@ public partial class Play : Node2D, IScreen, IMapWait
         tutorialLine = GetNode<Label>("Hud/Root/Tutorial/Lines/Line");
         tutorialDetail = GetNode<Label>("Hud/Root/Tutorial/Lines/Detail");
         swipeHint = GetNode<SwipeHint>("Hud/Root/SwipeHint");
+        ReadyHints();
+        ReadyRoute();
 
         GetNode<MoveInput>("Input").MoveRequested += OnMoveRequested;
         // Each caption is a flat button too, so tapping the word works like tapping the icon
@@ -171,6 +173,10 @@ public partial class Play : Node2D, IScreen, IMapWait
         var look = Looks.Look(dark);
         board.Theme = Looks.Board(dark);
         board.GetNode<StartMarker>("StartMarker").Look = look;
+        hintView.Look = look;
+        routeTrail.Look = look;
+        routeNumbers.Look = look;
+        routeNumbers.Board = board.Theme;
         trail.Look = look;
         player.Look = look;
         pointers.Board = board.Theme;
@@ -191,6 +197,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         // The map being replaced was left unfinished
         EndRecording(PlayOutcome.Left);
         EndWait();
+        EndRoute();
         this.par = par;
         this.setup = setup;
         var title = setup.Title;
@@ -210,6 +217,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         RefreshMoves();
         RefreshRunLine();
         RefreshUndo();
+        StartHints();
         ShowTutorial();
         SetClearColor();
         UpdateInsets();
@@ -258,6 +266,7 @@ public partial class Play : Node2D, IScreen, IMapWait
             pointers.Follow(
                 band, toView * player.Position, toView * board.CellCentre(session.Map.End), Playing && !results.Visible, delta);
         }
+        TickRoute(delta);
         if (sliding is null)
         {
             return;
@@ -280,16 +289,20 @@ public partial class Play : Node2D, IScreen, IMapWait
             }
             if (!current.Trapped)
             {
-                trail.Stretch(board.CellCentre(current.To));
-                trail.Release();
+                ActiveTrail.Stretch(board.CellCentre(current.To));
+                ActiveTrail.Release();
             }
             player.Cell = current.To;
             SetPlayerScale(1);
             var leftover = elapsed - timeline.Seconds;
             sliding = null;
-            // The map was given up for a new one: a remembered move mustn't start, or finish it
+            // The map was given up for a new one: a remembered move mustn't start, or finish it. Only the par route moves now
             if (waiting)
             {
+                if (replay is not null)
+                {
+                    FinishRouteSlide(current);
+                }
                 break;
             }
             var caught = current.Trapped;
@@ -321,7 +334,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         SetPlayerScale(frame.Scale);
         if (frame.Sliding)
         {
-            trail.Stretch(player.Position);
+            ActiveTrail.Stretch(player.Position);
         }
     }
 
@@ -344,8 +357,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     // The player has slid into a teleporter: its trail ends there, and the camera may need time to show the partner
     private void ReachTeleporter(PlayerSlide slide, int jump)
     {
-        trail.Stretch(board.CellCentre(slide.Runs[jump].To));
-        trail.Release();
+        ActiveTrail.Stretch(board.CellCentre(slide.Runs[jump].To));
+        ActiveTrail.Release();
         timeline = timeline.WithWait(jump, camera.Reveal(board.CellCentre(slide.Runs[jump + 1].From)));
     }
 
@@ -353,7 +366,7 @@ public partial class Play : Node2D, IScreen, IMapWait
     private void BeginRun(PlayerSlide slide, int run)
     {
         var from = board.CellCentre(slide.Runs[run].From);
-        trail.Begin(from);
+        ActiveTrail.Begin(from);
         camera.Follow(from, board.CellCentre(slide.Runs[run].To), timeline.RunEnd(run) - timeline.RunStart(run));
     }
 
@@ -361,8 +374,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     private void Catch(PlayerSlide slide)
     {
         player.Cell = slide.Reached;
-        trail.Stretch(board.CellCentre(slide.Reached));
-        trail.Release();
+        ActiveTrail.Stretch(board.CellCentre(slide.Reached));
+        ActiveTrail.Release();
         camera.Recentre(board.CellCentre(slide.To));
     }
 
@@ -397,11 +410,20 @@ public partial class Play : Node2D, IScreen, IMapWait
             GetViewport().SetInputAsHandled();
             OnNewMapPressed();
         }
+        else if (key.IsActionPressed("hint") && hint.Visible)
+        {
+            GetViewport().SetInputAsHandled();
+            ShowHint();
+        }
     }
 
     // The first press arms it and the second gives up on the map; anything else in between disarms it, so there's no timer
     private void OnNewMapPressed()
     {
+        if (SkipRoute())
+        {
+            return;
+        }
         if (!Playing || session.IsWon || settings.IsOpen || waiting)
         {
             return;
@@ -420,6 +442,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         NewMapPressed?.Invoke();
         // The give-up broke the streak, and the next map can take seconds to make
         RefreshRunLine();
+        StartRoute();
     }
 
     private void DisarmNewMap()
@@ -448,6 +471,7 @@ public partial class Play : Node2D, IScreen, IMapWait
             return;
         }
         DisarmNewMap();
+        hintView.Clear();
         settings.Open();
         camera.InputEnabled = false;
     }
@@ -468,6 +492,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         }
         StopSlide();
         DisarmNewMap();
+        hintView.Clear();
         recorder?.Undo(ActiveMs);
         player.Cell = session.Position;
         camera.Recentre(board.CellCentre(session.Position));
@@ -558,6 +583,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         session.Restart();
         StopSlide();
         DisarmNewMap();
+        hintView.Clear();
         player.Cell = session.Position;
         camera.Recentre(board.CellCentre(session.Position));
         RefreshMoves();
@@ -572,9 +598,14 @@ public partial class Play : Node2D, IScreen, IMapWait
         sliding = slide;
         elapsed = 0;
         eventsRun = 0;
-        DisarmNewMap();
+        // A route slide plays while the round button shows the map being made
+        if (replay is null)
+        {
+            DisarmNewMap();
+        }
+        hintView.Clear();
         recorder?.Move(slide.Direction, ActiveMs);
-        trail.Begin(board.CellCentre(slide.From));
+        ActiveTrail.Begin(board.CellCentre(slide.From));
         camera.Follow(board.CellCentre(slide.From), board.CellCentre(slide.Runs[0].To), timeline.RunEnd(0));
         RefreshMoves();
         var through = "";

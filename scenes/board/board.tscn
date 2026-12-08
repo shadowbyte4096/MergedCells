@@ -6,18 +6,34 @@
 [ext_resource type="Resource" path="res://themes/light_player_look.tres" id="4_look"]
 [ext_resource type="Script" path="res://scenes/board/PlayerView.cs" id="5_player"]
 [ext_resource type="Script" path="res://scenes/board/TrailView.cs" id="6_trail"]
+[ext_resource type="Script" path="res://scenes/board/HintView.cs" id="7_hint"]
+[ext_resource type="Script" path="res://scenes/board/RouteNumbers.cs" id="8_numbers"]
 
 [node name="Board" type="Node2D"]
 script = ExtResource("1_board")
 Theme = ExtResource("2_theme")
 
+[node name="Hint" type="Node2D" parent="."]
+script = ExtResource("7_hint")
+Look = ExtResource("4_look")
+
 [node name="StartMarker" type="Node2D" parent="."]
 script = ExtResource("3_start")
+Look = ExtResource("4_look")
+
+[node name="RouteTrail" type="Node2D" parent="."]
+script = ExtResource("6_trail")
+Keeps = true
 Look = ExtResource("4_look")
 
 [node name="Trail" type="Node2D" parent="."]
 script = ExtResource("6_trail")
 Look = ExtResource("4_look")
+
+[node name="RouteNumbers" type="Node2D" parent="."]
+script = ExtResource("8_numbers")
+Look = ExtResource("4_look")
+Board = ExtResource("2_theme")
 
 [node name="Player" type="Node2D" parent="."]
 script = ExtResource("5_player")

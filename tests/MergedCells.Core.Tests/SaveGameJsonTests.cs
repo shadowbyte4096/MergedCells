@@ -81,6 +81,91 @@ public class SaveGameJsonTests
     // Version 10 (chunk 21b) adds how many chapters the player has had open
     internal static string Valid10 => Valid9.Replace("\"version\":9", "\"version\":10")[..^1] + ",\"openedChapters\":3}";
 
+    private const string HintedRecord = """{"bestMoves":7,"layout":"c28a875eb682c187","hinted":true}""";
+
+    // Version 11 (chunk 24b) adds the hints used on each level and whether each best used one
+    internal static string Valid11 =>
+        Valid10.Replace("\"version\":10", "\"version\":11").Replace(Record, HintedRecord)[..^1] + ",\"hints\":{\"4\":2}}";
+
+    private static Level Example4 => new(4, "Level 4", 1, TestMaps.Example(), 3);
+
+    [Fact]
+    public void Version_11_round_trips_hints_and_hinted_bests()
+    {
+        var save = SaveGame.Parse(SaveGame.Parse(Valid11).ToJson());
+
+        Assert.Equal((2, (int?)7, (int?)null), (save.HintsUsed(Example4), save.BestMoves(Example4), save.LeaderboardBest(Example4)));
+    }
+
+    [Fact]
+    public void Version_10_save_reads_as_no_hints_and_unhinted_bests()
+    {
+        var save = SaveGame.Parse(Valid10);
+
+        Assert.Equal((0, (int?)7), (save.HintsUsed(Example4), save.LeaderboardBest(Example4)));
+    }
+
+    [Fact]
+    public void Version_11_save_without_hints_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid11.Replace(",\"hints\":{\"4\":2}", "")));
+    }
+
+    [Fact]
+    public void Null_hints_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid11.Replace("\"hints\":{\"4\":2}", "\"hints\":null")));
+    }
+
+    [Fact]
+    public void Version_11_record_without_hinted_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid11.Replace(HintedRecord, Record)));
+    }
+
+    [Fact]
+    public void Version_10_record_with_hinted_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid10.Replace(Record, HintedRecord)));
+    }
+
+    [Fact]
+    public void Version_10_save_with_hints_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid10[..^1] + ",\"hints\":{}}"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Hint_count_below_one_is_broken(int count)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid11.Replace("\"hints\":{\"4\":2}", $"\"hints\":{{\"4\":{count}}}")));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Hint_level_id_below_one_is_broken(int id)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid11.Replace("\"hints\":{\"4\":2}", $"\"hints\":{{\"{id}\":2}}")));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Hints_are_written_in_level_id_order(int[] ids)
+    {
+        var save = new SaveGame();
+        foreach (var id in ids)
+        {
+            save.UseHint(new Level(Math.Abs(id % 100_000) + 1, "Level", 1, TestMaps.Example(), 3));
+        }
+
+        var written = JsonDocument.Parse(save.ToJson()).RootElement.GetProperty("hints").EnumerateObject()
+            .Select(pair => int.Parse(pair.Name, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(written.Order(), written);
+    }
+
     [Fact]
     public void Version_10_save_reads_opened_chapters()
     {
@@ -367,12 +452,12 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_10_without_the_version_3_keys()
+    public void Written_save_is_version_11_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
 
         Assert.Equal(
-            (10, false, false, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0),
+            (11, false, false, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
                 root.GetProperty("settings").TryGetProperty("recordPlayData", out _),
@@ -382,7 +467,8 @@ public class SaveGameJsonTests
                 root.GetProperty("player").ValueKind,
                 root.GetProperty("library").GetProperty("published").EnumerateObject().Count(),
                 root.GetProperty("infiniteBests").GetArrayLength(),
-                root.GetProperty("openedChapters").GetInt32()));
+                root.GetProperty("openedChapters").GetInt32(),
+                root.GetProperty("hints").EnumerateObject().Count()));
     }
 
     [Fact]
@@ -728,8 +814,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("11.0", 11)]
-    [InlineData("11e0", 11)]
+    [InlineData("12.0", 12)]
+    [InlineData("12e0", 12)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

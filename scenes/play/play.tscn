@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" path="res://themes/icons/new-map.svg" id="20_new_map"]
 [ext_resource type="Script" path="res://scenes/play/CoinView.cs" id="21_coin"]
 [ext_resource type="Script" path="res://scenes/play/OffScreenPointers.cs" id="22_pointers"]
+[ext_resource type="Texture2D" path="res://themes/icons/hint.svg" id="23_hint"]
 
 [node name="Play" type="Node2D"]
 script = ExtResource("1_play")
@@ -173,6 +174,46 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CaptionButton"
 text = "Undo"
+
+[node name="Hint" type="VBoxContainer" parent="Hud/Root/BottomBar/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HintButton" type="Button" parent="Hud/Root/BottomBar/Row/Hint"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+icon = ExtResource("23_hint")
+icon_alignment = 1
+
+[node name="Badge" type="PanelContainer" parent="Hud/Root/BottomBar/Row/Hint/HintButton"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -36.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 36.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"UndoBadge"
+
+[node name="Count" type="Label" parent="Hud/Root/BottomBar/Row/Hint/HintButton/Badge"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"UndoBadgeText"
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Caption" type="Button" parent="Hud/Root/BottomBar/Row/Hint"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"CaptionButton"
+text = "Hint"
 
 [node name="NewMap" type="VBoxContainer" parent="Hud/Root/BottomBar/Row"]
 visible = false

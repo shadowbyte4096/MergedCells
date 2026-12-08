@@ -6,20 +6,28 @@ namespace MergedCells;
 public static class PlayerShape
 {
     // cell: a square's side in the item's units. flat: the zoomed-out form, where an outline would vanish, so the shape
-    // fills in with its own corner and turn
-    public static void Draw(CanvasItem item, PlayerLook look, Vector2 centre, float cell, bool flat)
+    // fills in with its own corner and turn. alpha scales the look's colour, for the hint's ghost
+    public static void Draw(CanvasItem item, PlayerLook look, Vector2 centre, float cell, bool flat, float alpha = 1) =>
+        Draw(item, look, centre, cell, flat, alpha, new StyleBoxFlat());
+
+    // box: one a caller drawing every frame keeps, so nothing is allocated per frame. Every property the shape uses is set
+    // here, so the same box can switch between the outline and the flat form
+    public static void Draw(CanvasItem item, PlayerLook look, Vector2 centre, float cell, bool flat, float alpha, StyleBoxFlat box)
     {
         var side = look.SideFraction * cell;
-        var box = new StyleBoxFlat { AntiAliasing = true };
+        var color = new Color(look.Color, look.Color.A * alpha);
+        box.AntiAliasing = true;
         box.SetCornerRadiusAll(Mathf.RoundToInt(look.CornerFraction * cell));
         if (look.Filled || flat)
         {
-            box.BgColor = look.Color;
+            box.DrawCenter = true;
+            box.BgColor = color;
+            box.SetBorderWidthAll(0);
         }
         else
         {
             box.DrawCenter = false;
-            box.BorderColor = look.Color;
+            box.BorderColor = color;
             box.SetBorderWidthAll(Mathf.RoundToInt(look.StrokeFraction * cell));
         }
         var turned = look.TurnDegrees != 0;

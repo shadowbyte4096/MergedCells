@@ -247,5 +247,16 @@
       "block": 150,
       "diamond": 150
     }
+  },
+  "hints": {
+    "free": 5,
+    "perLevels": 15,
+    "fadeSeconds": 0.2,
+    "holdSeconds": 0.5
+  },
+  "routes": {
+    "replayPauseSeconds": 0.3,
+    "replayHoldSeconds": 0.8,
+    "editorColumns": 6
   }
 }

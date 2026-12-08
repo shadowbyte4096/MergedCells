@@ -10,9 +10,11 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 10;
+    public const int CurrentVersion = 11;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
+
+    private readonly Dictionary<int, int> hints = new();
 
     private readonly HashSet<Guid> sharedLevels = new();
 
@@ -320,6 +322,26 @@ public sealed class SaveGame
         return record.BestMoves < level.Par ? null : record.BestMoves;
     }
 
+    /// <summary>
+    /// The best to send to the leaderboards: <see cref="BestMoves"/>, or null when that best was made after a hint on the level.
+    /// </summary>
+    public int? LeaderboardBest(Level level) =>
+        BestMoves(level) is { } best && !levels[level.Id].Hinted ? best : null;
+
+    /// <summary>Hints used on the level, by its ID, since version 11. Never cleared: a hinted level stays hinted.</summary>
+    public int HintsUsed(Level level)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        return hints.GetValueOrDefault(level.Id);
+    }
+
+    /// <summary>Counts a hint used on the level, returning its new count.</summary>
+    public int UseHint(Level level)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        return hints[level.Id] = HintsUsed(level) + 1;
+    }
+
     public int? Stars(Level level, StarsConfig config) =>
         BestMoves(level) is { } best ? Core.Stars.Earned(best, level.Par, config) : null;
 
@@ -334,7 +356,7 @@ public sealed class SaveGame
         var finish = new LevelFinish(moves, stars, previousBest, previousStars);
         if (finish.IsNewBest)
         {
-            levels[level.Id] = new LevelRecord(moves, LevelFingerprint.Of(level));
+            levels[level.Id] = new LevelRecord(moves, LevelFingerprint.Of(level), HintsUsed(level) > 0);
         }
         return finish;
     }
@@ -382,7 +404,13 @@ public sealed class SaveGame
             {
                 throw new JsonException($"The save's level {id} has a \"layout\" that isn't 16 lowercase hexadecimal digits.");
             }
-            save.levels[id] = new LevelRecord(record.BestMoves, record.Layout);
+            if ((record.Hinted is not null) != (keys.Number >= 11))
+            {
+                throw new JsonException(keys.Number >= 11
+                    ? $"The save's level {id} has no \"hinted\"."
+                    : $"The save is version {keys.Number}, whose level {id} has no \"hinted\".");
+            }
+            save.levels[id] = new LevelRecord(record.BestMoves, record.Layout, record.Hinted ?? false);
         }
         keys.Require(keys.Root, "sharedLevels", 2);
         foreach (var shared in file.SharedLevels ?? (keys.Number >= 2 ? throw new JsonException("The save's \"sharedLevels\" is null.") : []))
@@ -408,6 +436,7 @@ public sealed class SaveGame
         keys.Require(keys.Root, "coins", 8);
         keys.Require(keys.Root, "cosmetics", 9);
         keys.Require(keys.Root, "openedChapters", 10);
+        keys.Require(keys.Root, "hints", 11);
         if (keys.Number >= 4)
         {
             keys.Require(keys.Consents, "library", 6);
@@ -462,7 +491,27 @@ public sealed class SaveGame
             }
             save.OpenedChapters = opened;
         }
+        if (keys.Number >= 11)
+        {
+            ReadHints(save, file.Hints ?? throw new JsonException("The save's \"hints\" is null."));
+        }
         return save;
+    }
+
+    private static void ReadHints(SaveGame save, Dictionary<int, int> hints)
+    {
+        foreach (var (id, count) in hints)
+        {
+            if (id < 1)
+            {
+                throw new JsonException($"The save's hints have level ID {id}; it must be at least 1.");
+            }
+            if (count < 1)
+            {
+                throw new JsonException($"The save's hints for level {id} are {count}; they must be at least 1.");
+            }
+            save.hints[id] = count;
+        }
     }
 
     private static void ReadCoins(SaveGame save, CoinsJson coins)
@@ -650,7 +699,7 @@ public sealed class SaveGame
             Settings = new SettingsJson { Appearance = Appearance },
             Levels = levels.OrderBy(pair => pair.Key).ToDictionary(
                 pair => pair.Key,
-                pair => new LevelRecordJson { BestMoves = pair.Value.BestMoves, Layout = pair.Value.Layout }),
+                pair => new LevelRecordJson { BestMoves = pair.Value.BestMoves, Layout = pair.Value.Layout, Hinted = pair.Value.Hinted }),
             SharedLevels = sharedLevels.Select(id => id.ToString("D")).Order(StringComparer.Ordinal).ToArray(),
             Infinite = Infinite is { } choice
                 ? new InfiniteChoiceJson
@@ -716,6 +765,7 @@ public sealed class SaveGame
                 Look = chosenLook,
             },
             OpenedChapters = OpenedChapters,
+            Hints = hints.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value),
         };
         return JsonSerializer.Serialize(file, SaveJsonContext.Default.SaveJson) + "\n";
     }
@@ -776,7 +826,7 @@ public sealed class SaveGame
     private static bool IsFingerprint(string? layout) =>
         layout is { Length: 16 } && layout.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
 
-    private sealed record LevelRecord(int BestMoves, string Layout);
+    private sealed record LevelRecord(int BestMoves, string Layout, bool Hinted);
 
     // The keys at the save's root, in its settings and in its consents, so each section checks its own key against the
     // versions that have it
@@ -837,6 +887,9 @@ internal sealed record SaveJson
 
     // Since version 10 (chunk 21b)
     public int? OpenedChapters { get; init; }
+
+    // Since version 11 (chunk 24b): a level's ID to the hints used on it
+    public Dictionary<int, int>? Hints { get; init; }
 }
 
 internal sealed record CosmeticsSaveJson
@@ -940,6 +993,9 @@ internal sealed record LevelRecordJson
     public required int BestMoves { get; init; }
 
     public required string Layout { get; init; }
+
+    // Since version 11: whether the best was made after a hint on the level
+    public bool? Hinted { get; init; }
 }
 
 // Exactly "system", "light" or "dark". JsonStringEnumConverter falls back to Enum.TryParse, which on .NET 8 accepts

@@ -44,6 +44,10 @@ public sealed record GameConfig
 
     public required ShopConfig Shop { get; init; }
 
+    public required HintsConfig Hints { get; init; }
+
+    public required RoutesConfig Routes { get; init; }
+
     // The one place a level's star thresholds are resolved: its own entry, then its chapter's, then the top-level group
     public StarsConfig StarsFor(Level level)
     {
@@ -86,6 +90,8 @@ public sealed record GameConfig
         Intro.CheckRanges();
         Coins.CheckRanges();
         Shop.CheckRanges();
+        Hints.CheckRanges();
+        Routes.CheckRanges();
         CheckStarLimits(1, Stars, "The config's \"stars\"");
         foreach (var level in levels)
         {
@@ -222,6 +228,14 @@ public sealed record GameConfig
         if (config.Shop.Prices is null)
         {
             throw new JsonException("The config's \"prices\" is null.");
+        }
+        if (config.Hints is null)
+        {
+            throw new JsonException("The config's \"hints\" group is null.");
+        }
+        if (config.Routes is null)
+        {
+            throw new JsonException("The config's \"routes\" group is null.");
         }
         return config;
     }

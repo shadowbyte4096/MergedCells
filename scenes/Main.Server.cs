@@ -56,11 +56,12 @@ public partial class Main
     {
         if (server is null || server.IsStopped
             || !Consents.IsGiven(SaveGameFile.Current.ConsentTo(ConsentKind.Leaderboards), ConsentWordings.Leaderboards)
-            || SaveGameFile.Current.BestMoves(level) is not { } best)
+            || SaveGameFile.Current.BestMoves(level) is null)
         {
             return null;
         }
-        var axis = SpreadAxis.Of(level.Par, best, GameConfigFile.Current.Leaderboard.Columns);
+        // A hinted best isn't on the leaderboard, so the chart shows no column as the player's
+        var axis = SpreadAxis.Of(level.Par, SaveGameFile.Current.LeaderboardBest(level), GameConfigFile.Current.Leaderboard.Columns);
         return new LeaderboardSource(server.Fetch(level.Id, LevelFingerprint.Of(level)), axis);
     }
 
