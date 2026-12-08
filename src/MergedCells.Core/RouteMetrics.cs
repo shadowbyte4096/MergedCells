@@ -41,19 +41,25 @@ internal static class RouteMetrics
     public static long NearOptimalRoutes(MoveGraph graph, int extraMoves) =>
         WinsByLength(graph, extraMoves).Aggregate(0L, Solver.SaturatingAdd);
 
-    // Entry k is the move sequences that first win in exactly par + 1 + k moves. They're counted by length: those that end
-    // at each stop without having won, and the wins at each length
+    // Entry k is the move sequences that first win in exactly par + 1 + k moves
     public static long[] WinsByLength(MoveGraph graph, int extraMoves)
     {
         var par = graph.MovesToEnd(0);
+        return FirstWinsByLength(graph, par + extraMoves)[par..];
+    }
+
+    // Entry L - 1 is the move sequences that first win in exactly L moves. They're counted by length: those that end at
+    // each stop without having won, and the wins at each length
+    public static long[] FirstWinsByLength(MoveGraph graph, int longest)
+    {
         var endingAt = new long[graph.StopCount];
         var next = new long[graph.StopCount];
         endingAt[0] = 1;
-        var near = new long[extraMoves];
-        for (var length = 1; length <= par + extraMoves; length++)
+        var wins = new long[longest];
+        for (var length = 1; length <= longest; length++)
         {
             Array.Clear(next);
-            var wins = 0L;
+            var won = 0L;
             for (var stop = 0; stop < graph.StopCount; stop++)
             {
                 if (endingAt[stop] == 0)
@@ -65,7 +71,7 @@ internal static class RouteMetrics
                     var target = graph.Move(stop, direction);
                     if (target == MoveGraph.Win)
                     {
-                        wins = Solver.SaturatingAdd(wins, endingAt[stop]);
+                        won = Solver.SaturatingAdd(won, endingAt[stop]);
                     }
                     else if (target >= 0)
                     {
@@ -73,13 +79,10 @@ internal static class RouteMetrics
                     }
                 }
             }
-            if (length > par)
-            {
-                near[length - par - 1] = wins;
-            }
+            wins[length - 1] = won;
             (endingAt, next) = (next, endingAt);
         }
-        return near;
+        return wins;
     }
 
     // The other moves from a stop that aren't optimal but land no further from the end than the route's move

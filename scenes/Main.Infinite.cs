@@ -24,6 +24,9 @@ public partial class Main
     private InfiniteChoice jobChoice;
     private string jobHeading;
     private readonly Stopwatch jobClock = new();
+    // A map made while the par route still plays, opened once it's done or skipped
+    private InfiniteMap heldMap;
+    private InfiniteChoice heldChoice;
 
     // notice: why the last map couldn't be made, or null
     public void ShowInfiniteSetup(string notice = null) => Swap(() =>
@@ -62,6 +65,12 @@ public partial class Main
     // Every frame: the bar once the map has taken longer than the delay, then the map, or the setup screen when none came
     private void PollMapJob()
     {
+        if (heldMap is { } held && screen is Play { ShowingRoute: false } routeDone && pendingSwap is null)
+        {
+            heldMap = null;
+            StartInfinite(routeDone, heldChoice, held);
+            return;
+        }
         if (mapJob is not { } job)
         {
             return;
@@ -94,6 +103,14 @@ public partial class Main
         var found = map.InBand ? $"score {map.Score} in band" : $"score {map.Score}, nearest to {band.MinScore}–{band.MaxScore}";
         GD.Print($"{jobHeading}: {found}, par {map.Par} {timing}");
         var choice = jobChoice;
+        if (screen is Play { ShowingRoute: true } showing && pendingSwap is null)
+        {
+            heldMap = map;
+            heldChoice = choice;
+            showing.MapReady();
+            GD.Print("Par route: next map ready");
+            return;
+        }
         if (screen is Play current && pendingSwap is null)
         {
             StartInfinite(current, choice, map);
@@ -106,6 +123,11 @@ public partial class Main
     // outlives the screen waiting for it or opens over the one the player went to
     private void CancelMapJob()
     {
+        if (heldMap is not null)
+        {
+            heldMap = null;
+            GD.Print("Par route: next map dropped");
+        }
         if (mapJob is not { } job)
         {
             return;
@@ -138,6 +160,7 @@ public partial class Main
             NextText = "Next map",
             Rules = PlayRules.Unlimited,
             NewMap = true,
+            ParRoute = Solver.Solve(map.Map).Path,
             Recording = InfiniteRecording(choice, map),
             ScoreFinish = moves => ScoreInfinite(run, choice, map.Score, moves),
             RunLine = () => InfiniteCard.RunLine(run),

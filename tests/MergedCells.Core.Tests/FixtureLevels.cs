@@ -10,4 +10,6 @@ internal static class FixtureLevels
             .ToArray());
 
     public static Level ById(int id) => All.Value.Single(level => level.Id == id);
+
+    public static TheoryData<int> Ids() => new(All.Value.Select(level => level.Id));
 }

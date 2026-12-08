@@ -2,7 +2,7 @@ namespace MergedCells.Core;
 
 /// <summary>
 /// The player's progress through the campaign, worked out from the saved bests: each level's stars with its chapter's
-/// thresholds, the star total, the chapter gates, and which levels are current and next. A snapshot; nothing here is
+/// thresholds, the star total, the chapter gates, which levels are current and next, and each chapter's free hints left. A snapshot; nothing here is
 /// saved. Main thread only, like <see cref="SaveGame"/>.
 /// </summary>
 public sealed class CampaignProgress
@@ -10,9 +10,12 @@ public sealed class CampaignProgress
     private readonly Campaign campaign;
     private readonly Dictionary<int, int?> starsById;
     private readonly Dictionary<int, int> gateByChapter;
+    private readonly Dictionary<int, int> hintsLeftByChapter;
 
-    private CampaignProgress(Campaign campaign, Dictionary<int, int?> starsById, Dictionary<int, int> gateByChapter, int remembered)
+    private CampaignProgress(
+        Campaign campaign, Dictionary<int, int?> starsById, Dictionary<int, int> gateByChapter, Dictionary<int, int> hintsLeftByChapter, int remembered)
     {
+        this.hintsLeftByChapter = hintsLeftByChapter;
         this.campaign = campaign;
         this.starsById = starsById;
         this.gateByChapter = gateByChapter;
@@ -51,6 +54,7 @@ public sealed class CampaignProgress
 
         var starsById = new Dictionary<int, int?>();
         var gateByChapter = new Dictionary<int, int>();
+        var hintsLeftByChapter = new Dictionary<int, int>();
         var earlierLevels = 0;
         foreach (var chapter in campaign.Chapters)
         {
@@ -62,9 +66,18 @@ public sealed class CampaignProgress
             {
                 starsById[level.Id] = save.Stars(level, config.StarsFor(level));
             }
+            hintsLeftByChapter[chapter.Number] = HintsLeft(chapter, save, config.Hints);
             earlierLevels += chapter.Levels.Count;
         }
-        return new CampaignProgress(campaign, starsById, gateByChapter, save.OpenedChapters);
+        return new CampaignProgress(campaign, starsById, gateByChapter, hintsLeftByChapter, save.OpenedChapters);
+    }
+
+    // ceil(free × levels ÷ perLevels), less the hints used on the chapter's levels
+    private static int HintsLeft(Chapter chapter, SaveGame save, HintsConfig hints)
+    {
+        var free = (hints.Free * chapter.Levels.Count + hints.PerLevels - 1) / hints.PerLevels;
+        var used = chapter.Levels.Sum(level => (long)save.HintsUsed(level));
+        return (int)Math.Max(0, free - used);
     }
 
     private static void CheckPercent(int percent, string name)
@@ -83,6 +96,8 @@ public sealed class CampaignProgress
     }
 
     public int Gate(Chapter chapter) => gateByChapter[chapter.Number];
+
+    public int HintsLeft(Chapter chapter) => hintsLeftByChapter[chapter.Number];
 
     public bool IsOpen(Chapter chapter) => chapter.Number <= OpenChapters.Count;
 

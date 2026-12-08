@@ -16,9 +16,14 @@ public enum PlayActionKind
     Right,
     Undo,
     Restart,
+
+    // Since play record version 3
+    Hint,
 }
 
-/// <summary>A counted move, an undo that took a move back, or a restart, at <paramref name="At"/> milliseconds of active time.</summary>
+/// <summary>
+/// A counted move, an undo that took a move back, a restart or a hint shown, at <paramref name="At"/> milliseconds of active time.
+/// </summary>
 public sealed record PlayAction(long At, PlayActionKind Kind);
 
 /// <summary>A custom level's play: its GUID, and whether it was imported rather than the player's own.</summary>
@@ -58,5 +63,6 @@ public sealed record PlayRecord(
     int Moves,
     int Undos,
     int Restarts,
+    int Hints,
     long ActiveMs,
     IReadOnlyList<PlayAction> Actions);

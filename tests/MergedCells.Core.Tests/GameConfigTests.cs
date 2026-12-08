@@ -69,9 +69,13 @@ public class GameConfigTests
 
     private const string ShopGroup = """{"prices":{"ember":1}}""";
 
+    private const string HintsGroup = """{"free":1,"perLevels":1,"fadeSeconds":1,"holdSeconds":1}""";
+
+    private const string RoutesGroup = """{"replayPauseSeconds":1,"replayHoldSeconds":1,"editorColumns":2}""";
+
     private const string Valid =
         """{"input":{"swipeThreshold":1},"slide":""" + SlideGroup + ""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1},"camera":"""
-        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + "}";
+        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + ""","hints":""" + HintsGroup + ""","routes":""" + RoutesGroup + "}";
 
     private const string ChapterThreeStars =
         """{"3":{"twoStarMinExtraMoves":9,"twoStarExtraParPercent":9,"oneStarMinExtraMoves":9,"oneStarExtraParPercent":9}}""";
@@ -126,10 +130,12 @@ public class GameConfigTests
         string library = LibraryGroup,
         string intro = IntroGroup,
         string coins = CoinsGroup,
-        string shop = ShopGroup) =>
+        string shop = ShopGroup,
+        string hints = HintsGroup,
+        string routes = RoutesGroup) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}}}""");
+            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"hints":{{{hints}}},"routes":{{{routes}}}}""");
 
     // The server group with every value valid unless given
     private static string Server(
@@ -290,6 +296,13 @@ public class GameConfigTests
         Valid.Replace(ShopGroup, """{"prices":{"ember":1.5}}"""),
         Valid.Replace(ShopGroup, """{"prices":{"ember":null}}"""),
         Valid.Replace(ShopGroup, """{"prices":{"ember":1,"ember":2}}"""),
+        Valid.Replace(""","hints":""" + HintsGroup, ""),
+        Valid.Replace(HintsGroup, HintsGroup.Replace("}", ",\"extra\":1}")),
+        Valid.Replace(HintsGroup, HintsGroup.Replace("\"free\":1,", "")),
+        Valid.Replace(HintsGroup, HintsGroup.Replace("\"free\":1", "\"free\":1.5")),
+        Valid.Replace(""","routes":""" + RoutesGroup, ""),
+        Valid.Replace(RoutesGroup, RoutesGroup.Replace("}", ",\"extra\":1}")),
+        Valid.Replace(RoutesGroup, RoutesGroup.Replace(",\"editorColumns\":2", "")),
     };
 
     public static TheoryData<string> NullServerTexts => new()
@@ -302,6 +315,8 @@ public class GameConfigTests
         Valid.Replace(CoinsGroup, "null"),
         Valid.Replace(ShopGroup, "null"),
         Valid.Replace(ShopGroup, """{"prices":null}"""),
+        Valid.Replace(HintsGroup, "null"),
+        Valid.Replace(RoutesGroup, "null"),
         Valid.Replace("\"sizeSteps\":[1]", "\"sizeSteps\":null"),
         Valid.Replace("\"url\":\"https://example.test\"", "\"url\":null"),
         Valid.Replace("\"publishableKey\":\"k\"", "\"publishableKey\":null"),
@@ -396,6 +411,75 @@ public class GameConfigTests
         };
 
         Assert.Equal("intro." + key, Assert.Throws<ArgumentOutOfRangeException>(intro.CheckRanges).ParamName);
+    }
+
+    [Theory]
+    [InlineData("free", -1)]
+    [InlineData("free", 1001)]
+    [InlineData("perLevels", 0)]
+    [InlineData("perLevels", 1001)]
+    [InlineData("fadeSeconds", 0)]
+    [InlineData("fadeSeconds", 10.01)]
+    [InlineData("fadeSeconds", double.NaN)]
+    [InlineData("holdSeconds", 0)]
+    [InlineData("holdSeconds", 10.01)]
+    public void Hints_number_out_of_range_names_itself(string key, double value)
+    {
+        var hints = new HintsConfig
+        {
+            Free = key == "free" ? (int)value : 5,
+            PerLevels = key == "perLevels" ? (int)value : 15,
+            FadeSeconds = key == "fadeSeconds" ? value : 0.2,
+            HoldSeconds = key == "holdSeconds" ? value : 0.5,
+        };
+
+        Assert.Equal("hints." + key, Assert.Throws<ArgumentOutOfRangeException>(hints.CheckRanges).ParamName);
+    }
+
+    [Theory]
+    [InlineData("replayPauseSeconds", 0)]
+    [InlineData("replayPauseSeconds", 10.01)]
+    [InlineData("replayHoldSeconds", 0)]
+    [InlineData("replayHoldSeconds", 10.01)]
+    [InlineData("replayHoldSeconds", double.PositiveInfinity)]
+    [InlineData("editorColumns", 1)]
+    [InlineData("editorColumns", 11)]
+    public void Routes_number_out_of_range_names_itself(string key, double value)
+    {
+        var routes = new RoutesConfig
+        {
+            ReplayPauseSeconds = key == "replayPauseSeconds" ? value : 0.3,
+            ReplayHoldSeconds = key == "replayHoldSeconds" ? value : 0.8,
+            EditorColumns = key == "editorColumns" ? (int)value : 6,
+        };
+
+        Assert.Equal("routes." + key, Assert.Throws<ArgumentOutOfRangeException>(routes.CheckRanges).ParamName);
+    }
+
+    [Theory]
+    [AutoData]
+    public void Parse_reads_the_hints_group(byte free, byte perLevels, byte fade, byte hold)
+    {
+        var config = GameConfig.Parse(ConfigText(hints: string.Create(
+            CultureInfo.InvariantCulture,
+            $$"""{"free":{{free}},"perLevels":{{perLevels}},"fadeSeconds":{{fade / 100.0}},"holdSeconds":{{hold / 100.0}}}""")));
+
+        Assert.Equal(
+            new HintsConfig { Free = free, PerLevels = perLevels, FadeSeconds = fade / 100.0, HoldSeconds = hold / 100.0 },
+            config.Hints);
+    }
+
+    [Theory]
+    [AutoData]
+    public void Parse_reads_the_routes_group(byte pause, byte hold, byte columns)
+    {
+        var config = GameConfig.Parse(ConfigText(routes: string.Create(
+            CultureInfo.InvariantCulture,
+            $$"""{"replayPauseSeconds":{{pause / 100.0}},"replayHoldSeconds":{{hold / 100.0}},"editorColumns":{{columns}}}""")));
+
+        Assert.Equal(
+            new RoutesConfig { ReplayPauseSeconds = pause / 100.0, ReplayHoldSeconds = hold / 100.0, EditorColumns = columns },
+            config.Routes);
     }
 
     [Theory]
@@ -804,6 +888,8 @@ public class GameConfigTests
         ConfigText(coins: """{"perStar":-1,"daily":1,"perPar":1,"percentPerScore":1}"""),
         ConfigText(shop: """{"prices":{"ember":0}}"""),
         ConfigText(shop: """{"prices":{"ember":100001}}"""),
+        ConfigText(hints: HintsGroup.Replace("\"free\":1", "\"free\":-1")),
+        ConfigText(routes: RoutesGroup.Replace("\"editorColumns\":2", "\"editorColumns\":1")),
     };
 
     [Theory]

@@ -343,6 +343,31 @@ public class ServerQueueTests
                 string.Join(",", scores.EnumerateArray().Select(score => score.GetProperty("moves").GetInt32()))));
     }
 
+    [Fact]
+    public void Hinted_best_is_not_sent()
+    {
+        var rig = new Rig();
+        rig.Leaderboards();
+        rig.Save.UseHint(Levels[0]);
+        rig.Best(1, 4);
+        rig.Best(2, 5);
+        rig.Start();
+
+        Assert.Equal([2], ScoreLevels(rig.SignedIn()!));
+    }
+
+    [Fact]
+    public void Best_made_before_a_hint_is_still_sent()
+    {
+        var rig = new Rig();
+        rig.Leaderboards();
+        rig.Best(1, 4);
+        rig.Save.UseHint(Levels[0]);
+        rig.Start();
+
+        Assert.Equal([1], ScoreLevels(rig.SignedIn()!));
+    }
+
     // A best saved against an edited level is no best for the level as it is now
     [Fact]
     public void Only_bests_that_match_the_level_are_sent()

@@ -1,7 +1,7 @@
 namespace MergedCells.Core;
 
 /// <summary>
-/// Builds one visit's record as it's played, from the moves, undos and restarts the play screen reports with their times,
+/// Builds one visit's record as it's played, from the moves, undos, restarts and hints the play screen reports with their times,
 /// and hands it to <c>write</c> once, when the visit ends, unless the player did nothing. Anything reported after that is
 /// ignored. Main thread only.
 /// </summary>
@@ -12,6 +12,7 @@ public sealed class PlayRecorder
     private readonly List<PlayAction> actions = [];
     private int undos;
     private int restarts;
+    private int hints;
 
     public PlayRecorder(PlayRecordStart start, Action<PlayRecord> write)
     {
@@ -48,6 +49,14 @@ public sealed class PlayRecorder
         }
     }
 
+    public void Hint(long ms)
+    {
+        if (Add(PlayActionKind.Hint, ms))
+        {
+            hints++;
+        }
+    }
+
     public void End(PlayOutcome outcome, int moves, long ms)
     {
         if (Ended)
@@ -60,7 +69,7 @@ public sealed class PlayRecorder
         {
             return;
         }
-        write(new PlayRecord(start, outcome, moves, undos, restarts, ms, actions.ToArray()));
+        write(new PlayRecord(start, outcome, moves, undos, restarts, hints, ms, actions.ToArray()));
     }
 
     private bool Add(PlayActionKind kind, long ms)

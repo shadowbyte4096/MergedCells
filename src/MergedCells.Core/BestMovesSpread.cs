@@ -13,12 +13,12 @@ public sealed record SpreadCounts(IReadOnlyList<MoveCount> Counts, int More);
 
 /// <summary>
 /// The chart's columns, known before the server answers: one per move count from <see cref="Par"/>, the last holding that
-/// many moves or more, and the column the player's <see cref="Best"/> falls in. Made only through <see cref="Of"/>, so every
-/// axis has passed its checks.
+/// many moves or more, and the column the player's <see cref="Best"/> falls in (null when that best used a hint, so isn't on
+/// the leaderboard). Made only through <see cref="Of"/>, so every axis has passed its checks.
 /// </summary>
 public sealed record SpreadAxis
 {
-    private SpreadAxis(int par, int best, int columns)
+    private SpreadAxis(int par, int? best, int columns)
     {
         Par = par;
         Best = best;
@@ -27,16 +27,19 @@ public sealed record SpreadAxis
 
     public int Par { get; }
 
-    public int Best { get; }
+    public int? Best { get; }
 
     public int Columns { get; }
 
-    public int BestColumn => Math.Min(Best - Par, Columns - 1);
+    public int? BestColumn => Best is { } best ? Math.Min(best - Par, Columns - 1) : null;
 
-    public static SpreadAxis Of(int par, int best, int columns)
+    public static SpreadAxis Of(int par, int? best, int columns)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(par, 1);
-        ArgumentOutOfRangeException.ThrowIfLessThan(best, par);
+        if (best is { } moves)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(moves, par, nameof(best));
+        }
         ArgumentOutOfRangeException.ThrowIfLessThan(columns, 2);
         return new SpreadAxis(par, best, columns);
     }
@@ -53,11 +56,16 @@ public sealed record SpreadColumn(int Players, string Share, float Height);
 
 /// <summary>
 /// The results card's chart of everyone's best moves, worked out from the server's counts: each column's share, the player
-/// count, and the line saying where the player's best sits. <see cref="Line"/> is null while the player is the only one.
+/// count, and the line saying where the player's best sits. <see cref="Line"/> is null while the player is the only one, and
+/// while nobody is listed.
 /// </summary>
 public sealed record BestMovesSpread(SpreadAxis Axis, IReadOnlyList<SpreadColumn> Columns, int Players, string PlayersText, string? Line)
 {
-    public bool IsFirst => Players <= 1;
+    public const string HintedLine = "Your hinted best isn't on the leaderboard";
+
+    public bool IsFirst => Axis.Best is not null && Players <= 1;
+
+    public bool IsEmpty => Axis.Best is null && Players == 0;
 
     public static BestMovesSpread Of(SpreadCounts counts, SpreadAxis axis)
     {
@@ -81,12 +89,16 @@ public sealed record BestMovesSpread(SpreadAxis Axis, IReadOnlyList<SpreadColumn
             .Select(column => new SpreadColumn(column, Share(column, total), largest == 0 ? 0 : (float)column / largest))
             .ToArray();
         var spread = new BestMovesSpread(axis, columns, total, CountText(total), null);
-        return spread.IsFirst ? spread : spread with { Line = LineFor(axis, columns, behind, total) };
+        if (spread.IsFirst || spread.IsEmpty)
+        {
+            return spread;
+        }
+        return spread with { Line = axis.Best is { } best ? LineFor(axis, best, columns, behind, total) : HintedLine };
     }
 
-    private static string LineFor(SpreadAxis axis, SpreadColumn[] columns, int behind, int total)
+    private static string LineFor(SpreadAxis axis, int best, SpreadColumn[] columns, int behind, int total)
     {
-        if (axis.Best == axis.Par)
+        if (best == axis.Par)
         {
             return $"Matched par, like {columns[0].Share} of players";
         }

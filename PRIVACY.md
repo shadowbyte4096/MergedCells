@@ -1,6 +1,6 @@
 # Merged Cells privacy policy
 
-Last changed: 22 November 2026
+Last changed: 8 December 2026
 
 This policy covers every build of Merged Cells: the playtest builds on this repository's releases and the builds on Google Play.
 
@@ -16,14 +16,14 @@ Merged Cells is made by DefinitelyNotZac, who decides how the data described her
 
 ## What stays on your device
 
-Your progress (your best number of moves on each level), your settings, your answers to the questions below, the last infinite-mode setup you played, the levels you make or import, and which of your levels you published to the level library. None of it is sent anywhere, except a level you publish (see "Level library"). A level's share code goes only where you paste it.
+Your progress (your best number of moves on each level, and how many hints you used on each), your settings, your answers to the questions below, the last infinite-mode setup you played, the levels you make or import, and which of your levels you published to the level library. None of it is sent anywhere, except a level you publish (see "Level library"). A level's share code goes only where you paste it.
 
 ## Play data (optional)
 
 If you say yes to "Help tune the puzzles?", the game records each map you play (a map you leave or skip before your first move isn't recorded):
 
 - the map itself, its par, and how hard the game rates it
-- your moves and when you made them (counted in time spent playing, not the time of day), your undos and restarts, and whether you won, gave up or left the map
+- your moves and when you made them (counted in time spent playing, not the time of day), your undos, restarts and the hints you used, and whether you won, gave up or left the map
 - when the map started (date and time, in UTC), the game's build name, and the platform (Android or Windows)
 - for a campaign level, its number and whether you'd finished it before; for an infinite map, the settings you chose; for a custom level, the random ID the level was given and whether you imported it
 - a random ID for the record itself, so a record sent twice is only counted once

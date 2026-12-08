@@ -5,8 +5,8 @@ using MergedCells.Core;
 namespace MergedCells;
 
 // "Everyone's best moves" on the results card: dashed empty columns while the server is asked, then the bars, each
-// column's share, the axis in moves and the line in words; or "you're the first", or "can't reach". One height in every
-// state, so the card never moves. Looks are the UI theme's BestMovesChart entries
+// column's share, the axis in moves and the line in words; or "you're the first", "nobody's on it" (with a hinted best),
+// or "can't reach". One height in every state, so the card never moves. Looks are the UI theme's BestMovesChart entries
 public partial class BestMovesChart : Control
 {
     private const string Type = "BestMovesChart";
@@ -16,6 +16,8 @@ public partial class BestMovesChart : Control
     private const string Unreachable = "Can't reach the leaderboards right now. Your best is saved and goes up next time you're online.";
     // Without "your best is saved": the server is off for the run because the save can't keep anything
     private const string UnreachableOff = "Can't reach the leaderboards right now.";
+    // The player's best used a hint, so it isn't listed, and nobody else is yet
+    private const string Empty = "Nobody's on this leaderboard yet.";
 
     private LeaderboardSource source;
     private BestMovesSpread spread;
@@ -94,6 +96,10 @@ public partial class BestMovesChart : Control
         else if (spread is { IsFirst: true })
         {
             DrawMessage(top, FirstLine, FirstDetail);
+        }
+        else if (spread is { IsEmpty: true })
+        {
+            DrawMessage(top, null, Empty);
         }
         else
         {

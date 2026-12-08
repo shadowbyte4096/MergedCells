@@ -2,6 +2,10 @@
   "credits": [
     { "role": "Made by", "names": ["DefinitelyNotZac"] },
     { "role": "Original idea", "names": ["Sorbus_Jake"] },
-    { "role": "Levels", "names": ["Sorbus_Jake"] }
+    {
+      "role": "Levels",
+      "names": [ "DefinitelyNotZac", "Sorbus_Jake" ]
+    },
+    { "role": "Playtesters", "names": ["Sorbus_Jake", "Jolerty", "Reon", "Jeesooya", "Vienclaemes", "Connall the conqueror", "NingNingAeWinter", "jackken12", "faytng"] }
   ]
 }

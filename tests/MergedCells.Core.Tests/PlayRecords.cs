@@ -42,18 +42,21 @@ internal static class PlayRecords
     public static PlayRecordStart Custom(Map map, bool imported) =>
         Infinite(map) with { Mode = DifficultyMode.Custom, Infinite = null, Custom = new CustomPlay(Fixture.Create<Guid>(), imported) };
 
-    public static PlayRecord Record(PlayRecordStart start) =>
+    // A hinted record shows one hint, after its other actions
+    public static PlayRecord Record(PlayRecordStart start, bool hinted = false) =>
         new(
             start,
             Fixture.Create<PlayOutcome>(),
             Count(50) + 1,
             Count(20),
             Count(5),
+            hinted ? 1 : 0,
             Count(100_000),
             [
                 new PlayAction(Count(1000), PlayActionKind.Right),
                 new PlayAction(Count(1000) + 1000, PlayActionKind.Undo),
                 new PlayAction(Count(1000) + 2000, PlayActionKind.Down),
                 new PlayAction(Count(1000) + 3000, PlayActionKind.Restart),
+                .. (hinted ? new[] { new PlayAction(Count(1000) + 4000, PlayActionKind.Hint) } : Array.Empty<PlayAction>()),
             ]);
 }

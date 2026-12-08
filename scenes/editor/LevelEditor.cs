@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using Godot;
 using MergedCells.Core;
 
@@ -23,6 +25,9 @@ public partial class LevelEditor : Node2D, IScreen
     private BarBackdrop backdrop;
     private Button nameButton;
     private Label status;
+    // How many routes win at each move count from par up, under the status line
+    private Control routes;
+    private readonly List<(Label Count, Label Moves)> routeCells = [];
     private Button undoButton;
     private Button redoButton;
     private Button playButton;
@@ -87,6 +92,7 @@ public partial class LevelEditor : Node2D, IScreen
         backdrop = GetNode<BarBackdrop>("Hud/Root/BarBackdrop");
         nameButton = GetNode<Button>("Hud/Root/TopBar/Row/Name");
         status = GetNode<Label>("Hud/Root/Status");
+        routes = GetNode<Control>("Hud/Root/Routes");
         undoButton = GetNode<Button>("Hud/Root/BottomBar/Column/Actions/Undo");
         redoButton = GetNode<Button>("Hud/Root/BottomBar/Column/Actions/Redo");
         playButton = GetNode<Button>("Hud/Root/BottomBar/Column/Actions/Play");
@@ -114,7 +120,8 @@ public partial class LevelEditor : Node2D, IScreen
         boardSheet.Closed += OnSheetClosed;
         topBar.Resized += UpdateInsets;
         bottomBar.Resized += UpdateInsets;
-        status.Resized += UpdateInsets;
+        status.Resized += PlaceRoutes;
+        routes.Resized += UpdateInsets;
         GetViewport().SizeChanged += ApplySafeArea;
         board.ThemeChanged += SetClearColor;
         ApplyAppearance();
@@ -130,6 +137,7 @@ public partial class LevelEditor : Node2D, IScreen
         ToolButton(tool).SetPressedNoSignal(true);
         this.tool = tool;
         overlay.Color = StrokeColor;
+        BuildRouteCells(GameConfigFile.Current.Routes.EditorColumns);
         ShowLevel(reopenCamera: true);
         GD.Print($"Screen: level editor ({session.Level.Name}, {session.Level.Map.Columns}×{session.Level.Map.Rows})");
     }
@@ -282,6 +290,7 @@ public partial class LevelEditor : Node2D, IScreen
         levelStatus = LevelCheck.Of(map, rater, config);
         nameButton.Text = session.Level.Name;
         ShowStatus();
+        ShowRoutes(map);
         if (reopenCamera)
         {
             UpdateInsets();
@@ -387,12 +396,13 @@ public partial class LevelEditor : Node2D, IScreen
         hudRoot.Theme = Looks.Ui(dark);
     }
 
-    // The status line sits below the top bar, so the board fits below it
+    // The status line and the route counts sit below the top bar, so the board fits below them
     private void UpdateInsets()
     {
-        camera.SetInsets(status.GetRect().End.Y, hudRoot.Size.Y - bottomBar.Position.Y);
-        backdrop.SetEdges(status.GetRect().End.Y, bottomBar.Position.Y);
-        input.BandTop = status.GetRect().End.Y;
+        var top = routes.GetRect().End.Y;
+        camera.SetInsets(top, hudRoot.Size.Y - bottomBar.Position.Y);
+        backdrop.SetEdges(top, bottomBar.Position.Y);
+        input.BandTop = top;
         input.BandBottom = bottomBar.Position.Y;
     }
 
@@ -405,7 +415,60 @@ public partial class LevelEditor : Node2D, IScreen
         bottomBar.OffsetTop = -bottom - bottomBar.GetCombinedMinimumSize().Y;
         status.OffsetTop = topBar.OffsetBottom;
         status.OffsetBottom = topBar.OffsetBottom;
+        PlaceRoutes();
+    }
+
+    // Grows down to fit from the status line's bottom edge
+    private void PlaceRoutes()
+    {
+        routes.OffsetTop = status.GetRect().End.Y;
+        routes.OffsetBottom = routes.OffsetTop;
         UpdateInsets();
+    }
+
+    // Each cell a count over its move count, sharing the width; a placeholder count gives the strip its height from the start
+    private void BuildRouteCells(int columns)
+    {
+        if (routeCells.Count == columns)
+        {
+            return;
+        }
+        foreach (var child in routes.GetChildren())
+        {
+            child.QueueFree();
+        }
+        routeCells.Clear();
+        for (var column = 0; column < columns; column++)
+        {
+            var cell = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore };
+            var count = new Label { ThemeTypeVariation = "RouteCount", HorizontalAlignment = HorizontalAlignment.Center, Text = "0" };
+            var moves = new Label { ThemeTypeVariation = "RouteMoves", HorizontalAlignment = HorizontalAlignment.Center, Text = "0" };
+            cell.AddChild(count);
+            cell.AddChild(moves);
+            routes.AddChild(cell);
+            routeCells.Add((count, moves));
+        }
+    }
+
+    // Transparent rather than hidden while the level can't be won, so the board doesn't move as it becomes winnable
+    private void ShowRoutes(Map map)
+    {
+        if (!levelStatus.IsPlayable)
+        {
+            routes.Modulate = Colors.Transparent;
+            return;
+        }
+        var guide = RouteGuide.Of(map);
+        var par = guide.Par!.Value;
+        var counts = guide.RoutesByLength(routeCells.Count);
+        for (var column = 0; column < routeCells.Count; column++)
+        {
+            var (count, moves) = routeCells[column];
+            count.Text = RouteCounts.Text(counts[column]);
+            var number = (par + column).ToString(CultureInfo.InvariantCulture);
+            moves.Text = column == 0 ? $"{number} · par" : number;
+        }
+        routes.Modulate = Colors.White;
     }
 
     private void SetClearColor()

@@ -138,6 +138,38 @@ public sealed class LevelMeasuresTests
     }
 
     [Fact]
+    public void A_visit_with_a_hint_counts_as_not_won()
+    {
+        var level = NewLevel(1, 1, TestMaps.Example());
+
+        var measure = Of(LevelMeasures.Of(CampaignOf(level), [Visit(level, 0, PlayOutcome.Won, actions: [PlayActionKind.Hint])]), level);
+
+        Assert.Equal((0, 1), (measure.Won, measure.Left));
+    }
+
+    [Fact]
+    public void Visits_after_a_hinted_visit_are_ignored()
+    {
+        var level = NewLevel(1, 1, TestMaps.Example());
+        PlayRecord[] visits = [Visit(level, 0, PlayOutcome.Left, actions: [PlayActionKind.Hint]), Visit(level, 1, PlayOutcome.Won)];
+
+        var measure = Of(LevelMeasures.Of(CampaignOf(level), visits), level);
+
+        Assert.Equal((0, 1), (measure.Won, measure.Left));
+    }
+
+    [Fact]
+    public void A_hint_after_the_first_win_changes_nothing()
+    {
+        var level = NewLevel(1, 1, TestMaps.Example());
+        PlayRecord[] visits = [Visit(level, 0, PlayOutcome.Won), Visit(level, 1, PlayOutcome.Left, actions: [PlayActionKind.Hint])];
+
+        var measure = Of(LevelMeasures.Of(CampaignOf(level), visits), level);
+
+        Assert.Equal((1, 0), (measure.Won, measure.Left));
+    }
+
+    [Fact]
     public void A_catch_is_not_a_restart_by_hand()
     {
         var level = NewLevel(1, 1, TestMaps.TrappedLane());

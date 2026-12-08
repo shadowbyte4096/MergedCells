@@ -4,9 +4,13 @@ namespace MergedCells.Core.Tests;
 
 public class PlayRecordFileTests
 {
-    // The section 7 example as an infinite record; each invalid case below breaks one thing in it
-    private const string Valid =
+    // The same play as a version 2 build wrote it: no hints key
+    private const string ValidV2 =
         """{"version":2,"id":"0f8e2c1a-4b6d-4c1e-9a3f-2d7b5e8c9a10","player":"7d3a1c5e-2b4f-4a6e-8c9d-0e1f2a3b4c5d","started":"2026-11-18T10:22:31Z","build":"playtest-57","platform":"Android","consent":1,"mode":"infinite","level":null,"seenBefore":null,"infinite":{"difficulty":7,"side":4,"walls":true,"traps":false,"teleporters":false,"irregular":false},"custom":null,"regions":[[1,1,2,3],[4,5,2,3],[4,5,6,6],[7,7,7,8]],"tiles":null,"teleporters":null,"start":[0,0],"end":[3,3],"par":3,"metricsVersion":1,"nearOptimalExtraMoves":2,"bruteForceLookahead":3,"metrics":{"awayMoves":1,"retreat":2,"greedyGap":null,"decoys":3,"nearOptimalRoutes":40,"bruteForceExtraMoves":2},"score":63,"outcome":"won","moves":7,"undos":2,"restarts":1,"activeMs":45210,"actions":[{"at":1200,"do":"right"},{"at":3000,"do":"undo"},{"at":4000,"do":"restart"}]}""";
+
+    // The section 7 example as an infinite record; each invalid case below breaks one thing in it
+    private static readonly string Valid =
+        ValidV2.Replace("\"version\":2", "\"version\":3").Replace("\"restarts\":1,", "\"restarts\":1,\"hints\":0,");
 
     // The same play as a version 1 build wrote it: no consent and no custom key
     private const string ValidV1 =
@@ -48,10 +52,11 @@ public class PlayRecordFileTests
             7,
             2,
             1,
+            0,
             45210,
             [new PlayAction(1200, PlayActionKind.Right), new PlayAction(3000, PlayActionKind.Undo), new PlayAction(4000, PlayActionKind.Restart)]);
 
-    public static TheoryData<string> Cases => ["plain", "traps", "teleporters", "campaign", "custom", "custom imported", "null metrics"];
+    public static TheoryData<string> Cases => ["plain", "traps", "teleporters", "campaign", "custom", "custom imported", "hinted", "null metrics"];
 
     private static PlayRecord Case(string name) => name switch
     {
@@ -61,6 +66,7 @@ public class PlayRecordFileTests
         "campaign" => PlayRecords.Record(PlayRecords.Campaign(TestMaps.Example())),
         "custom" => PlayRecords.Record(PlayRecords.Custom(TestMaps.Example(), imported: false)),
         "custom imported" => PlayRecords.Record(PlayRecords.Custom(TestMaps.Example(), imported: true)),
+        "hinted" => PlayRecords.Record(PlayRecords.Campaign(TestMaps.Example()), hinted: true),
         _ => PlayRecords.Record(PlayRecords.Infinite(TestMaps.Example(), PlayRecords.Metrics(3, nullGreedy: true, nullBruteForce: true))),
     };
 
@@ -128,6 +134,27 @@ public class PlayRecordFileTests
         Assert.Equal(Valid, PlayRecordFile.Write(read with { Start = read.Start with { Consent = 1 } }));
     }
 
+    [Fact]
+    public void Written_record_is_version_3()
+    {
+        Assert.Equal(3, JsonDocument.Parse(PlayRecordFile.Write(Case("plain"))).RootElement.GetProperty("version").GetInt32());
+    }
+
+    [Fact]
+    public void Version_3_record_round_trips_its_hints()
+    {
+        var line = Valid.Replace("\"hints\":0", "\"hints\":1")
+            .Replace("{\"at\":4000,\"do\":\"restart\"}]", "{\"at\":4000,\"do\":\"restart\"},{\"at\":4500,\"do\":\"hint\"}]");
+
+        Assert.Equal(line, PlayRecordFile.Write(PlayRecordFile.Parse(line)));
+    }
+
+    [Fact]
+    public void Version_2_record_reads_with_no_hints()
+    {
+        Assert.Equal(0, PlayRecordFile.Parse(ValidV2).Hints);
+    }
+
     // Version 2 needs a consent of 1 or more, so a version 1 record read back can't be written again
     [Fact]
     public void Writing_a_record_with_consent_below_one_throws()
@@ -165,7 +192,12 @@ public class PlayRecordFileTests
         Valid.Replace(",\"tiles\":null", ""),
         Valid.Replace(",\"level\":null", ""),
         Valid.Replace("\"moves\":7", "\"moves\":7,\"moves\":7"),
-        Valid.Replace("\"version\":2", "\"version\":\"2\""),
+        Valid.Replace("\"version\":3", "\"version\":\"3\""),
+        Valid.Replace(",\"hints\":0", ""),
+        Valid.Replace("\"hints\":0", "\"hints\":-1"),
+        Valid.Replace("\"hints\":0", "\"hints\":null"),
+        ValidV2.Replace("\"restarts\":1,", "\"restarts\":1,\"hints\":0,"),
+        ValidV2.Replace("{\"at\":4000,\"do\":\"restart\"}", "{\"at\":4000,\"do\":\"hint\"}"),
         Valid.Replace("0f8e2c1a-4b6d-4c1e-9a3f-2d7b5e8c9a10", "0F8E2C1A-4B6D-4C1E-9A3F-2D7B5E8C9A10"),
         Valid.Replace("0f8e2c1a-4b6d-4c1e-9a3f-2d7b5e8c9a10", "00000000-0000-0000-0000-000000000000"),
         Valid.Replace("7d3a1c5e-2b4f-4a6e-8c9d-0e1f2a3b4c5d", "x"),
@@ -218,7 +250,7 @@ public class PlayRecordFileTests
     [Fact]
     public void Newer_version_throws_NewerPlayRecordException()
     {
-        var line = Valid.Replace("\"version\":2", $"\"version\":{PlayRecordFile.CurrentVersion + 1}")[..^1] + ",\"somethingNew\":true}";
+        var line = Valid.Replace("\"version\":3", $"\"version\":{PlayRecordFile.CurrentVersion + 1}")[..^1] + ",\"somethingNew\":true}";
 
         Assert.Equal(PlayRecordFile.CurrentVersion + 1, Assert.Throws<NewerPlayRecordException>(() => PlayRecordFile.Parse(line)).Version);
     }

@@ -100,6 +100,30 @@ public class PlayRecorderTests
         Assert.Equal((1, 0, 0), (written.Single().Actions.Count, written.Single().Undos, written.Single().Restarts));
     }
 
+    [Theory]
+    [AutoData]
+    public void Hint_is_recorded_with_its_time_and_counted(long at)
+    {
+        var recorder = Recorder();
+        recorder.Hint(at);
+
+        recorder.End(PlayOutcome.Left, 0, at);
+
+        Assert.Equal((new PlayAction(at, PlayActionKind.Hint), 1), (written.Single().Actions.Single(), written.Single().Hints));
+    }
+
+    [Fact]
+    public void Hint_after_the_end_is_ignored()
+    {
+        var recorder = Recorder();
+        recorder.Move(Direction.Up, 1);
+        recorder.End(PlayOutcome.Won, 3, 10);
+
+        recorder.Hint(11);
+
+        Assert.Equal((1, 0), (written.Single().Actions.Count, written.Single().Hints));
+    }
+
     [Fact]
     public void Ended_is_set_by_end()
     {

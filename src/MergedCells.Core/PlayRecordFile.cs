@@ -8,17 +8,17 @@ namespace MergedCells.Core;
 /// Reads and writes one play record as one line of JSON: the version, the record's and player's GUIDs, when and where it
 /// was played, the play-data wording the player agreed to (since version 2), the mode with the campaign level, the infinite
 /// choice or (since version 2) the custom level, the map in the level file's keys, par, the metrics as counted then, and
-/// how it was played.
+/// how it was played, with (since version 3) the hints shown.
 /// </summary>
 public static class PlayRecordFile
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     private const string DateFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
 
     /// <summary>
     /// The record's line, with no line break. Throws <see cref="ArgumentOutOfRangeException"/> for a consent below 1: a
-    /// version 1 record read back can't be written as version 2.
+    /// version 1 record read back can't be written as the current version.
     /// </summary>
     public static string Write(PlayRecord record)
     {
@@ -74,6 +74,7 @@ public static class PlayRecordFile
             Moves = record.Moves,
             Undos = record.Undos,
             Restarts = record.Restarts,
+            Hints = record.Hints,
             ActiveMs = record.ActiveMs,
             Actions = record.Actions.Select(action => new PlayActionJson { At = action.At, Do = Word(action.Kind) }).ToArray(),
         };
@@ -120,8 +121,10 @@ public static class PlayRecordFile
         AtLeast(json.Moves, 0, "moves");
         AtLeast(json.Undos, 0, "undos");
         AtLeast(json.Restarts, 0, "restarts");
+        var hints = version >= 3 ? json.Hints ?? throw new JsonException("The play record's \"hints\" is null.") : 0;
+        AtLeast(hints, 0, "hints");
         AtLeast(json.ActiveMs, 0, "activeMs");
-        var actions = Require(json.Actions, "actions").Select(ReadAction).ToArray();
+        var actions = Require(json.Actions, "actions").Select((action, index) => ReadAction(action, index, version)).ToArray();
 
         var map = LevelFile.ReadMap(Require(json.Regions, "regions"), json.Tiles, json.Teleporters, Require(json.Start, "start"), Require(json.End, "end"));
         var start = new PlayRecordStart(
@@ -144,7 +147,7 @@ public static class PlayRecordFile
             new DifficultyMetrics(json.Par, metrics.AwayMoves, metrics.Retreat, metrics.GreedyGap, metrics.Decoys, metrics.NearOptimalRoutes, metrics.BruteForceExtraMoves),
             json.Score);
         var outcome = ReadWord(Require(json.Outcome, "outcome"), Enum.GetValues<PlayOutcome>(), Word, "outcome");
-        return new PlayRecord(start, outcome, json.Moves, json.Undos, json.Restarts, json.ActiveMs, actions);
+        return new PlayRecord(start, outcome, json.Moves, json.Undos, json.Restarts, hints, json.ActiveMs, actions);
     }
 
     // A campaign record names its level, an infinite one its choice and a custom one its level's ID. Later modes add their
@@ -177,14 +180,19 @@ public static class PlayRecordFile
         }
     }
 
-    private static PlayAction ReadAction(PlayActionJson? action, int index)
+    private static PlayAction ReadAction(PlayActionJson? action, int index, int version)
     {
         if (action is null)
         {
             throw new JsonException($"The play record's action {index} is null.");
         }
         AtLeast(action.At, 0, "at");
-        return new PlayAction(action.At, ReadWord(Require(action.Do, "do"), Enum.GetValues<PlayActionKind>(), Word, "do"));
+        var kind = ReadWord(Require(action.Do, "do"), Enum.GetValues<PlayActionKind>(), Word, "do");
+        if (kind == PlayActionKind.Hint && version < 3)
+        {
+            throw new JsonException($"The play record is version {version}, which has no \"hint\" action.");
+        }
+        return new PlayAction(action.At, kind);
     }
 
     private static string Word<T>(T value) where T : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
@@ -248,11 +256,11 @@ public static class PlayRecordFile
         {
             throw new JsonException($"The play record's \"version\" is {number}; it must be at least 1.");
         }
-        foreach (var key in new[] { "consent", "custom" })
+        foreach (var (key, since) in new[] { ("consent", 2), ("custom", 2), ("hints", 3) })
         {
-            if (root.TryGetProperty(key, out _) != number >= 2)
+            if (root.TryGetProperty(key, out _) != number >= since)
             {
-                throw new JsonException(number >= 2
+                throw new JsonException(number >= since
                     ? $"The play record has no \"{key}\"."
                     : $"The play record is version {number}, which has no \"{key}\".");
             }
@@ -261,8 +269,8 @@ public static class PlayRecordFile
     }
 }
 
-// Every key required, null or not, so a record always has the same keys in the same order. The two version 2 keys can't be
-// required, or version 1 lines wouldn't read: the version pass checks them
+// Every key required, null or not, so a record always has the same keys in the same order. Keys added after version 1 can't
+// be required, or older lines wouldn't read: the version pass checks them
 internal sealed record PlayRecordJson
 {
     public required int Version { get; init; }
@@ -320,6 +328,9 @@ internal sealed record PlayRecordJson
     public required int Undos { get; init; }
 
     public required int Restarts { get; init; }
+
+    // Since version 3
+    public int? Hints { get; init; }
 
     public required long ActiveMs { get; init; }
 

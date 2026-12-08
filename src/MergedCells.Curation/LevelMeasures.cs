@@ -76,12 +76,14 @@ internal static class LevelMeasures
             chapters, matched.Count, otherModes, gone, seenBefore, matched.Select(match => match.Record.Start.Player).Distinct().Count());
     }
 
+    // A hint shows the way, so a hinted visit is never a win, and the player's later visits say nothing about the level
     private static Tally TallyOf(IReadOnlyList<PlayRecord> visits)
     {
-        var win = visits.Select((record, index) => (record, index)).FirstOrDefault(entry => entry.record.Outcome == PlayOutcome.Won);
-        if (win.record is null)
+        var win = visits.Select((record, index) => (record, index))
+            .FirstOrDefault(entry => entry.record.Outcome == PlayOutcome.Won || IsHinted(entry.record));
+        if (win.record is null || IsHinted(win.record))
         {
-            return new Tally(false, 0, 0, 0, 0, 0, visits.Count);
+            return new Tally(false, 0, 0, 0, 0, 0, win.record is null ? visits.Count : win.index + 1);
         }
         var counted = visits.Take(win.index + 1).ToList();
         var restarts = 0;
@@ -101,6 +103,8 @@ internal static class LevelMeasures
             win.record.Moves - win.record.Start.Par,
             win.index);
     }
+
+    private static bool IsHinted(PlayRecord record) => record.Actions.Any(action => action.Kind == PlayActionKind.Hint);
 
     // A restart straight after a move a trap caught isn't by hand: from chunk 21e's builds the game records that restart itself
     private static (int Restarts, int Catches) Replay(PlayRecord record)

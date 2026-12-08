@@ -12,6 +12,39 @@ public class BestMovesSpreadTests
     private static BestMovesSpread Spread(int best, params (int Moves, int Players)[] counts) =>
         BestMovesSpread.Of(Counts(0, counts), SpreadAxis.Of(6, best, 6));
 
+    private static BestMovesSpread WithoutBest(params (int Moves, int Players)[] counts) =>
+        BestMovesSpread.Of(Counts(0, counts), SpreadAxis.Of(6, null, 6));
+
+    [Fact]
+    public void Axis_without_a_best_has_no_best_column()
+    {
+        Assert.Null(SpreadAxis.Of(6, null, 6).BestColumn);
+    }
+
+    [Fact]
+    public void Spread_without_a_best_says_the_best_used_a_hint()
+    {
+        Assert.Equal("Your hinted best isn't on the leaderboard", WithoutBest(Mockup).Line);
+    }
+
+    [Fact]
+    public void Spread_without_a_best_and_nobody_listed_is_empty()
+    {
+        Assert.True(WithoutBest().IsEmpty);
+    }
+
+    [Fact]
+    public void Spread_with_a_best_is_not_empty()
+    {
+        Assert.False(Spread(6).IsEmpty);
+    }
+
+    [Fact]
+    public void Spread_without_a_best_and_one_player_is_not_first()
+    {
+        Assert.False(WithoutBest((7, 1)).IsFirst);
+    }
+
     [Theory]
     [InlineData(6, 6, 0)]
     [InlineData(6, 8, 2)]

@@ -23,6 +23,18 @@ public partial class PlayerLook : Resource
 
     [Export] public float TrailFadeSeconds { get; set; } = 0.3f;
 
+    // The hint's ghost player and the faint track of its move
+    [Export] public float HintAlpha { get; set; } = 0.45f;
+
+    [Export] public float HintTrackAlpha { get; set; } = 0.14f;
+
+    // The par route's move numbers, as fractions of a square's side: each a disc at the top right of its stop
+    [Export] public float RouteDiscFraction { get; set; } = 0.21f;
+
+    [Export] public float RouteOffsetFraction { get; set; } = 0.3f;
+
+    [Export] public float RouteNumberFraction { get; set; } = 0.26f;
+
     [Export] public Color StartOutline { get; set; } = new(0.13725491f, 0.36862746f, 0.3372549f, 0.55f);
 
     // Fractions of a square's side

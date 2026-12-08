@@ -4,7 +4,8 @@ using Godot;
 namespace MergedCells;
 
 // The fading strip behind a sliding player. Its own node, so the trail never redraws the board. Each part fades by
-// the time since the player passed it, so the strip shrinks behind the player mid-slide.
+// the time since the player passed it, so the strip shrinks behind the player mid-slide. A kept trail (the par route's)
+// never fades.
 public partial class TrailView : Node2D
 {
     private const int ArcSegments = 6;
@@ -21,6 +22,8 @@ public partial class TrailView : Node2D
     private readonly List<Strip> strips = [];
     private PlayerLook look;
     private double clock;
+
+    [Export] public bool Keeps { get; set; }
 
     [Export]
     public PlayerLook Look
@@ -71,7 +74,7 @@ public partial class TrailView : Node2D
     public override void _Process(double delta)
     {
         clock += delta;
-        if (look == null || strips.Count == 0)
+        if (look == null || strips.Count == 0 || Keeps)
         {
             return;
         }
@@ -97,6 +100,12 @@ public partial class TrailView : Node2D
     // The player moves at a constant speed along a strip, so a part's age, and with it its alpha, is linear along it
     private void DrawStrip(Strip strip, double now, float half, float radius)
     {
+        if (Keeps)
+        {
+            var rect = new Rect2(strip.From, Vector2.Zero).Expand(strip.To).Grow(half);
+            DrawColoredPolygon(RoundedRect(rect, radius), new Color(look.Color, look.TrailAlpha));
+            return;
+        }
         var fade = look.TrailFadeSeconds;
         var headAge = (float)(now - strip.ToTime);
         var tailAge = (float)(now - strip.FromTime);

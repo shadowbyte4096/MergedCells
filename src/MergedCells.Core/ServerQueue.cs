@@ -470,7 +470,7 @@ public sealed class ServerQueue
             return null;
         }
         var bests = levels
-            .Select(level => save.BestMoves(level) is { } best ? new LevelScore(level.Id, LevelFingerprint.Of(level), best) : null)
+            .Select(level => save.LeaderboardBest(level) is { } best ? new LevelScore(level.Id, LevelFingerprint.Of(level), best) : null)
             .OfType<LevelScore>()
             .ToArray();
         if (bests.Length == 0)

@@ -17,7 +17,8 @@ public class CampaignProgressTests
         int gatePercent = 55,
         IReadOnlyDictionary<int, StarsConfig>? chapterStars = null,
         IReadOnlyDictionary<int, int>? chapterGatePercent = null,
-        IReadOnlyDictionary<int, StarsConfig>? levelStars = null) =>
+        IReadOnlyDictionary<int, StarsConfig>? levelStars = null,
+        HintsConfig? hints = null) =>
         GameConfig.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "game_config.json"))) with
         {
             Stars = ShippedStars,
@@ -28,7 +29,11 @@ public class CampaignProgressTests
                 ChapterStars = chapterStars ?? new Dictionary<int, StarsConfig>(),
                 LevelStars = levelStars ?? new Dictionary<int, StarsConfig>(),
             },
+            Hints = hints ?? Hints(5, 15),
         };
+
+    private static HintsConfig Hints(int free, int perLevels) =>
+        new() { Free = free, PerLevels = perLevels, FadeSeconds = 0.2, HoldSeconds = 0.5 };
 
     private static Level LevelWith(int id, int chapter, int par = 3) => new(id, $"Level {id}", chapter, TestMaps.Example(), par);
 
@@ -343,5 +348,71 @@ public class CampaignProgressTests
         var progress = CampaignProgress.Of(campaign, save, Config(levelStars: new Dictionary<int, StarsConfig> { [1] = strict }));
 
         Assert.Equal((1, 1), (progress.Stars(Level(campaign, 1)), progress.TotalStars));
+    }
+
+    // Chapter 1 has 2 levels, chapter 3 has 1
+    [Theory]
+    [InlineData(5, 15, 1, 1)]
+    [InlineData(5, 2, 1, 5)]
+    [InlineData(3, 1, 3, 3)]
+    public void Free_hints_scale_with_the_chapter_s_size_rounded_up(int free, int perLevels, int chapter, int expected)
+    {
+        var campaign = Campaign();
+
+        var progress = CampaignProgress.Of(campaign, new SaveGame(), Config(hints: Hints(free, perLevels)));
+
+        Assert.Equal(expected, progress.HintsLeft(campaign.Chapters[chapter - 1]));
+    }
+
+    [Fact]
+    public void Hints_used_on_the_chapter_s_levels_count_against_it()
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.UseHint(Level(campaign, 1));
+        save.UseHint(Level(campaign, 1));
+        save.UseHint(Level(campaign, 2));
+
+        var progress = CampaignProgress.Of(campaign, save, Config(hints: Hints(5, 2)));
+
+        Assert.Equal(2, progress.HintsLeft(campaign.Chapters[0]));
+    }
+
+    [Fact]
+    public void Hints_on_another_chapter_s_levels_do_not_count()
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.UseHint(Level(campaign, 3));
+
+        var progress = CampaignProgress.Of(campaign, save, Config(hints: Hints(5, 2)));
+
+        Assert.Equal(5, progress.HintsLeft(campaign.Chapters[0]));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Hints_left_never_go_below_zero(byte extra)
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        for (var use = 0; use <= extra + 1; use++)
+        {
+            save.UseHint(Level(campaign, 1));
+        }
+
+        var progress = CampaignProgress.Of(campaign, save, Config(hints: Hints(5, 15)));
+
+        Assert.Equal(0, progress.HintsLeft(campaign.Chapters[0]));
+    }
+
+    [Fact]
+    public void No_free_hints_leaves_none()
+    {
+        var campaign = Campaign();
+
+        var progress = CampaignProgress.Of(campaign, new SaveGame(), Config(hints: Hints(0, 15)));
+
+        Assert.Equal(0, progress.HintsLeft(campaign.Chapters[0]));
     }
 }
