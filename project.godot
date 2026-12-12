@@ -33,6 +33,10 @@ window/handheld/orientation=1
 
 project/assembly_name="MergedCells"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")
+
 [input]
 
 move_up={

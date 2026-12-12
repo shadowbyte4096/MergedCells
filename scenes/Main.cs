@@ -56,6 +56,8 @@ public partial class Main : Node
             ApplyAppearance();
             // Back from the background, or online again: anything waiting goes
             WakeServer();
+            // Back from paying, or from a payment finished elsewhere
+            WakePacks();
         }
         else if (what == NotificationApplicationFocusOut || what == NotificationApplicationPaused)
         {
@@ -108,6 +110,7 @@ public partial class Main : Node
         ShowModeSelect();
         StartIntro();
         StartServer();
+        StartPacks();
     }
 
     // The background map first; then, on test boards only, the frame log for measuring drawing cost on a phone through logcat

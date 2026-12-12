@@ -4,8 +4,9 @@ using System.Text.Json.Serialization;
 namespace MergedCells.Core;
 
 /// <summary>
-/// The shop's catalogue, read from cosmetics/cosmetics.json: themes and player looks, each with an ID that's never
-/// reused, because the save keys ownership by it. The first theme and the first look are the free defaults.
+/// The shop's catalogue, read from cosmetics/cosmetics.json: themes, player looks, trails, wall styles and backgrounds,
+/// each with an ID that's never reused, because the save keys ownership by it. IDs are unique across every kind. The
+/// first item of each kind is its free default.
 /// </summary>
 public sealed class Cosmetics
 {
@@ -13,21 +14,84 @@ public sealed class Cosmetics
 
     public const int MaxNameLength = 24;
 
+    public const double MinTrailWidth = 0.04;
+
+    public const double MaxTrailWidth = 0.8;
+
+    public const double MaxTrailAlpha = 0.6;
+
     private const char ByteOrderMark = (char)0xFEFF;
 
-    private Cosmetics(IReadOnlyList<CosmeticTheme> themes, IReadOnlyList<CosmeticLook> looks)
+    private static readonly Dictionary<string, TrailShape> TrailShapes = new(StringComparer.Ordinal)
+    {
+        ["strip"] = TrailShape.Strip,
+        ["line"] = TrailShape.Line,
+        ["dots"] = TrailShape.Dots,
+        ["comet"] = TrailShape.Comet,
+        ["rails"] = TrailShape.Rails,
+        ["wave"] = TrailShape.Wave,
+    };
+
+    private static readonly Dictionary<string, WallStyle> WallStyles = new(StringComparer.Ordinal)
+    {
+        ["rings"] = WallStyle.Rings,
+        ["ivy"] = WallStyle.Ivy,
+        ["bricks"] = WallStyle.Bricks,
+        ["planks"] = WallStyle.Planks,
+    };
+
+    private static readonly Dictionary<string, BackgroundPattern> Patterns = new(StringComparer.Ordinal)
+    {
+        ["none"] = BackgroundPattern.None,
+        ["leaves"] = BackgroundPattern.Leaves,
+        ["dots"] = BackgroundPattern.Dots,
+        ["waves"] = BackgroundPattern.Waves,
+        ["stripes"] = BackgroundPattern.Stripes,
+    };
+
+    private readonly Dictionary<CosmeticKind, (string Id, string Name)[]> items;
+
+    private Cosmetics(
+        IReadOnlyList<CosmeticTheme> themes,
+        IReadOnlyList<CosmeticLook> looks,
+        IReadOnlyList<CosmeticTrail> trails,
+        IReadOnlyList<CosmeticWalls> walls,
+        IReadOnlyList<CosmeticBackground> backgrounds)
     {
         Themes = themes;
         Looks = looks;
+        Trails = trails;
+        Walls = walls;
+        Backgrounds = backgrounds;
+        items = new Dictionary<CosmeticKind, (string Id, string Name)[]>
+        {
+            [CosmeticKind.Theme] = themes.Select(theme => (theme.Id, theme.Name)).ToArray(),
+            [CosmeticKind.Look] = looks.Select(look => (look.Id, look.Name)).ToArray(),
+            [CosmeticKind.Trail] = trails.Select(trail => (trail.Id, trail.Name)).ToArray(),
+            [CosmeticKind.Walls] = walls.Select(style => (style.Id, style.Name)).ToArray(),
+            [CosmeticKind.Background] = backgrounds.Select(background => (background.Id, background.Name)).ToArray(),
+        };
     }
 
     public IReadOnlyList<CosmeticTheme> Themes { get; }
 
     public IReadOnlyList<CosmeticLook> Looks { get; }
 
+    public IReadOnlyList<CosmeticTrail> Trails { get; }
+
+    public IReadOnlyList<CosmeticWalls> Walls { get; }
+
+    public IReadOnlyList<CosmeticBackground> Backgrounds { get; }
+
     public CosmeticTheme DefaultTheme => Themes[0];
 
     public CosmeticLook DefaultLook => Looks[0];
+
+    public CosmeticTrail DefaultTrail => Trails[0];
+
+    public CosmeticWalls DefaultWalls => Walls[0];
+
+    public CosmeticBackground DefaultBackground => Backgrounds[0];
 
     /// <summary>The theme with this ID, or the default for null or an ID this build doesn't have (a retired item).</summary>
     public CosmeticTheme ThemeFor(string? id) => Themes.FirstOrDefault(theme => theme.Id == id) ?? DefaultTheme;
@@ -35,16 +99,48 @@ public sealed class Cosmetics
     /// <summary>The look with this ID, or the default for null or an ID this build doesn't have.</summary>
     public CosmeticLook LookFor(string? id) => Looks.FirstOrDefault(look => look.Id == id) ?? DefaultLook;
 
-    public bool IsFree(string id) => id == DefaultTheme.Id || id == DefaultLook.Id;
+    /// <summary>The trail with this ID, or the default for null or an ID this build doesn't have.</summary>
+    public CosmeticTrail TrailFor(string? id) => Trails.FirstOrDefault(trail => trail.Id == id) ?? DefaultTrail;
+
+    /// <summary>The wall style with this ID, or the default for null or an ID this build doesn't have.</summary>
+    public CosmeticWalls WallsFor(string? id) => Walls.FirstOrDefault(style => style.Id == id) ?? DefaultWalls;
+
+    /// <summary>The background with this ID, or the default for null or an ID this build doesn't have.</summary>
+    public CosmeticBackground BackgroundFor(string? id) => Backgrounds.FirstOrDefault(background => background.Id == id) ?? DefaultBackground;
+
+    /// <summary>A kind's items, as IDs and names in catalogue order.</summary>
+    public IReadOnlyList<(string Id, string Name)> Items(CosmeticKind kind) => items[kind];
+
+    /// <summary>The kind an ID belongs to, or null for an ID this build doesn't have.</summary>
+    public CosmeticKind? KindOf(string id)
+    {
+        foreach (var (kind, list) in items)
+        {
+            if (list.Any(item => item.Id == id))
+            {
+                return kind;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>The ID of the item a kind wears for a saved choice: that item if the kind has it, else the default.</summary>
+    public string WornId(CosmeticKind kind, string? id)
+    {
+        var list = items[kind];
+        return list.Any(item => item.Id == id) ? id! : list[0].Id;
+    }
+
+    public bool IsFree(string id) => items.Values.Any(list => list[0].Id == id);
 
     /// <summary>
-    /// Throws <see cref="ArgumentOutOfRangeException"/> unless every item but the two free ones has a price and every
+    /// Throws <see cref="ArgumentOutOfRangeException"/> unless every item but the free ones has a price and every
     /// price names one of them. Run at start-up, since the prices and the catalogue are separate files.
     /// </summary>
     public void CheckPrices(ShopConfig shop)
     {
         ArgumentNullException.ThrowIfNull(shop);
-        var items = Themes.Select(theme => (theme.Id, theme.Name)).Concat(Looks.Select(look => (look.Id, look.Name))).ToArray();
+        var items = this.items.Values.SelectMany(list => list).ToArray();
         foreach (var id in shop.Prices.Keys)
         {
             if (IsFree(id))
@@ -90,9 +186,12 @@ public sealed class Cosmetics
         // .NET 8's System.Text.Json enforces required keys but not non-null values, so each is checked by name
         var themesJson = file.Themes ?? throw new JsonException("The cosmetics file's \"themes\" is null.");
         var looksJson = file.Looks ?? throw new JsonException("The cosmetics file's \"looks\" is null.");
-        if (themesJson.Length == 0 || looksJson.Length == 0)
+        var trailsJson = file.Trails ?? throw new JsonException("The cosmetics file's \"trails\" is null.");
+        var wallsJson = file.Walls ?? throw new JsonException("The cosmetics file's \"walls\" is null.");
+        var backgroundsJson = file.Backgrounds ?? throw new JsonException("The cosmetics file's \"backgrounds\" is null.");
+        if (themesJson.Length == 0 || looksJson.Length == 0 || trailsJson.Length == 0 || wallsJson.Length == 0 || backgroundsJson.Length == 0)
         {
-            throw new JsonException("The cosmetics file needs at least one theme and one look: the first of each is free.");
+            throw new JsonException("The cosmetics file needs at least one item of every kind: the first of each is free.");
         }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -116,7 +215,63 @@ public sealed class Cosmetics
             var id = ReadId(look.Id, ids);
             looks.Add(ReadLook(look, id));
         }
-        return new Cosmetics(themes, looks);
+        var trails = new List<CosmeticTrail>();
+        foreach (var trail in trailsJson)
+        {
+            if (trail is null)
+            {
+                throw new JsonException("The cosmetics file has a null trail.");
+            }
+            var id = ReadId(trail.Id, ids);
+            trails.Add(ReadTrail(trail, id));
+        }
+        var walls = new List<CosmeticWalls>();
+        foreach (var style in wallsJson)
+        {
+            if (style is null)
+            {
+                throw new JsonException("The cosmetics file has a null wall style.");
+            }
+            var id = ReadId(style.Id, ids);
+            walls.Add(new CosmeticWalls(id, ReadName(style.Name, id), ReadName(WallStyles, style.Style, id, "style")));
+        }
+        var backgrounds = new List<CosmeticBackground>();
+        foreach (var background in backgroundsJson)
+        {
+            if (background is null)
+            {
+                throw new JsonException("The cosmetics file has a null background.");
+            }
+            var id = ReadId(background.Id, ids);
+            backgrounds.Add(new CosmeticBackground(id, ReadName(background.Name, id), ReadName(Patterns, background.Pattern, id, "pattern")));
+        }
+        return new Cosmetics(themes, looks, trails, walls, backgrounds);
+    }
+
+    // Exactly one of the names the file may use, lowercase
+    private static T ReadName<T>(Dictionary<string, T> names, string? name, string id, string key) =>
+        name is not null && names.TryGetValue(name, out var value)
+            ? value
+            : throw new JsonException($"The cosmetic \"{id}\"'s \"{key}\" is \"{name}\"; it must be one of {string.Join(", ", names.Keys)}.");
+
+    private static CosmeticTrail ReadTrail(TrailJson trail, string id)
+    {
+        var shape = ReadName(TrailShapes, trail.Shape, id, "shape");
+        // The strip and the comet are as wide as the player look, so their width would be ignored
+        var takesLookSide = shape is TrailShape.Strip or TrailShape.Comet;
+        if (takesLookSide && trail.Width is not null)
+        {
+            throw new JsonException($"The trail \"{id}\" takes the player look's side, so its \"width\" must be null.");
+        }
+        if (!takesLookSide && trail.Width is not (>= MinTrailWidth and <= MaxTrailWidth))
+        {
+            throw new JsonException($"The trail \"{id}\"'s \"width\" is {trail.Width}; it must be from {MinTrailWidth} to {MaxTrailWidth}.");
+        }
+        if (trail.Alpha is not (> 0 and <= MaxTrailAlpha))
+        {
+            throw new JsonException($"The trail \"{id}\"'s \"alpha\" is {trail.Alpha}; it must be above 0 and at most {MaxTrailAlpha}.");
+        }
+        return new CosmeticTrail(id, ReadName(trail.Name, id), shape, trail.Width, trail.Alpha);
     }
 
     private static string ReadId(string? id, HashSet<string> seen)
@@ -204,6 +359,43 @@ internal sealed record CosmeticsJson
     public required ThemeJson?[]? Themes { get; init; }
 
     public required LookJson?[]? Looks { get; init; }
+
+    public required TrailJson?[]? Trails { get; init; }
+
+    public required WallsJson?[]? Walls { get; init; }
+
+    public required BackgroundJson?[]? Backgrounds { get; init; }
+}
+
+internal sealed record TrailJson
+{
+    public required string? Id { get; init; }
+
+    public required string? Name { get; init; }
+
+    public required string? Shape { get; init; }
+
+    public required double? Width { get; init; }
+
+    public required double Alpha { get; init; }
+}
+
+internal sealed record WallsJson
+{
+    public required string? Id { get; init; }
+
+    public required string? Name { get; init; }
+
+    public required string? Style { get; init; }
+}
+
+internal sealed record BackgroundJson
+{
+    public required string? Id { get; init; }
+
+    public required string? Name { get; init; }
+
+    public required string? Pattern { get; init; }
 }
 
 internal sealed record ThemeJson

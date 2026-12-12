@@ -34,7 +34,7 @@ public partial class ShopSheet : EditorSheet
         };
     }
 
-    public void Open(ShopOffer shown, long balance, BoardTheme board, PlayerLook look)
+    public void Open(ShopOffer shown, long balance, SheetPreview board)
     {
         offer = shown;
         title.Text = shown.Name;
@@ -48,15 +48,15 @@ public partial class ShopSheet : EditorSheet
             _ => (ShopWords.InUse, ShopWords.InUse, true),
         };
         Show();
-        preview.ShowBoard(ShopBoards.Preview, ShopBoards.PreviewPlayer, board, look);
+        preview.ShowBoard(board);
     }
 
     // A theme or appearance change while the sheet is open: the preview follows
-    public void Restyle(BoardTheme board, PlayerLook look)
+    public void Restyle(SheetPreview board)
     {
         if (IsOpen)
         {
-            preview.ShowBoard(ShopBoards.Preview, ShopBoards.PreviewPlayer, board, look);
+            preview.ShowBoard(board);
         }
     }
 }

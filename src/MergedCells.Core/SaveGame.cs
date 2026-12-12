@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 11;
+    public const int CurrentVersion = 13;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -38,13 +38,24 @@ public sealed class SaveGame
 
     private readonly Dictionary<Guid, long> customPayouts = new();
 
+    private readonly HashSet<string> deliveredPacks = new(StringComparer.Ordinal);
+
     private readonly HashSet<string> owned = new(StringComparer.Ordinal);
 
     private string? chosenTheme;
 
     private string? chosenLook;
 
+    private string? chosenTrail;
+
+    private string? chosenWalls;
+
+    private string? chosenBackground;
+
     public Appearance Appearance { get; set; } = Appearance.System;
+
+    /// <summary>Whether the worn background also shows through the gaps between blocks (since version 12).</summary>
+    public bool BackgroundInGaps { get; set; }
 
     /// <summary>The player's coin balance (since version 8). <see cref="Wallet"/> is the one place it rises.</summary>
     public long Coins => coins;
@@ -87,6 +98,21 @@ public sealed class SaveGame
         return true;
     }
 
+    /// <summary>
+    /// Google's receipt code for every coin pack the game has added (since version 13), kept for good so none is ever added
+    /// twice. Changed only through <see cref="Wallet"/>; "Delete my data" keeps it, as it keeps the balance.
+    /// </summary>
+    public IReadOnlySet<string> DeliveredPacks => deliveredPacks;
+
+    /// <summary>Records a pack as added. Returns false when it already was.</summary>
+    public bool AddDeliveredPack(string token)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(token);
+        return deliveredPacks.Add(token);
+    }
+
+    public bool RemoveDeliveredPack(string token) => deliveredPacks.Remove(token);
+
     /// <summary>The cosmetics bought from the shop, by catalogue ID (since version 9). The free defaults are never listed.</summary>
     public IReadOnlySet<string> Owned => owned;
 
@@ -112,6 +138,63 @@ public sealed class SaveGame
     {
         get => chosenLook;
         set => chosenLook = CheckChoice(value);
+    }
+
+    /// <summary>The trail being worn (since version 12): an owned ID, or null for the free default.</summary>
+    public string? ChosenTrail
+    {
+        get => chosenTrail;
+        set => chosenTrail = CheckChoice(value);
+    }
+
+    /// <summary>The wall style being worn (since version 12): an owned ID, or null for the free default.</summary>
+    public string? ChosenWalls
+    {
+        get => chosenWalls;
+        set => chosenWalls = CheckChoice(value);
+    }
+
+    /// <summary>The background being worn (since version 12): an owned ID, or null for the free default.</summary>
+    public string? ChosenBackground
+    {
+        get => chosenBackground;
+        set => chosenBackground = CheckChoice(value);
+    }
+
+    /// <summary>The worn item of a kind: an owned ID, or null for its free default.</summary>
+    public string? Chosen(CosmeticKind kind) => kind switch
+    {
+        CosmeticKind.Theme => ChosenTheme,
+        CosmeticKind.Look => ChosenLook,
+        CosmeticKind.Trail => ChosenTrail,
+        CosmeticKind.Walls => ChosenWalls,
+        CosmeticKind.Background => ChosenBackground,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of cosmetic."),
+    };
+
+    /// <summary>Wears an owned item of a kind, or its free default for null; throws for an item that isn't owned.</summary>
+    public void Choose(CosmeticKind kind, string? id)
+    {
+        switch (kind)
+        {
+            case CosmeticKind.Theme:
+                ChosenTheme = id;
+                break;
+            case CosmeticKind.Look:
+                ChosenLook = id;
+                break;
+            case CosmeticKind.Trail:
+                ChosenTrail = id;
+                break;
+            case CosmeticKind.Walls:
+                ChosenWalls = id;
+                break;
+            case CosmeticKind.Background:
+                ChosenBackground = id;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of cosmetic.");
+        }
     }
 
     private string? CheckChoice(string? id)
@@ -426,6 +509,11 @@ public sealed class SaveGame
             }
         }
         keys.Require(keys.Settings, "recordPlayData", 3, last: 3);
+        keys.Require(keys.Settings, "backgroundInGaps", 12);
+        if (keys.Number >= 12)
+        {
+            save.BackgroundInGaps = file.Settings.BackgroundInGaps ?? throw new JsonException("The save's \"backgroundInGaps\" is null.");
+        }
         keys.Require(keys.Root, "infinite", 3);
         keys.Require(keys.Root, "playtester", 3, last: 3);
         keys.Require(keys.Root, "consents", 4);
@@ -437,6 +525,7 @@ public sealed class SaveGame
         keys.Require(keys.Root, "cosmetics", 9);
         keys.Require(keys.Root, "openedChapters", 10);
         keys.Require(keys.Root, "hints", 11);
+        keys.Require(keys.Root, "purchases", 13);
         if (keys.Number >= 4)
         {
             keys.Require(keys.Consents, "library", 6);
@@ -480,7 +569,7 @@ public sealed class SaveGame
         }
         if (keys.Number >= 9)
         {
-            ReadCosmetics(save, file.Cosmetics ?? throw new JsonException("The save's \"cosmetics\" is null."));
+            ReadCosmetics(save, file.Cosmetics ?? throw new JsonException("The save's \"cosmetics\" is null."), keys);
         }
         if (keys.Number >= 10)
         {
@@ -495,7 +584,26 @@ public sealed class SaveGame
         {
             ReadHints(save, file.Hints ?? throw new JsonException("The save's \"hints\" is null."));
         }
+        if (keys.Number >= 13)
+        {
+            ReadPurchases(save, file.Purchases ?? throw new JsonException("The save's \"purchases\" is null."));
+        }
         return save;
+    }
+
+    private static void ReadPurchases(SaveGame save, PurchasesJson purchases)
+    {
+        foreach (var token in purchases.Delivered ?? throw new JsonException("The save's \"delivered\" is null."))
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                throw new JsonException("The save has a null or empty delivered pack.");
+            }
+            if (!save.deliveredPacks.Add(token))
+            {
+                throw new JsonException("The save lists one delivered pack twice.");
+            }
+        }
     }
 
     private static void ReadHints(SaveGame save, Dictionary<int, int> hints)
@@ -536,7 +644,7 @@ public sealed class SaveGame
         }
     }
 
-    private static void ReadCosmetics(SaveGame save, CosmeticsSaveJson cosmetics)
+    private static void ReadCosmetics(SaveGame save, CosmeticsSaveJson cosmetics, SaveKeys keys)
     {
         foreach (var id in cosmetics.Owned ?? throw new JsonException("The save's \"owned\" is null."))
         {
@@ -551,6 +659,12 @@ public sealed class SaveGame
         }
         save.chosenTheme = ReadChoice(save, cosmetics.Theme, "theme");
         save.chosenLook = ReadChoice(save, cosmetics.Look, "look");
+        keys.Require(keys.Cosmetics, "trail", 12);
+        keys.Require(keys.Cosmetics, "walls", 12);
+        keys.Require(keys.Cosmetics, "background", 12);
+        save.chosenTrail = ReadChoice(save, cosmetics.Trail, "trail");
+        save.chosenWalls = ReadChoice(save, cosmetics.Walls, "walls");
+        save.chosenBackground = ReadChoice(save, cosmetics.Background, "background");
     }
 
     // A bought item, or null for the free default: the save never names a free item, since it doesn't know which they are
@@ -696,7 +810,7 @@ public sealed class SaveGame
         var file = new SaveJson
         {
             Version = CurrentVersion,
-            Settings = new SettingsJson { Appearance = Appearance },
+            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps },
             Levels = levels.OrderBy(pair => pair.Key).ToDictionary(
                 pair => pair.Key,
                 pair => new LevelRecordJson { BestMoves = pair.Value.BestMoves, Layout = pair.Value.Layout, Hinted = pair.Value.Hinted }),
@@ -763,9 +877,13 @@ public sealed class SaveGame
                 Owned = owned.Order(StringComparer.Ordinal).ToArray(),
                 Theme = chosenTheme,
                 Look = chosenLook,
+                Trail = chosenTrail,
+                Walls = chosenWalls,
+                Background = chosenBackground,
             },
             OpenedChapters = OpenedChapters,
             Hints = hints.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value),
+            Purchases = new PurchasesJson { Delivered = deliveredPacks.Order(StringComparer.Ordinal).ToArray() },
         };
         return JsonSerializer.Serialize(file, SaveJsonContext.Default.SaveJson) + "\n";
     }
@@ -815,7 +933,11 @@ public sealed class SaveGame
         }
         // Read here because the strict reader can't tell a missing key from a null one
         return new SaveKeys(
-            number, root.EnumerateObject().Select(property => property.Name).ToHashSet(StringComparer.Ordinal), KeysOf(root, "settings"), KeysOf(root, "consents"));
+            number,
+            root.EnumerateObject().Select(property => property.Name).ToHashSet(StringComparer.Ordinal),
+            KeysOf(root, "settings"),
+            KeysOf(root, "consents"),
+            KeysOf(root, "cosmetics"));
     }
 
     private static IReadOnlySet<string> KeysOf(JsonElement root, string key) =>
@@ -828,9 +950,10 @@ public sealed class SaveGame
 
     private sealed record LevelRecord(int BestMoves, string Layout, bool Hinted);
 
-    // The keys at the save's root, in its settings and in its consents, so each section checks its own key against the
+    // The keys at the save's root, in its settings, consents and cosmetics, so each section checks its own key against the
     // versions that have it
-    private sealed record SaveKeys(int Number, IReadOnlySet<string> Root, IReadOnlySet<string> Settings, IReadOnlySet<string> Consents)
+    private sealed record SaveKeys(
+        int Number, IReadOnlySet<string> Root, IReadOnlySet<string> Settings, IReadOnlySet<string> Consents, IReadOnlySet<string> Cosmetics)
     {
         // last: the final version with the key, for one a later version dropped
         public void Require(IReadOnlySet<string> keys, string key, int since, int? last = null)
@@ -890,6 +1013,14 @@ internal sealed record SaveJson
 
     // Since version 11 (chunk 24b): a level's ID to the hints used on it
     public Dictionary<int, int>? Hints { get; init; }
+
+    // Since version 13 (chunk 29)
+    public PurchasesJson? Purchases { get; init; }
+}
+
+internal sealed record PurchasesJson
+{
+    public required string?[]? Delivered { get; init; }
 }
 
 internal sealed record CosmeticsSaveJson
@@ -899,6 +1030,13 @@ internal sealed record CosmeticsSaveJson
     public required string? Theme { get; init; }
 
     public required string? Look { get; init; }
+
+    // Since version 12 (chunk 28b); null for the free default, so presence is checked against the version separately
+    public string? Trail { get; init; }
+
+    public string? Walls { get; init; }
+
+    public string? Background { get; init; }
 }
 
 internal sealed record CoinsJson
@@ -986,6 +1124,10 @@ internal sealed record SettingsJson
     // Version 3 only; read into the play-data answer
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? RecordPlayData { get; init; }
+
+    // Since version 12 (chunk 28b)
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? BackgroundInGaps { get; init; }
 }
 
 internal sealed record LevelRecordJson

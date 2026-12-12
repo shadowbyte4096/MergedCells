@@ -21,6 +21,7 @@ public partial class SettingsSheet : Control
     private Button system;
     private Button light;
     private Button dark;
+    private CheckButton gapsSwitch;
     private CheckButton playDataSwitch;
     private Label playDataNote;
     private CheckButton leaderboardsSwitch;
@@ -37,6 +38,8 @@ public partial class SettingsSheet : Control
     private bool deleteArmed;
 
     public event Action<Appearance> AppearanceChosen;
+
+    public event Action<bool> BackgroundInGapsChosen;
 
     public event Action<ConsentWording, bool> ConsentChosen;
 
@@ -60,6 +63,7 @@ public partial class SettingsSheet : Control
         system = GetNode<Button>("Sheet/Column/Switch/System");
         light = GetNode<Button>("Sheet/Column/Switch/Light");
         dark = GetNode<Button>("Sheet/Column/Switch/Dark");
+        gapsSwitch = GetNode<CheckButton>("Sheet/Column/GapsSwitch");
         playDataSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/PlayDataSwitch");
         playDataNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/PlayDataNote");
         leaderboardsSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/LeaderboardsSwitch");
@@ -91,6 +95,7 @@ public partial class SettingsSheet : Control
         system.Pressed += () => Choose(Appearance.System);
         light.Pressed += () => Choose(Appearance.Light);
         dark.Pressed += () => Choose(Appearance.Dark);
+        gapsSwitch.Toggled += on => BackgroundInGapsChosen?.Invoke(on);
         GetNode<Button>("Sheet/Column/PrivacyRow").Pressed += () => ShowPage(privacy: true);
         GetNode<Button>("Sheet/Privacy/Header/Back").Pressed += () => ShowPage(privacy: false);
         GetNode<Button>("Sheet/Column/DiscordRow").Pressed += () => OS.ShellOpen(Community.DiscordUrl);
@@ -131,6 +136,9 @@ public partial class SettingsSheet : Control
         system.SetPressedNoSignal(values.Appearance == Appearance.System);
         light.SetPressedNoSignal(values.Appearance == Appearance.Light);
         dark.SetPressedNoSignal(values.Appearance == Appearance.Dark);
+        gapsSwitch.SetPressedNoSignal(values.BackgroundInGaps);
+        // It changes nothing while the background is plain
+        gapsSwitch.Disabled = !values.HasBackground;
         playDataSwitch.SetPressedNoSignal(values.PlayData);
         leaderboardsSwitch.SetPressedNoSignal(values.Leaderboards);
         librarySwitch.SetPressedNoSignal(values.Library);

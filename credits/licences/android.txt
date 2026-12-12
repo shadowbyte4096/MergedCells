@@ -1,8 +1,8 @@
 Android libraries
 
-Godot's Android template compiles these Java libraries into the Android build. Each is licensed under the Apache License, Version 2.0, whose text follows the list.
+Godot's Android template and the Google Play billing plugin compile these Java libraries into the Android build. Each is licensed under the Apache License, Version 2.0, whose text follows the list. Google's own libraries and the plugin, under other licences, come after it.
 
-AndroidX (androidx.activity, androidx.annotation, androidx.arch.core, androidx.collection, androidx.concurrent, androidx.core, androidx.core:core-splashscreen, androidx.customview, androidx.documentfile, androidx.fragment, androidx.lifecycle, androidx.loader, androidx.profileinstaller, androidx.savedstate, androidx.startup, androidx.tracing, androidx.versionedparcelable, androidx.viewpager)
+AndroidX (androidx.activity, androidx.annotation, androidx.arch.core, androidx.collection, androidx.concurrent, androidx.core, androidx.core:core-splashscreen, androidx.customview, androidx.documentfile, androidx.fragment, androidx.interpolator, androidx.lifecycle, androidx.loader, androidx.profileinstaller, androidx.savedstate, androidx.startup, androidx.tracing, androidx.versionedparcelable, androidx.viewpager)
 Copyright The Android Open Source Project
 
 Kotlin standard library (org.jetbrains.kotlin:kotlin-stdlib)
@@ -19,6 +19,15 @@ Copyright The JSpecify Authors
 
 Guava ListenableFuture (com.google.guava:listenablefuture)
 Copyright The Guava Authors
+
+Google's data transport libraries (com.google.android.datatransport:transport-api, transport-backend-cct, transport-runtime)
+Copyright Google LLC
+
+Firebase encoders (com.google.firebase:firebase-encoders, firebase-encoders-json, firebase-encoders-proto)
+Copyright Google LLC
+
+javax.inject (javax.inject:javax.inject)
+Copyright 2009 The JSR-330 Expert Group
 
 Kotlin's NOTICE file:
 
@@ -226,3 +235,31 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+Google's libraries
+
+The Google Play Billing Library (com.android.billingclient:billing, billing-ktx) and Google Play services (com.google.android.gms:play-services-base, play-services-basement, play-services-location, play-services-places-placereport, play-services-tasks) are Google's, used under the Android Software Development Kit License: https://developer.android.com/studio/terms.html
+
+GodotGooglePlayBilling
+
+MIT License
+
+Copyright (c) 2020 Godot Engine contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

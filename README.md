@@ -58,6 +58,7 @@ Playtesters are welcome to send in levels. Make one in the level editor, copy it
 | `campaign/chapters.json` | The chapters and their level order |
 | `config/game_config.json` | Every tunable number (star thresholds, chapter gates, map sizes, difficulty bands) |
 | `themes/` | Colours, styles, fonts and icons |
+| `addons/` | The Godot team's Google Play billing plugin, for coin packs on Android |
 | `credits/` | The credits and the licence notices the game shows |
 | `supabase/` | The server: database migrations, the list of campaign levels and the report email's function |
 | `tools/` | Scripts that check the server and install a build on a phone |
@@ -66,7 +67,8 @@ Playtesters are welcome to send in levels. Make one in the level editor, copy it
 
 Copyright © 2026 DefinitelyNotZac
 
-- **Code and everything not listed below:** [GNU General Public License v3.0 or later](LICENSE).
+- **Code and everything not listed below:** [GNU General Public License v3.0 or later](LICENSE). Additional permission under GNU GPL version 3 section 7: if you modify this game, or any covered work, by linking or combining it with the Google Play Billing Library or Google Play services (or modified versions of them), the licensors of this game grant you additional permission to convey the resulting work.
 - **Level files (`levels/*.json`) and the app icon (`icon.svg` and `icons/`):** not licensed under the GPL. All rights reserved.
 - **Levels players make:** stay their makers'. [TERMS.md](TERMS.md) says what publishing one to the library, or sending one in for the game, allows.
 - **Inter font (`themes/fonts/`):** [SIL Open Font License 1.1](themes/fonts/OFL.txt).
+- **Google Play billing plugin (`addons/GodotGooglePlayBilling/`):** the Godot team's, under the [MIT License](addons/GodotGooglePlayBilling/LICENSE).

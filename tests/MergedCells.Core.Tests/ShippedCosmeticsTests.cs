@@ -42,10 +42,22 @@ public partial class ShippedCosmeticsTests
     public static TheoryData<bool> BothModes => new() { false, true };
 
     [Fact]
-    public void Shipped_catalogue_has_themes_and_looks()
+    public void Shipped_catalogue_sells_every_kind()
     {
-        Assert.NotEmpty(Shipped.Themes.Skip(1));
-        Assert.NotEmpty(Shipped.Looks.Skip(1));
+        Assert.All(ShopOffers.Kinds, kind => Assert.NotEmpty(Shipped.Items(kind).Skip(1)));
+    }
+
+    // The free trail is drawn from the shipped look files, which keep their own copy of its strength
+    [Theory]
+    [MemberData(nameof(BothModes))]
+    public void Player_look_files_match_the_free_trail(bool dark)
+    {
+        var text = ThemeFile($"{Mode(dark)}_player_look.tres");
+
+        Assert.Equal(
+            (TrailShape.Strip, Shipped.DefaultTrail.Alpha, false),
+            (Shipped.DefaultTrail.Shape, double.Parse(Property(text, "TrailAlpha"), CultureInfo.InvariantCulture),
+                text.Contains("TrailShape = ", StringComparison.Ordinal)));
     }
 
     [Theory]

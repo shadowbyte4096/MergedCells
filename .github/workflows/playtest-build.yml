@@ -75,14 +75,14 @@ jobs:
           key: godot-${{ env.GODOT_VERSION }}-mono-${{ env.GODOT_TEMPLATES }}
 
       # Maven Central answers GitHub's shared runner addresses with 429 Too Many Requests at times, failing the Android
-      # export. Godot's build template fixes what Gradle downloads, so the Godot version is the whole key.
+      # export. Godot's build template and the Android plugins fix what Gradle downloads, so their versions are the key.
       - name: Cache Gradle's downloads
         uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ env.GODOT_VERSION }}
+          key: gradle-${{ env.GODOT_VERSION }}-billing-3.3.0
 
       - name: Download Godot
         if: steps.godot-cache.outputs.cache-hit != 'true'
@@ -123,12 +123,14 @@ jobs:
 
       - name: Set the build number and drop the emulator architecture
         run: |
+          # Playtest builds keep the package ID they began with, so they still update over testers' copies and their progress
           sed -i \
             -e 's|^architectures/x86_64=true$|architectures/x86_64=false|' \
+            -e 's|^package/unique_name=.*|package/unique_name="com.spoonergameindustries.mergedcells"|' \
             -e "s|^version/code=.*|version/code=${BUILD}|" \
             -e "s|^version/name=.*|version/name=\"playtest-${BUILD}\"|" \
             export_presets.cfg
-          grep -E '^(architectures|version)/' export_presets.cfg
+          grep -E '^(architectures|version)/|^package/unique_name=' export_presets.cfg
           # Play records name the build they came from
           sed -i "s|^config/name=\"Merged Cells\"\$|&\nconfig/version=\"playtest-${BUILD}\"|" project.godot
           grep '^config/version=' project.godot

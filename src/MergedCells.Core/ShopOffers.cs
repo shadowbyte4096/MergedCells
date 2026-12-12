@@ -16,20 +16,17 @@ public sealed record ShopOffer(string Id, string Name, int? Price, OfferState St
 /// <summary>The shop's rows, worked out from the catalogue, the prices and the save, so the screen holds no rules.</summary>
 public static class ShopOffers
 {
-    public static IReadOnlyList<ShopOffer> Themes(Cosmetics cosmetics, ShopConfig shop, SaveGame save)
-    {
-        ArgumentNullException.ThrowIfNull(cosmetics);
-        ArgumentNullException.ThrowIfNull(save);
-        var worn = cosmetics.ThemeFor(save.ChosenTheme).Id;
-        return cosmetics.Themes.Select(theme => Offer(theme.Id, theme.Name, worn, cosmetics, shop, save)).ToArray();
-    }
+    /// <summary>The shop's sections, in the order it shows them.</summary>
+    public static IReadOnlyList<CosmeticKind> Kinds { get; } =
+        [CosmeticKind.Theme, CosmeticKind.Look, CosmeticKind.Trail, CosmeticKind.Walls, CosmeticKind.Background];
 
-    public static IReadOnlyList<ShopOffer> Looks(Cosmetics cosmetics, ShopConfig shop, SaveGame save)
+    /// <summary>A kind's rows in catalogue order. A worn ID this build doesn't have shows the kind's default in use.</summary>
+    public static IReadOnlyList<ShopOffer> For(CosmeticKind kind, Cosmetics cosmetics, ShopConfig shop, SaveGame save)
     {
         ArgumentNullException.ThrowIfNull(cosmetics);
         ArgumentNullException.ThrowIfNull(save);
-        var worn = cosmetics.LookFor(save.ChosenLook).Id;
-        return cosmetics.Looks.Select(look => Offer(look.Id, look.Name, worn, cosmetics, shop, save)).ToArray();
+        var worn = cosmetics.WornId(kind, save.Chosen(kind));
+        return cosmetics.Items(kind).Select(item => Offer(item.Id, item.Name, worn, cosmetics, shop, save)).ToArray();
     }
 
     /// <summary>How many more coins an item for sale needs, or 0 when it's affordable or not for sale.</summary>

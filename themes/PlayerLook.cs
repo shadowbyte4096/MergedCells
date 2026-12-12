@@ -1,4 +1,5 @@
 using Godot;
+using MergedCells.Core;
 
 namespace MergedCells;
 
@@ -18,6 +19,11 @@ public partial class PlayerLook : Resource
     [Export] public bool Filled { get; set; }
 
     [Export] public float TurnDegrees { get; set; }
+
+    // A bought trail's shape (chunk 28b); the strip takes the look's side and corner, the others TrailWidth
+    [Export] public TrailShape TrailShape { get; set; }
+
+    [Export] public float TrailWidth { get; set; }
 
     [Export] public float TrailAlpha { get; set; } = 0.22f;
 

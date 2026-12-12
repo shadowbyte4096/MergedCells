@@ -75,6 +75,52 @@ public class SaveGameCosmeticsTests
         Assert.Throws<ArgumentException>(() => new SaveGame().ChosenLook = "ring");
     }
 
+    [Theory]
+    [InlineData(CosmeticKind.Theme)]
+    [InlineData(CosmeticKind.Look)]
+    [InlineData(CosmeticKind.Trail)]
+    [InlineData(CosmeticKind.Walls)]
+    [InlineData(CosmeticKind.Background)]
+    public void Choosing_an_unowned_item_of_each_kind_throws(CosmeticKind kind)
+    {
+        Assert.Throws<ArgumentException>(() => new SaveGame().Choose(kind, "unowned"));
+    }
+
+    [Theory]
+    [InlineAutoData(CosmeticKind.Theme)]
+    [InlineAutoData(CosmeticKind.Look)]
+    [InlineAutoData(CosmeticKind.Trail)]
+    [InlineAutoData(CosmeticKind.Walls)]
+    [InlineAutoData(CosmeticKind.Background)]
+    public void Choose_then_Chosen_round_trips_each_kind(CosmeticKind kind, Guid seed)
+    {
+        var id = "item-" + seed.ToString("N")[..8];
+        var save = new SaveGame();
+        save.AddOwned(id);
+
+        save.Choose(kind, id);
+
+        Assert.Equal(id, save.Chosen(kind));
+    }
+
+    [Fact]
+    public void Choose_sets_only_its_own_kind()
+    {
+        var save = new SaveGame();
+        save.AddOwned("ivy");
+
+        save.Choose(CosmeticKind.Walls, "ivy");
+
+        Assert.Equal(((string?)null, (string?)null, (string?)null, "ivy", (string?)null),
+            (save.ChosenTheme, save.ChosenLook, save.ChosenTrail, save.ChosenWalls, save.ChosenBackground));
+    }
+
+    [Fact]
+    public void Fresh_save_has_the_gaps_off()
+    {
+        Assert.False(new SaveGame().BackgroundInGaps);
+    }
+
     [Fact]
     public void Choosing_null_wears_the_default()
     {

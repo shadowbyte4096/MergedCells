@@ -20,6 +20,19 @@ public class DataDeletionTests
         Assert.Equal((DeletionOutcome.Deleted, (Guid?)null, true), (result.Outcome, save.Player, recordsDeleted));
     }
 
+    // None of it was ever sent, and a forgotten token could add its pack twice
+    [Theory]
+    [AutoData]
+    public void Delivered_packs_outlive_the_deletion(Guid player, string token)
+    {
+        var save = new SaveGame { Player = player };
+        save.AddDeliveredPack(token);
+
+        DataDeletion.Run(save, () => true, () => null);
+
+        Assert.Equal([token], save.DeliveredPacks);
+    }
+
     // A "deleted" ID must never come back next run, so nothing is deleted until the save without it is written
     [Theory]
     [AutoData]

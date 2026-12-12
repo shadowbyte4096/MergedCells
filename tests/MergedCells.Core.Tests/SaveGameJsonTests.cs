@@ -87,7 +87,133 @@ public class SaveGameJsonTests
     internal static string Valid11 =>
         Valid10.Replace("\"version\":10", "\"version\":11").Replace(Record, HintedRecord)[..^1] + ",\"hints\":{\"4\":2}}";
 
+    private const string CosmeticsSection12 =
+        """{"owned":["ember","ivy","line","ring"],"theme":"ember","look":null,"trail":"line","walls":"ivy","background":null}""";
+
+    // Version 12 (chunk 28b) adds the worn trail, wall style and background, and whether a background shows in the gaps
+    internal static string Valid12 =>
+        Valid11.Replace("\"version\":11", "\"version\":12")
+            .Replace("{\"appearance\":\"light\"}", "{\"appearance\":\"light\",\"backgroundInGaps\":true}")
+            .Replace(CosmeticsSection, CosmeticsSection12);
+
+    private const string PurchasesSection = """{"delivered":["token-a"]}""";
+
+    // Version 13 (chunk 29) adds the coin packs Google Play has sold and the game has added
+    internal static string Valid13 => Valid12.Replace("\"version\":12", "\"version\":13")[..^1] + ",\"purchases\":" + PurchasesSection + "}";
+
     private static Level Example4 => new(4, "Level 4", 1, TestMaps.Example(), 3);
+
+    [Fact]
+    public void Version_13_round_trips_the_delivered_packs()
+    {
+        Assert.Equal(["token-a"], SaveGame.Parse(SaveGame.Parse(Valid13).ToJson()).DeliveredPacks);
+    }
+
+    [Fact]
+    public void Version_12_save_has_no_delivered_packs()
+    {
+        Assert.Empty(SaveGame.Parse(Valid12).DeliveredPacks);
+    }
+
+    [Fact]
+    public void Version_13_save_without_purchases_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid13.Replace(",\"purchases\":" + PurchasesSection, "")));
+    }
+
+    [Fact]
+    public void Version_12_save_with_purchases_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid12[..^1] + ",\"purchases\":" + PurchasesSection + "}"));
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"delivered":null}""")]
+    [InlineData("""{"delivered":[null]}""")]
+    [InlineData("""{"delivered":[""]}""")]
+    [InlineData("""{"delivered":["token-a","token-a"]}""")]
+    [InlineData("""{"delivered":["token-a"],"extra":1}""")]
+    public void Bad_purchases_is_broken(string purchases)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid13.Replace(PurchasesSection, purchases)));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Delivered_packs_are_written_in_ordinal_order(string[] tokens)
+    {
+        var save = new SaveGame();
+        foreach (var token in tokens)
+        {
+            save.AddDeliveredPack(token);
+        }
+
+        var written = JsonDocument.Parse(save.ToJson()).RootElement.GetProperty("purchases").GetProperty("delivered")
+            .EnumerateArray().Select(token => token.GetString()!).ToArray();
+
+        Assert.Equal(tokens.Order(StringComparer.Ordinal), written);
+    }
+
+    [Fact]
+    public void Version_12_round_trips_the_new_choices_and_the_gaps_setting()
+    {
+        var save = SaveGame.Parse(SaveGame.Parse(Valid12).ToJson());
+
+        Assert.Equal(("line", "ivy", (string?)null, true), (save.ChosenTrail, save.ChosenWalls, save.ChosenBackground, save.BackgroundInGaps));
+    }
+
+    [Fact]
+    public void Version_11_save_wears_the_new_defaults_with_the_gaps_off()
+    {
+        var save = SaveGame.Parse(Valid11);
+
+        Assert.Equal(((string?)null, (string?)null, (string?)null, false), (save.ChosenTrail, save.ChosenWalls, save.ChosenBackground, save.BackgroundInGaps));
+    }
+
+    [Theory]
+    [InlineData(",\"trail\":\"line\"")]
+    [InlineData(",\"walls\":\"ivy\"")]
+    [InlineData(",\"background\":null")]
+    public void Version_12_cosmetics_without_a_new_key_is_broken(string key)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid12.Replace(key, "")));
+    }
+
+    [Fact]
+    public void Version_12_settings_without_backgroundInGaps_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid12.Replace(",\"backgroundInGaps\":true", "")));
+    }
+
+    [Fact]
+    public void Version_12_settings_with_a_null_backgroundInGaps_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid12.Replace("\"backgroundInGaps\":true", "\"backgroundInGaps\":null")));
+    }
+
+    [Theory]
+    [InlineData("trail")]
+    [InlineData("walls")]
+    [InlineData("background")]
+    public void Version_11_cosmetics_with_a_new_key_is_broken(string key)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid11.Replace(CosmeticsSection, CosmeticsSection[..^1] + $",\"{key}\":null}}")));
+    }
+
+    [Fact]
+    public void Version_11_settings_with_backgroundInGaps_is_broken()
+    {
+        Assert.Throws<JsonException>(
+            () => SaveGame.Parse(Valid11.Replace("{\"appearance\":\"light\"}", "{\"appearance\":\"light\",\"backgroundInGaps\":false}")));
+    }
+
+    [Fact]
+    public void Version_12_wearing_an_unowned_trail_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid12.Replace("\"trail\":\"line\"", "\"trail\":\"dots\"")));
+    }
 
     [Fact]
     public void Version_11_round_trips_hints_and_hinted_bests()
@@ -452,15 +578,21 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_11_without_the_version_3_keys()
+    public void Written_save_is_version_13_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
+        var cosmetics = root.GetProperty("cosmetics");
 
         Assert.Equal(
-            (11, false, false, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0),
+            (13, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
+                JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
                 root.GetProperty("settings").TryGetProperty("recordPlayData", out _),
+                root.GetProperty("settings").GetProperty("backgroundInGaps").ValueKind,
+                cosmetics.GetProperty("trail").ValueKind,
+                cosmetics.GetProperty("walls").ValueKind,
+                cosmetics.GetProperty("background").ValueKind,
                 root.GetProperty("consents").GetProperty("playData").ValueKind,
                 root.GetProperty("consents").GetProperty("leaderboards").ValueKind,
                 root.GetProperty("consents").GetProperty("library").ValueKind,
@@ -468,7 +600,8 @@ public class SaveGameJsonTests
                 root.GetProperty("library").GetProperty("published").EnumerateObject().Count(),
                 root.GetProperty("infiniteBests").GetArrayLength(),
                 root.GetProperty("openedChapters").GetInt32(),
-                root.GetProperty("hints").EnumerateObject().Count()));
+                root.GetProperty("hints").EnumerateObject().Count(),
+                root.GetProperty("purchases").GetProperty("delivered").GetArrayLength()));
     }
 
     [Fact]
@@ -814,8 +947,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("12.0", 12)]
-    [InlineData("12e0", 12)]
+    [InlineData("14.0", 14)]
+    [InlineData("14e0", 14)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

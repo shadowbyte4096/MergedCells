@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MergedCells.Core;
 
 namespace MergedCells;
 
-// The theme and look the player wears, handed to every screen, and the shop that changes them
+// Everything the player wears, handed to every screen, the shop that changes it, and the "Background in the gaps" setting
 public partial class Main
 {
     private AppLooks wornLooks;
@@ -18,19 +19,47 @@ public partial class Main
         shop.BuyPressed += id => Buy(shop, id);
         shop.UsePressed += id => Use(shop, id);
         var save = SaveGameFile.Current;
-        shop.Open(CosmeticsFile.Current, ShopOffers.Themes(CosmeticsFile.Current, GameConfigFile.Current.Shop, save),
-            ShopOffers.Looks(CosmeticsFile.Current, GameConfigFile.Current.Shop, save), save.Coins);
+        shop.Open(CosmeticsFile.Current, Offers(save), save.Coins, save.BackgroundInGaps);
+        WirePacks(shop);
         back = ShowModeSelect;
     });
+
+    // Every section's rows, from the catalogue, the prices and the save
+    private static IReadOnlyDictionary<CosmeticKind, IReadOnlyList<ShopOffer>> Offers(SaveGame save) =>
+        ShopOffers.Kinds.ToDictionary(kind => kind, kind => ShopOffers.For(kind, CosmeticsFile.Current, GameConfigFile.Current.Shop, save));
 
     // From the save; an ID this build doesn't have (a retired item) wears the default
     private void WearCosmetics()
     {
         var catalogue = CosmeticsFile.Current;
-        var theme = catalogue.ThemeFor(SaveGameFile.Current.ChosenTheme);
-        var look = catalogue.LookFor(SaveGameFile.Current.ChosenLook);
-        wornLooks = CosmeticLooks.For(theme, look);
-        GD.Print($"Wearing: {theme.Id}, {look.Id}");
+        var save = SaveGameFile.Current;
+        var choice = new CosmeticChoice(
+            catalogue.ThemeFor(save.ChosenTheme),
+            catalogue.LookFor(save.ChosenLook),
+            catalogue.TrailFor(save.ChosenTrail),
+            catalogue.WallsFor(save.ChosenWalls),
+            catalogue.BackgroundFor(save.ChosenBackground),
+            save.BackgroundInGaps);
+        wornLooks = CosmeticLooks.For(choice);
+        GD.Print($"Wearing: {choice.Theme.Id}, {choice.Look.Id}, {choice.Trail.Id}, {choice.Walls.Id}, {choice.Background.Id}, "
+            + $"gaps {(choice.InGaps ? "on" : "off")}");
+    }
+
+    // The settings sheet's "Background in the gaps": a board on screen redraws at once, its camera left where it is
+    private void OnBackgroundInGapsChosen(bool on)
+    {
+        SaveGameFile.Current.BackgroundInGaps = on;
+        SaveGameFile.Save();
+        GD.Print($"Setting: background in the gaps {(on ? "on" : "off")}");
+        WearCosmetics();
+        if (screen is IScreen current)
+        {
+            current.Looks = wornLooks;
+        }
+        if (screen is Play play)
+        {
+            play.Restyle();
+        }
     }
 
     // A second press of Buy in the same frame finds the item owned, so the wallet refuses it and nothing is spent twice
@@ -63,14 +92,9 @@ public partial class Main
     private static void Choose(string id)
     {
         var catalogue = CosmeticsFile.Current;
-        var chosen = catalogue.IsFree(id) ? null : id;
-        if (catalogue.Themes.Any(theme => theme.Id == id))
+        if (catalogue.KindOf(id) is { } kind)
         {
-            SaveGameFile.Current.ChosenTheme = chosen;
-        }
-        else
-        {
-            SaveGameFile.Current.ChosenLook = chosen;
+            SaveGameFile.Current.Choose(kind, catalogue.IsFree(id) ? null : id);
         }
     }
 
@@ -78,9 +102,7 @@ public partial class Main
     {
         WearCosmetics();
         shop.Looks = wornLooks;
-        shop.Dark = dark;
         var save = SaveGameFile.Current;
-        shop.Refresh(ShopOffers.Themes(CosmeticsFile.Current, GameConfigFile.Current.Shop, save),
-            ShopOffers.Looks(CosmeticsFile.Current, GameConfigFile.Current.Shop, save), save.Coins);
+        shop.Refresh(Offers(save), save.Coins);
     }
 }

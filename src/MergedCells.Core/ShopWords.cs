@@ -11,6 +11,16 @@ public static class ShopWords
 
     public const string Use = "Use";
 
+    public static string Section(CosmeticKind kind) => kind switch
+    {
+        CosmeticKind.Theme => "Themes",
+        CosmeticKind.Look => "Player looks",
+        CosmeticKind.Trail => "Trails",
+        CosmeticKind.Walls => "Walls",
+        CosmeticKind.Background => "Backgrounds",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a kind of cosmetic."),
+    };
+
     public static string Buy(int price) => $"Buy · {CoinWords.Balance(price)}";
 
     public static string Balance(long coins) => coins == 1 ? "You have 1 coin" : $"You have {CoinWords.Balance(coins)} coins";

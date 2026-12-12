@@ -86,6 +86,9 @@ public partial class Play : Node2D, IScreen, IMapWait
         }
     }
 
+    // Main changed Looks mid-level (the "Background in the gaps" setting): redraw in them, leaving the camera alone
+    public void Restyle() => ApplyAppearance(dark);
+
     public override void _Ready()
     {
         board = GetNode<BoardView>("Board");
@@ -171,10 +174,11 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         dark = toDark;
         var look = Looks.Look(dark);
+        board.Decor = Looks.Decor;
         board.Theme = Looks.Board(dark);
         board.GetNode<StartMarker>("StartMarker").Look = look;
         hintView.Look = look;
-        routeTrail.Look = look;
+        routeTrail.Look = Looks.RouteLook(dark);
         routeNumbers.Look = look;
         routeNumbers.Board = board.Theme;
         trail.Look = look;

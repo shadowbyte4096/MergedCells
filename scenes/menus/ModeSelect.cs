@@ -97,10 +97,13 @@ public partial class ModeSelect : CanvasLayer, IScreen
     public void Open(int totalStars, long coins, string saveNotice)
     {
         totalLabel.Text = totalStars.ToString();
-        coinsLabel.Text = CoinWords.Balance(coins);
+        ShowCoins(coins);
         ShowSaveNotice(saveNotice);
         GD.Print("Screen: mode select");
     }
+
+    // Also when a bought coin pack arrives while the menu is showing
+    public void ShowCoins(long coins) => coinsLabel.Text = CoinWords.Balance(coins);
 
     // Also after an answer to the ask that the save couldn't keep
     public void ShowSaveNotice(string notice)

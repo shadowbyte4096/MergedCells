@@ -83,6 +83,12 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_appearance")
 text = "Dark"
 
+[node name="GapsSwitch" type="CheckButton" parent="Sheet/Column"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"RecordSwitch"
+text = "Background in the gaps"
+
 [node name="Rule" type="HSeparator" parent="Sheet/Column"]
 layout_mode = 2
 mouse_filter = 2

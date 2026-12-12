@@ -1,6 +1,6 @@
 # Merged Cells privacy policy
 
-Last changed: 8 December 2026
+Last changed: 12 December 2026
 
 This policy covers every build of Merged Cells: the playtest builds on this repository's releases and the builds on Google Play.
 
@@ -16,7 +16,7 @@ Merged Cells is made by DefinitelyNotZac, who decides how the data described her
 
 ## What stays on your device
 
-Your progress (your best number of moves on each level, and how many hints you used on each), your settings, your answers to the questions below, the last infinite-mode setup you played, the levels you make or import, and which of your levels you published to the level library. None of it is sent anywhere, except a level you publish (see "Level library"). A level's share code goes only where you paste it.
+Your progress (your best number of moves on each level, and how many hints you used on each), your settings, your answers to the questions below, the last infinite-mode setup you played, the levels you make or import, which of your levels you published to the level library, your coins and what you've bought with them, and a receipt code from Google for each coin pack you've bought. None of it is sent anywhere, except a level you publish (see "Level library"). A level's share code goes only where you paste it.
 
 ## Play data (optional)
 
@@ -66,6 +66,16 @@ If you send the developer a level for the game (see "Sending a level for the gam
 
 **Legal basis:** the agreement you make when you send the level.
 
+## Buying coins (Android)
+
+On Android you can buy packs of coins through Google Play. Google takes the payment, under its own [privacy policy](https://policies.google.com/privacy). The game never sees your card, your name or your Google account, and it sends nothing about a purchase to the game's server.
+
+- **On your device:** the game keeps Google's receipt code for each pack, so that no pack is added twice or lost.
+- **Between the game and Google:** on Android, the game asks the Google Play app on your device for the packs' prices, and for any pack you've paid for that hasn't arrived yet. It does this when it starts, when you come back to it and when you open the shop, whether or not you've ever bought anything. Google's own billing library, which is part of the game, does the asking, and Google may keep its own record of it.
+- **What the developer sees:** Google shows the developer each order, such as its number, what was bought, the price and the date, to handle refunds and tax. The order doesn't carry your player ID, so it can't be matched to how you play.
+
+**Legal basis:** the purchase you make. Nothing here is asked as a question, because nothing is sent to the developer by the game.
+
 ## Discord
 
 The main screen (Discord's logo, bottom right), settings and the level library have a link to the game's Discord server. Tapping it opens Discord or your browser. The game sends nothing to Discord, and nothing about you goes with the link. Discord is run under its own [privacy policy](https://discord.com/privacy) and terms, and it's for people aged 13 and over (older in some countries). Anything you post in the server is seen by the developer, the server's moderators and its other members. A level you send the developer there is kept as "Sending a level for the game" says.
@@ -81,13 +91,14 @@ The game makes it the first time you say yes to any of the questions. It's rando
 - Other players, if you share your scores: only how many players took each number of moves on a level, never your player ID.
 - Other players, if you use the level library: the levels you publish, with their names, and how many players have beaten and liked each one, never your player ID or who beat, liked, reported or blocked anything.
 - Resend, an email service in the United States, when a level is reported: the developer's daily email of reported levels holds each level's name, share code, ID and publish date, how many reports it has and when the last came in, and how many levels its author has in the library, never your player ID or who published or reported it. Resend's terms include standard data protection clauses for data sent to the United States.
+- Google, if you use the game on Android: what's described under "Buying coins".
 - Proton, the developer's email service in Switzerland, holds any email you send the developer.
 - Everyone who plays the game, if a level you sent goes in it and you asked to be credited: the name you chose, in the credits.
 - Nobody else. Your data is never sold, and never used for advertising.
 
 ## How long it's kept
 
-- **On your device:** play records until the server has them. Everything else until you delete it with "Delete my data", or uninstall the game.
+- **On your device:** play records until the server has them, and your random player ID; "Delete my data" deletes both at once. Everything else (your progress, settings, levels, coins and receipt codes) stays until you uninstall the game, though you can delete a level you made or imported at any time.
 - **With the developer:** each play record is deleted two years after it was recorded. A published level is kept until you remove it, apart from the placeholder described under "Level library". Everything else under your player ID (leaderboard scores, finishes, likes, blocks and the moderation details) is kept until you delete your data, or until the ID has gone two years unused, which deletes everything under it, published levels and placeholders included. Turning a switch off in Settings doesn't delete any of it. A report is deleted once the developer has checked the level, and after 90 days at most. After "Delete my data", the server keeps a scrambled form of the deleted ID (a hash) for 7 days, so anything still on its way under the old ID is refused. An email you send with an exported file is deleted once the file has been saved with the other records. A message you send with a level for the game is kept while the developer is deciding whether to use the level, and while the level, or one based on it, is in the game; if it isn't used, ask and the message is deleted.
 - **The server's own logs,** which hold IP addresses and the game engine's version and operating system that each request carries, are kept only for the hosting service's log period.
 - **Report emails** are kept by Resend only for its own log period.
@@ -96,7 +107,7 @@ Anything is deleted sooner if you ask.
 
 ## Deleting your data
 
-Settings → Privacy and data → Delete my data deletes the records on your device and your random player ID, and asks the server to delete everything sent under that ID (including the levels you published and your finishes, likes, reports and blocks in the library), with the anonymous sign-in that sent it. A copy of a level that the developer already has under the library's terms isn't deleted, but nothing links it to you. If your device is offline, it asks again each time the game starts until the server has done it. Your answers stay as they are: if recording is still on, new records start under a new ID, and if "Share my scores" is still on, your best moves are shared again under the new ID. Turn them off first to stop that.
+Settings → Privacy and data → Delete my data deletes the records on your device and your random player ID, and asks the server to delete everything sent under that ID (including the levels you published and your finishes, likes, reports and blocks in the library), with the anonymous sign-in that sent it. A copy of a level that the developer already has under the library's terms isn't deleted, but nothing links it to you. If your device is offline, it asks again each time the game starts until the server has done it. Your answers stay as they are: if recording is still on, new records start under a new ID, and if "Share my scores" is still on, your best moves are shared again under the new ID. Turn them off first to stop that. Your coins and the receipt codes for packs you've bought stay too: they were never sent, and without the codes a pack could be added twice. Uninstalling the game deletes them, and your coins with them.
 
 Earlier playtest builds could export play data to a file. The button can't reach a file you exported and sent: email definitely.not.zac@proton.me from the address you sent it from, or say which file, and it'll be deleted within one month.
 
@@ -110,11 +121,11 @@ If you're unhappy with how your data is handled, you can complain to the Informa
 
 ## Children
 
-Merged Cells isn't meant for children under 13. If you're under 16, check with a parent before saying yes to any of the questions. A parent who thinks their child has sent data can email definitely.not.zac@proton.me to have it deleted.
+Merged Cells isn't meant for children under 13. If you're under 16, check with a parent before saying yes to any of the questions. If you're under 18, check with whoever pays before buying coins. A parent who thinks their child has sent data can email definitely.not.zac@proton.me to have it deleted.
 
 ## Changes
 
-If what's recorded, or where it goes, changes, the game asks you again before recording or sending anything more. The date at the top shows when this policy last changed.
+If what the game records or sends to the developer, or where that goes, changes, the game asks you again before recording or sending anything more. The date at the top shows when this policy last changed.
 
 ## For playtesters
 

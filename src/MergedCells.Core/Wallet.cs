@@ -74,6 +74,29 @@ public sealed class Wallet(SaveGame save, CoinsConfig config)
         return true;
     }
 
+    /// <summary>
+    /// Adds a paid pack's coins and records Google's receipt code for it, or returns false and changes nothing when that
+    /// code is already recorded. Google may only be told it's delivered once the save is written.
+    /// </summary>
+    public bool CreditPack(string token, long coins)
+    {
+        if (!save.AddDeliveredPack(token))
+        {
+            return false;
+        }
+        save.AddCoins(coins);
+        return true;
+    }
+
+    /// <summary>Undoes <see cref="CreditPack"/> when the save write straight after it failed, so the next try adds it once.</summary>
+    public void TakeBackPack(string token, long coins)
+    {
+        if (save.RemoveDeliveredPack(token))
+        {
+            save.SpendCoins(coins);
+        }
+    }
+
     private long Pay(long amount)
     {
         if (amount > 0)

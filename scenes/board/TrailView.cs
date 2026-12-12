@@ -3,12 +3,13 @@ using Godot;
 
 namespace MergedCells;
 
-// The fading strip behind a sliding player. Its own node, so the trail never redraws the board. Each part fades by
-// the time since the player passed it, so the strip shrinks behind the player mid-slide. A kept trail (the par route's)
-// never fades.
+// The fading strip behind a sliding player, in the look's trail shape (TrailDrawing). Its own node, so the trail never
+// redraws the board. Each part fades by the time since the player passed it, so the strip shrinks behind the player
+// mid-slide. A kept trail (the par route's) never fades and is always the plain strip.
 public partial class TrailView : Node2D
 {
-    private const int ArcSegments = 6;
+    // A still picture's tail, as a share of the fade: the shop's rows show a strip the player has just finished
+    private const float StillTailShare = 0.75f;
 
     private sealed class Strip
     {
@@ -22,6 +23,7 @@ public partial class TrailView : Node2D
     private readonly List<Strip> strips = [];
     private PlayerLook look;
     private double clock;
+    private (Vector2 From, Vector2 To)? still;
 
     [Export] public bool Keeps { get; set; }
 
@@ -68,6 +70,15 @@ public partial class TrailView : Node2D
     public void Clear()
     {
         strips.Clear();
+        still = null;
+        QueueRedraw();
+    }
+
+    // One strip from from to to, drawn as the player reaches to, that never fades: the shop's pictures
+    public void ShowStill(Vector2 from, Vector2 to)
+    {
+        strips.Clear();
+        still = (from, to);
         QueueRedraw();
     }
 
@@ -88,6 +99,11 @@ public partial class TrailView : Node2D
         {
             return;
         }
+        if (still is var (from, to))
+        {
+            TrailDrawing.Draw(this, look, from, look.TrailFadeSeconds * StillTailShare, to, 0, from);
+            return;
+        }
         var now = clock;
         var half = look.SideFraction * BoardView.CellSize / 2;
         var radius = Mathf.Min(Mathf.Round(look.CornerFraction * BoardView.CellSize), half);
@@ -97,13 +113,12 @@ public partial class TrailView : Node2D
         }
     }
 
-    // The player moves at a constant speed along a strip, so a part's age, and with it its alpha, is linear along it
     private void DrawStrip(Strip strip, double now, float half, float radius)
     {
         if (Keeps)
         {
             var rect = new Rect2(strip.From, Vector2.Zero).Expand(strip.To).Grow(half);
-            DrawColoredPolygon(RoundedRect(rect, radius), new Color(look.Color, look.TrailAlpha));
+            DrawColoredPolygon(TrailDrawing.Distinct(TrailDrawing.RoundedRect(rect, radius)), new Color(look.Color, look.TrailAlpha));
             return;
         }
         var fade = look.TrailFadeSeconds;
@@ -119,42 +134,7 @@ public partial class TrailView : Node2D
             tail = strip.From.Lerp(strip.To, (tailAge - fade) / (tailAge - headAge));
             tailAge = fade;
         }
-
-        var axis = strip.To - tail;
-        var length = axis.Length();
-        var points = RoundedRect(new Rect2(tail, Vector2.Zero).Expand(strip.To).Grow(half), radius);
-        var colors = new Color[points.Length];
-        for (var i = 0; i < points.Length; i++)
-        {
-            // Past either end of the strip, a part is as old as that end
-            var along = length > 0 ? Mathf.Clamp((points[i] - tail).Dot(axis) / (length * length), 0, 1) : 1;
-            var age = Mathf.Lerp(tailAge, headAge, along);
-            colors[i] = new Color(look.Color, look.TrailAlpha * (1 - age / fade));
-        }
-        DrawPolygon(points, colors);
-    }
-
-    private static Vector2[] RoundedRect(Rect2 rect, float radius)
-    {
-        var segments = radius > 0 ? ArcSegments : 0;
-        (Vector2 Centre, float Start)[] corners =
-        [
-            (rect.Position + new Vector2(radius, radius), Mathf.Pi),
-            (new Vector2(rect.End.X - radius, rect.Position.Y + radius), Mathf.Pi * 1.5f),
-            (rect.End - new Vector2(radius, radius), 0),
-            (new Vector2(rect.Position.X + radius, rect.End.Y - radius), Mathf.Pi * 0.5f),
-        ];
-        var points = new Vector2[corners.Length * (segments + 1)];
-        var index = 0;
-        foreach (var (centre, start) in corners)
-        {
-            for (var step = 0; step <= segments; step++)
-            {
-                var angle = segments == 0 ? start : start + Mathf.Pi / 2 * step / segments;
-                points[index++] = centre + radius * Vector2.FromAngle(angle);
-            }
-        }
-        return points;
+        TrailDrawing.Draw(this, look, tail, tailAge, strip.To, headAge, strip.From);
     }
 
     private Strip GrowingStrip() => strips.Count > 0 && strips[^1].Growing ? strips[^1] : null;

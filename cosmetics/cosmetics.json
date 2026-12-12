@@ -55,6 +55,96 @@
       }
     },
     {
+      "id": "moss",
+      "name": "Moss",
+      "light": {
+        "background": "#e9f0e2", "ink": "#2f5a1c", "card": "#ffffff", "muted": "#456c34", "chart": "#3a6328",
+        "placeholder": "#e6ebe4", "disabled": "#95ac89", "pressed": "#547844", "new": "#4c8a24",
+        "fills": ["#f3f5f1", "#e2e8df", "#d1dbcd", "#c1cebb", "#b0c0a9"],
+        "outline": "#2f5a1c", "end": "#2f5a1c", "wall": "#2f5a1c", "wallMiddle": "#b1c3a7",
+        "trap": "#2f5a1c", "teleporter": "#2f5a1c", "player": "#2f5a1c"
+      },
+      "dark": {
+        "background": "#10190b", "ink": "#9fd47a", "card": "#1e2c16", "muted": "#7ba55e", "chart": "#abd98a",
+        "placeholder": "#2d4022", "disabled": "#506d3d", "pressed": "#82af64", "new": "#d4f5b4",
+        "fills": ["#192412", "#24331b", "#2f4223", "#3b512c", "#466035"],
+        "outline": "#9fd47a", "end": "#9fd47a", "wall": "#9fd47a", "wallMiddle": "#3b512c",
+        "trap": "#9fd47a", "teleporter": "#9fd47a", "player": "#9fd47a"
+      }
+    },
+    {
+      "id": "rose",
+      "name": "Rose",
+      "light": {
+        "background": "#f8e8ee", "ink": "#8a1f4b", "card": "#ffffff", "muted": "#97375f", "chart": "#912b55",
+        "placeholder": "#f1e4e9", "disabled": "#c68ea5", "pressed": "#a0476c", "new": "#c23a72",
+        "fills": ["#f8f2f4", "#efe0e6", "#e5ced7", "#dcbcc9", "#d3aabb"],
+        "outline": "#8a1f4b", "end": "#8a1f4b", "wall": "#8a1f4b", "wallMiddle": "#d7acbd",
+        "trap": "#8a1f4b", "teleporter": "#8a1f4b", "player": "#8a1f4b"
+      },
+      "dark": {
+        "background": "#1f0e15", "ink": "#f39abd", "card": "#341c26", "muted": "#be7793", "chart": "#f4a6c5",
+        "placeholder": "#4b2b38", "disabled": "#7e4d61", "pressed": "#c97e9b", "new": "#ffd3e4",
+        "fills": ["#2c161f", "#3d222d", "#4e2d3a", "#5f3847", "#704355"],
+        "outline": "#f39abd", "end": "#f39abd", "wall": "#f39abd", "wallMiddle": "#5f3847",
+        "trap": "#f39abd", "teleporter": "#f39abd", "player": "#f39abd"
+      }
+    },
+    {
+      "id": "slate",
+      "name": "Slate",
+      "light": {
+        "background": "#e8ebef", "ink": "#2f3542", "card": "#ffffff", "muted": "#454b57", "chart": "#3a404c",
+        "placeholder": "#e6e7e8", "disabled": "#9599a1", "pressed": "#545965", "new": "#4f6584",
+        "fills": ["#f3f3f4", "#e2e3e5", "#d1d3d5", "#c1c2c6", "#b0b2b7"],
+        "outline": "#2f3542", "end": "#2f3542", "wall": "#2f3542", "wallMiddle": "#b0b4bb",
+        "trap": "#2f3542", "teleporter": "#2f3542", "player": "#2f3542"
+      },
+      "dark": {
+        "background": "#121419", "ink": "#c5ccd8", "card": "#24262c", "muted": "#989ea8", "chart": "#ccd2dd",
+        "placeholder": "#373a41", "disabled": "#63676f", "pressed": "#a1a7b2", "new": "#eef2f8",
+        "fills": ["#1d1f24", "#2b2e34", "#393c43", "#484b52", "#565a62"],
+        "outline": "#c5ccd8", "end": "#c5ccd8", "wall": "#c5ccd8", "wallMiddle": "#484b52",
+        "trap": "#c5ccd8", "teleporter": "#c5ccd8", "player": "#c5ccd8"
+      }
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk",
+      "light": {
+        "background": "#ece8f6", "ink": "#4b2f86", "card": "#ffffff", "muted": "#5e4593", "chart": "#553a8d",
+        "placeholder": "#e9e6f0", "disabled": "#a495c4", "pressed": "#6b549c", "new": "#7150c4",
+        "fills": ["#f4f3f8", "#e6e2ee", "#d7d1e4", "#c9c1db", "#bbb0d1"],
+        "outline": "#4b2f86", "end": "#4b2f86", "wall": "#4b2f86", "wallMiddle": "#bcb0d4",
+        "trap": "#4b2f86", "teleporter": "#4b2f86", "player": "#4b2f86"
+      },
+      "dark": {
+        "background": "#15112a", "ink": "#c2aef6", "card": "#26213e", "muted": "#9787c3", "chart": "#c9b8f7",
+        "placeholder": "#393254", "disabled": "#635886", "pressed": "#9f8fcd", "new": "#e3d8ff",
+        "fills": ["#1f1a36", "#2d2747", "#3b3457", "#494067", "#574d78"],
+        "outline": "#c2aef6", "end": "#c2aef6", "wall": "#c2aef6", "wallMiddle": "#494067",
+        "trap": "#c2aef6", "teleporter": "#c2aef6", "player": "#c2aef6"
+      }
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "light": {
+        "background": "#f6efdc", "ink": "#6a4800", "card": "#ffffff", "muted": "#7b5c1a", "chart": "#72520d",
+        "placeholder": "#ede9e0", "disabled": "#b7a479", "pressed": "#86692c", "new": "#a06c00",
+        "fills": ["#f6f4f0", "#eae5db", "#ded7c7", "#d2c8b2", "#c6b99e"],
+        "outline": "#6a4800", "end": "#6a4800", "wall": "#6a4800", "wallMiddle": "#ccbd9a",
+        "trap": "#6a4800", "teleporter": "#6a4800", "player": "#6a4800"
+      },
+      "dark": {
+        "background": "#1a140a", "ink": "#e8c46a", "card": "#2f2614", "muted": "#b49852", "chart": "#ebcb7c",
+        "placeholder": "#45391e", "disabled": "#776335", "pressed": "#bfa157", "new": "#ffe6a6",
+        "fills": ["#261f10", "#372d17", "#473b1f", "#584927", "#68572e"],
+        "outline": "#e8c46a", "end": "#e8c46a", "wall": "#e8c46a", "wallMiddle": "#584927",
+        "trap": "#e8c46a", "teleporter": "#e8c46a", "player": "#e8c46a"
+      }
+    },
+    {
       "id": "prism",
       "name": "Prism",
       "light": {
@@ -71,6 +161,24 @@
         "outline": "#ecebf6", "end": "#ecebf6", "wall": "#ecebf6", "wallMiddle": "#5a5670",
         "trap": "#ff8a7a", "teleporter": "#8cc3ff", "player": "#ecebf6"
       }
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "light": {
+        "background": "#fbf0e8", "ink": "#3b2230", "card": "#ffffff", "muted": "#5a3d4a", "chart": "#55374a",
+        "placeholder": "#eee6e8", "disabled": "#a8959d", "pressed": "#5f4553", "new": "#b5462c",
+        "fills": ["#fbcfc4", "#fcdcbc", "#f8e7ad", "#f4cbd8", "#e2d3ee"],
+        "outline": "#3b2230", "end": "#3b2230", "wall": "#3b2230", "wallMiddle": "#c9b2bb",
+        "trap": "#a3261c", "teleporter": "#5a2a8a", "player": "#3b2230"
+      },
+      "dark": {
+        "background": "#1c1218", "ink": "#fde8dc", "card": "#2e2228", "muted": "#cdb8ae", "chart": "#e6cfc4",
+        "placeholder": "#463a40", "disabled": "#7d6c6f", "pressed": "#d0bcb2", "new": "#ffc48f",
+        "fills": ["#4a2622", "#4a3320", "#463c1c", "#45222f", "#33263f"],
+        "outline": "#fde8dc", "end": "#fde8dc", "wall": "#fde8dc", "wallMiddle": "#5e4a54",
+        "trap": "#ff9c86", "teleporter": "#d6b8ff", "player": "#fde8dc"
+      }
     }
   ],
   "looks": [
@@ -78,5 +186,26 @@
     { "id": "ring", "name": "Ring", "side": 0.56, "stroke": 0.1, "corner": 0.28, "filled": false, "turn": 0 },
     { "id": "block", "name": "Block", "side": 0.5, "stroke": 0.1, "corner": 0.1, "filled": true, "turn": 0 },
     { "id": "diamond", "name": "Diamond", "side": 0.48, "stroke": 0.1, "corner": 0.06, "filled": false, "turn": 45 }
+  ],
+  "trails": [
+    { "id": "strip", "name": "Strip", "shape": "strip", "width": null, "alpha": 0.22 },
+    { "id": "line", "name": "Line", "shape": "line", "width": 0.14, "alpha": 0.5 },
+    { "id": "dots", "name": "Dots", "shape": "dots", "width": 0.2, "alpha": 0.55 },
+    { "id": "comet", "name": "Comet", "shape": "comet", "width": null, "alpha": 0.32 },
+    { "id": "rails", "name": "Rails", "shape": "rails", "width": 0.06, "alpha": 0.45 },
+    { "id": "wave", "name": "Wave", "shape": "wave", "width": 0.08, "alpha": 0.5 }
+  ],
+  "walls": [
+    { "id": "rings", "name": "Plain", "style": "rings" },
+    { "id": "ivy", "name": "Ivy", "style": "ivy" },
+    { "id": "bricks", "name": "Bricks", "style": "bricks" },
+    { "id": "planks", "name": "Planks", "style": "planks" }
+  ],
+  "backgrounds": [
+    { "id": "plain", "name": "Plain", "pattern": "none" },
+    { "id": "leafy", "name": "Leaves", "pattern": "leaves" },
+    { "id": "dotted", "name": "Dots", "pattern": "dots" },
+    { "id": "wavy", "name": "Waves", "pattern": "waves" },
+    { "id": "striped", "name": "Stripes", "pattern": "stripes" }
   ]
 }

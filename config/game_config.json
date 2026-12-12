@@ -240,13 +240,38 @@
   },
   "shop": {
     "prices": {
-      "ember": 300,
-      "tide": 300,
-      "prism": 400,
-      "ring": 150,
-      "block": 150,
-      "diamond": 150
+      "ember": 600,
+      "tide": 600,
+      "moss": 600,
+      "rose": 600,
+      "slate": 600,
+      "dusk": 600,
+      "sand": 600,
+      "prism": 800,
+      "sunset": 800,
+      "ring": 300,
+      "block": 300,
+      "diamond": 300,
+      "line": 300,
+      "dots": 300,
+      "comet": 300,
+      "rails": 300,
+      "wave": 300,
+      "ivy": 500,
+      "bricks": 500,
+      "planks": 500,
+      "leafy": 500,
+      "dotted": 500,
+      "wavy": 500,
+      "striped": 500
     }
+  },
+  "coinPacks": {
+    "packs": [
+      { "id": "coins_small", "coins": 600 },
+      { "id": "coins_medium", "coins": 1500 },
+      { "id": "coins_large", "coins": 3500 }
+    ]
   },
   "hints": {
     "free": 5,
@@ -258,5 +283,18 @@
     "replayPauseSeconds": 0.3,
     "replayHoldSeconds": 0.8,
     "editorColumns": 6
+  },
+  "decor": {
+    "backgroundLightPercent": 15,
+    "backgroundDarkPercent": 18,
+    "backgroundMarginPercent": 40,
+    "ivySquaresPerClump": 2,
+    "ivyMinLeaves": 4,
+    "ivySpillPercent": 33,
+    "ivyLeafMinPercent": 15,
+    "ivyLeafMaxPercent": 27,
+    "ivyStemsMin": 4,
+    "ivyStemsMax": 6,
+    "trailLoopSeconds": 1.6
   }
 }

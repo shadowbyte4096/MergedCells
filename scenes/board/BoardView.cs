@@ -47,6 +47,10 @@ public partial class BoardView : Node2D
     // StyleBoxFlat divides its antialiasing size by the viewport's oversampling (the stretch scale) only inside a
     // node's _Draw, and blocks are built outside one, so the boxes carry that division themselves (see RoundedBox)
     private float boxOversampling = 1;
+    // The worn wall style and background (chunk 28b); null draws plain walls and no pattern
+    private BoardDecor decor;
+    private IvyLayer ivy;
+    private Backdrop backdrop;
 
     public event Action ThemeChanged;
 
@@ -67,6 +71,7 @@ public partial class BoardView : Node2D
             }
             BuildTileTextures();
             BuildIrregularShapes();
+            Backdrop.Show(map, theme, decor);
             MarkUnbuilt();
             ThemeChanged?.Invoke();
         }
@@ -81,8 +86,40 @@ public partial class BoardView : Node2D
             Recolor();
             BuildIrregularShapes();
             CreateBlocks();
+            Ivy.Reset(map, blocks, GrowsIvy);
+            Backdrop.Show(map, theme, decor);
+            ShowVersion();
         }
     }
+
+    // Set before Theme, so a new decor and theme rebuild the blocks once
+    public BoardDecor Decor
+    {
+        get => decor;
+        set
+        {
+            if (value == decor)
+            {
+                return;
+            }
+            var regrow = GrowsIvy != (value?.Walls == WallStyle.Ivy);
+            decor = value;
+            BuildTileTextures();
+            if (regrow)
+            {
+                Ivy.Reset(map, blocks, GrowsIvy);
+            }
+            Backdrop.Show(map, theme, decor);
+            MarkUnbuilt();
+            ShowVersion();
+        }
+    }
+
+    private bool GrowsIvy => decor?.Walls == WallStyle.Ivy;
+
+    private IvyLayer Ivy => ivy ??= new IvyLayer(GetCanvasItem());
+
+    private Backdrop Backdrop => backdrop ??= new Backdrop(GetCanvasItem());
 
     // In board units; 0 while the gaps would be too thin to draw
     public float Gap { get; private set; }
@@ -109,6 +146,7 @@ public partial class BoardView : Node2D
         if (what == NotificationPredelete)
         {
             FreeBlocks();
+            backdrop?.Free();
         }
     }
 
@@ -243,6 +281,10 @@ public partial class BoardView : Node2D
         }
         DrawTiles(item, block, outlined);
         DrawTeleporters(item, block, outlined);
+        if (outlined)
+        {
+            ivy?.Build(block, theme);
+        }
     }
 
     // Teleporter squares hold no tile and are never the start or the end, so a letter never shares a square with a mark
@@ -393,6 +435,9 @@ public partial class BoardView : Node2D
             RenderingServer.CanvasItemSetVisible(outlinedItems[block], Gap > 0);
             RenderingServer.CanvasItemSetVisible(flatItems[block], Gap == 0);
         }
+        // Decorations drop out zoomed out, as outlines do
+        ivy?.SetVisible(Gap > 0);
+        backdrop?.SetVisible(Gap > 0);
     }
 
     // A new theme: every block is rebuilt, the ones on screen in the next UpdateView. Until then they keep their old
@@ -413,6 +458,7 @@ public partial class BoardView : Node2D
             {
                 RenderingServer.CanvasItemClear(item);
             }
+            ivy?.Clear();
             retiredTileTextures.Clear();
         }
     }
@@ -430,6 +476,7 @@ public partial class BoardView : Node2D
         blocks = null;
         outlinedItems = null;
         flatItems = null;
+        ivy?.Free();
     }
 
     // The outline's centre line serves as the fill's edge too, so the fill's unsmoothed edge sits under the antialiased
@@ -516,7 +563,7 @@ public partial class BoardView : Node2D
         }
         else
         {
-            wallTextures = new WallTextures(theme);
+            wallTextures = new WallTextures(theme, decor?.Walls ?? WallStyle.Rings);
         }
         if (theme.StickyStripes < 1)
         {
