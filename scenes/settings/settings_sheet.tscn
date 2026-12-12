@@ -89,6 +89,18 @@ focus_mode = 0
 theme_type_variation = &"RecordSwitch"
 text = "Background in the gaps"
 
+[node name="SoundSwitch" type="CheckButton" parent="Sheet/Column"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"RecordSwitch"
+text = "Sound"
+
+[node name="VibrationSwitch" type="CheckButton" parent="Sheet/Column"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"RecordSwitch"
+text = "Vibration"
+
 [node name="Rule" type="HSeparator" parent="Sheet/Column"]
 layout_mode = 2
 mouse_filter = 2

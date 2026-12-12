@@ -111,7 +111,7 @@ public class InfiniteCardTests
     }
 
     [Fact]
-    public void Streak_note_says_broken()
+    public void Broken_streak_is_not_a_best()
     {
         Assert.Equal(new StatTile("Streak", "0", "broken · was 2", true), Card(Played(Scoring, [6, 6], 11), High).Streak);
     }
@@ -119,7 +119,7 @@ public class InfiniteCardTests
     [Fact]
     public void Streak_note_says_new_best()
     {
-        Assert.Equal(new StatTile("Streak", "2", "New best", true), Card(Played(Scoring, [6], 6), new InfiniteBest(1, 999_999, 10000)).Streak);
+        Assert.Equal(new StatTile("Streak", "2", "New best", true, true), Card(Played(Scoring, [6], 6), new InfiniteBest(1, 999_999, 10000)).Streak);
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class InfiniteCardTests
     [Fact]
     public void Run_note_says_new_best()
     {
-        Assert.Equal(new StatTile("Run", "60", "+60 · new best", true), Card(Played(Scoring, [], 6), null).Run);
+        Assert.Equal(new StatTile("Run", "60", "+60 · new best", true, true), Card(Played(Scoring, [], 6), null).Run);
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class InfiniteCardTests
     [Fact]
     public void Window_tile_full_with_new_best()
     {
-        Assert.Equal(new StatTile("Last 3", "100%", "New best", true), Card(Played(Scoring, [6, 6], 6), null).Efficiency);
+        Assert.Equal(new StatTile("Last 3", "100%", "New best", true, true), Card(Played(Scoring, [6, 6], 6), null).Efficiency);
     }
 
     [Fact]

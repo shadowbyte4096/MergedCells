@@ -23,6 +23,8 @@ public partial class Main
         }
         packs = new PackStore(GameConfigFile.Current.CoinPacks, Wallet, SaveGameFile.Save, line => GD.Print($"Packs: {line}"));
         packs.Changed += OnPacksChanged;
+        // On any screen, as a slow payment can clear anywhere
+        packs.Delivered += _ => Feedback.Play(Sounds.Coins);
         var link = new PackLink { Name = "PackLink" };
         AddChild(link);
         link.Start(packs);

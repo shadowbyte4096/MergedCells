@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Godot;
 using MergedCells.Core;
@@ -58,6 +59,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     private double elapsed;
     // How many of the slide in flight's events have run
     private int eventsRun;
+    private IReadOnlyList<SlideCue> cues = [];
+    private int cuesRun;
     private bool dark;
 
     public event Action NextPressed;
@@ -292,6 +295,11 @@ public partial class Play : Node2D, IScreen, IMapWait
                 RunEvent(current, timeline.Events[eventsRun++]);
                 continue;
             }
+            if (cuesRun < cues.Count && elapsed >= cues[cuesRun].At)
+            {
+                RunCue(cues[cuesRun++]);
+                continue;
+            }
             if (elapsed < timeline.Seconds)
             {
                 break;
@@ -347,6 +355,24 @@ public partial class Play : Node2D, IScreen, IMapWait
         }
     }
 
+    // The par route replay is something to watch, so it sounds but doesn't vibrate
+    private void RunCue(SlideCue cue)
+    {
+        var color = board.ColorAt(cue.Cell);
+        Feedback.Play(cue.Kind switch
+        {
+            SlideCueKind.TeleportIn => Sounds.TeleportIn(color),
+            SlideCueKind.TeleportOut => Sounds.TeleportOut(color),
+            SlideCueKind.Trap => Sounds.Trap,
+            _ => Sounds.Stop(color),
+        });
+        var vibration = GameConfigFile.Current.Feedback.Vibration;
+        if (replay is null && cue.Kind is (SlideCueKind.Stop or SlideCueKind.Trap))
+        {
+            Feedback.Vibrate(cue.Kind == SlideCueKind.Trap ? vibration.Trap : vibration.Stop);
+        }
+    }
+
     private void RunEvent(PlayerSlide slide, MoveEvent moveEvent)
     {
         switch (moveEvent.Kind)
@@ -369,6 +395,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         ActiveTrail.Stretch(board.CellCentre(slide.Runs[jump].To));
         ActiveTrail.Release();
         timeline = timeline.WithWait(jump, camera.Reveal(board.CellCentre(slide.Runs[jump + 1].From)));
+        cues = SlideCues.Of(timeline, GameConfigFile.Current.Slide);
     }
 
     // The player has grown out of a partner and slides on: a new trail strip, followed like any slide
@@ -513,6 +540,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         DisarmNewMap();
         hintView.Clear();
         recorder?.Undo(ActiveMs);
+        Feedback.Play(Sounds.Undo);
         player.Cell = session.Position;
         camera.Recentre(board.CellCentre(session.Position));
         RefreshMoves();
@@ -534,8 +562,13 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         if (Playing && !SheetOpen && !waiting)
         {
+            var moved = session.Moves > 0;
             RestartLevel();
             recorder?.Restart(ActiveMs);
+            if (moved)
+            {
+                Feedback.Play(Sounds.Restart);
+            }
         }
     }
 
@@ -543,6 +576,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         waiting = true;
         waitFromResults = results.Visible;
+        // Next was pressed. Cancel puts back a finished card
+        results.EndCelebration();
     }
 
     public void ShowWait(double progress)
@@ -614,9 +649,11 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         // Worked out first, so a throw leaves no half-started slide behind
         timeline = new MoveTimeline(slide, GameConfigFile.Current.Slide);
+        cues = SlideCues.Of(timeline, GameConfigFile.Current.Slide);
         sliding = slide;
         elapsed = 0;
         eventsRun = 0;
+        cuesRun = 0;
         // A route slide plays while the round button shows the map being made
         if (replay is null)
         {
@@ -670,7 +707,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         if (card is not null)
         {
             RefreshRunLine();
-            results.ShowRun(session.Moves, card);
+            results.ShowRun(session.Moves, par, card);
             GD.Print($"Results: {Plural(session.Moves, "move")}, par {par}, {card.ParLine}{earnedNote}");
             return;
         }

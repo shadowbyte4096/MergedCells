@@ -1,0 +1,89 @@
+{
+  "echo": { "seconds": 0.35, "strength": 0.1, "power": 3.5 },
+  "instruments": {
+    "wood": {
+      "partials": [
+        { "times": 1, "strength": 1, "seconds": 0.38 },
+        { "times": 3.93, "strength": 0.16, "seconds": 0.07 },
+        { "times": 2, "strength": 0.07, "seconds": 0.16 }
+      ],
+      "felt": { "strength": 0.5, "cutoff": 1500 }
+    },
+    "glass": {
+      "partials": [
+        { "times": 1, "strength": 1, "seconds": 0.8 },
+        { "times": 2.76, "strength": 0.22, "seconds": 0.35 },
+        { "times": 5.4, "strength": 0.07, "seconds": 0.14 }
+      ]
+    }
+  },
+  "sounds": {
+    "stop-0": [{ "play": "wood", "pitch": 523.25, "strength": 0.3 }],
+    "stop-1": [{ "play": "wood", "pitch": 587.33, "strength": 0.3 }],
+    "stop-2": [{ "play": "wood", "pitch": 659.25, "strength": 0.3 }],
+    "stop-3": [{ "play": "wood", "pitch": 783.99, "strength": 0.3 }],
+    "stop-4": [{ "play": "wood", "pitch": 880, "strength": 0.3 }],
+    "teleport-in-0": [{ "tone": "sine", "pitch": 523.25, "to": 261.62, "glide": 0.13, "strength": 0.22, "seconds": 0.2 }],
+    "teleport-in-1": [{ "tone": "sine", "pitch": 587.33, "to": 293.67, "glide": 0.13, "strength": 0.22, "seconds": 0.2 }],
+    "teleport-in-2": [{ "tone": "sine", "pitch": 659.25, "to": 329.62, "glide": 0.13, "strength": 0.22, "seconds": 0.2 }],
+    "teleport-in-3": [{ "tone": "sine", "pitch": 783.99, "to": 392.00, "glide": 0.13, "strength": 0.22, "seconds": 0.2 }],
+    "teleport-in-4": [{ "tone": "sine", "pitch": 880, "to": 440.00, "glide": 0.13, "strength": 0.22, "seconds": 0.2 }],
+    "teleport-out-0": [{ "tone": "sine", "pitch": 261.62, "to": 523.25, "glide": 0.1, "strength": 0.22, "seconds": 0.26 }],
+    "teleport-out-1": [{ "tone": "sine", "pitch": 293.67, "to": 587.33, "glide": 0.1, "strength": 0.22, "seconds": 0.26 }],
+    "teleport-out-2": [{ "tone": "sine", "pitch": 329.62, "to": 659.25, "glide": 0.1, "strength": 0.22, "seconds": 0.26 }],
+    "teleport-out-3": [{ "tone": "sine", "pitch": 392.00, "to": 783.99, "glide": 0.1, "strength": 0.22, "seconds": 0.26 }],
+    "teleport-out-4": [{ "tone": "sine", "pitch": 440.00, "to": 880, "glide": 0.1, "strength": 0.22, "seconds": 0.26 }],
+    "trap": [
+      { "tone": "sine", "pitch": 220, "to": 82, "glide": 0.28, "strength": 0.4, "seconds": 0.34 },
+      { "tone": "triangle", "pitch": 440, "to": 150, "glide": 0.2, "strength": 0.14, "seconds": 0.22 },
+      { "felt": 0.55, "cutoff": 420 }
+    ],
+    "undo": [
+      { "tone": "sine", "pitch": 330, "strength": 0.14, "seconds": 0.08 },
+      { "felt": 0.2, "cutoff": 700 }
+    ],
+    "restart": [
+      { "tone": "sine", "pitch": 392, "strength": 0.14, "seconds": 0.08 },
+      { "felt": 0.2, "cutoff": 700 },
+      { "tone": "sine", "pitch": 294, "strength": 0.14, "seconds": 0.1, "at": 0.08 },
+      { "felt": 0.2, "cutoff": 700, "at": 0.08 }
+    ],
+    "star-1": [
+      { "play": "wood", "pitch": 1046.5, "strength": 0.2, "ring": 0.6 },
+      { "play": "glass", "pitch": 1046.5, "strength": 0.08 }
+    ],
+    "star-2": [
+      { "play": "wood", "pitch": 1318.5, "strength": 0.2, "ring": 0.6 },
+      { "play": "glass", "pitch": 1318.5, "strength": 0.08 }
+    ],
+    "star-3": [
+      { "play": "wood", "pitch": 1568, "strength": 0.2, "ring": 0.6 },
+      { "play": "glass", "pitch": 1568, "strength": 0.08 },
+      { "play": "glass", "pitch": 523.25, "strength": 0.1 },
+      { "play": "glass", "pitch": 783.99, "strength": 0.1 },
+      { "play": "glass", "pitch": 1046.5, "strength": 0.1 }
+    ],
+    "coins": [
+      { "play": "glass", "pitch": 1568, "strength": 0.055 },
+      { "play": "glass", "pitch": 1760, "strength": 0.055, "at": 0.055 },
+      { "play": "glass", "pitch": 2093, "strength": 0.055, "at": 0.11 },
+      { "play": "glass", "pitch": 2637, "strength": 0.055, "at": 0.165 }
+    ],
+    "chapter": [
+      { "play": "wood", "pitch": 392, "strength": 0.17, "ring": 0.9, "at": 0 },
+      { "play": "glass", "pitch": 392, "strength": 0.08, "at": 0 },
+      { "play": "wood", "pitch": 523.25, "strength": 0.17, "ring": 0.9, "at": 0.12 },
+      { "play": "glass", "pitch": 523.25, "strength": 0.08, "at": 0.12 },
+      { "play": "wood", "pitch": 659.25, "strength": 0.17, "ring": 0.9, "at": 0.24 },
+      { "play": "glass", "pitch": 659.25, "strength": 0.08, "at": 0.24 },
+      { "play": "wood", "pitch": 783.99, "strength": 0.17, "ring": 0.9, "at": 0.36 },
+      { "play": "glass", "pitch": 783.99, "strength": 0.08, "at": 0.36 },
+      { "play": "wood", "pitch": 1046.5, "strength": 0.17, "ring": 0.9, "at": 0.48 },
+      { "play": "glass", "pitch": 1046.5, "strength": 0.08, "at": 0.48 },
+      { "tone": "sine", "pitch": 261.6, "strength": 0.09, "seconds": 1.9, "at": 0.6 },
+      { "tone": "sine", "pitch": 523.25, "strength": 0.09, "seconds": 1.9, "at": 0.6 },
+      { "tone": "sine", "pitch": 783.99, "strength": 0.09, "seconds": 1.9, "at": 0.6 },
+      { "tone": "sine", "pitch": 1318.5, "strength": 0.09, "seconds": 1.9, "at": 0.6 }
+    ]
+  }
+}

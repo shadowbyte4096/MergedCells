@@ -106,6 +106,7 @@ public partial class Main : Node
         {
             SaveGameFile.Save();
         }
+        AddChild(new Feedback { Name = "Feedback" });
         WearCosmetics();
         ShowModeSelect();
         StartIntro();

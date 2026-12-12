@@ -22,6 +22,8 @@ public partial class SettingsSheet : Control
     private Button light;
     private Button dark;
     private CheckButton gapsSwitch;
+    private CheckButton soundSwitch;
+    private CheckButton vibrationSwitch;
     private CheckButton playDataSwitch;
     private Label playDataNote;
     private CheckButton leaderboardsSwitch;
@@ -40,6 +42,10 @@ public partial class SettingsSheet : Control
     public event Action<Appearance> AppearanceChosen;
 
     public event Action<bool> BackgroundInGapsChosen;
+
+    public event Action<bool> SoundChosen;
+
+    public event Action<bool> VibrationChosen;
 
     public event Action<ConsentWording, bool> ConsentChosen;
 
@@ -64,6 +70,9 @@ public partial class SettingsSheet : Control
         light = GetNode<Button>("Sheet/Column/Switch/Light");
         dark = GetNode<Button>("Sheet/Column/Switch/Dark");
         gapsSwitch = GetNode<CheckButton>("Sheet/Column/GapsSwitch");
+        soundSwitch = GetNode<CheckButton>("Sheet/Column/SoundSwitch");
+        vibrationSwitch = GetNode<CheckButton>("Sheet/Column/VibrationSwitch");
+        vibrationSwitch.Visible = OS.HasFeature("mobile");
         playDataSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/PlayDataSwitch");
         playDataNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/PlayDataNote");
         leaderboardsSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/LeaderboardsSwitch");
@@ -96,6 +105,8 @@ public partial class SettingsSheet : Control
         light.Pressed += () => Choose(Appearance.Light);
         dark.Pressed += () => Choose(Appearance.Dark);
         gapsSwitch.Toggled += on => BackgroundInGapsChosen?.Invoke(on);
+        soundSwitch.Toggled += on => SoundChosen?.Invoke(on);
+        vibrationSwitch.Toggled += on => VibrationChosen?.Invoke(on);
         GetNode<Button>("Sheet/Column/PrivacyRow").Pressed += () => ShowPage(privacy: true);
         GetNode<Button>("Sheet/Privacy/Header/Back").Pressed += () => ShowPage(privacy: false);
         GetNode<Button>("Sheet/Column/DiscordRow").Pressed += () => OS.ShellOpen(Community.DiscordUrl);
@@ -136,6 +147,8 @@ public partial class SettingsSheet : Control
         system.SetPressedNoSignal(values.Appearance == Appearance.System);
         light.SetPressedNoSignal(values.Appearance == Appearance.Light);
         dark.SetPressedNoSignal(values.Appearance == Appearance.Dark);
+        soundSwitch.SetPressedNoSignal(values.Sound);
+        vibrationSwitch.SetPressedNoSignal(values.Vibration);
         gapsSwitch.SetPressedNoSignal(values.BackgroundInGaps);
         // It changes nothing while the background is plain
         gapsSwitch.Disabled = !values.HasBackground;

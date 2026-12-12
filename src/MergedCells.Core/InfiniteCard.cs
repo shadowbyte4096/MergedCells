@@ -2,8 +2,11 @@ using System.Globalization;
 
 namespace MergedCells.Core;
 
-/// <summary>One of the three numbers on an infinite map's card or the setup screen: a small key, a big value and a note under it.</summary>
-public sealed record StatTile(string Key, string Value, string Note, bool Strong);
+/// <summary>
+/// One of the three numbers on an infinite map's card or the setup screen: a small key, a big value and a note under it.
+/// Strong draws the note strongly (a new best, or a broken streak); Best is a new best only.
+/// </summary>
+public sealed record StatTile(string Key, string Value, string Note, bool Strong, bool Best = false);
 
 /// <summary>
 /// The words on an infinite map's results card: the par line, the map's best line (null on its first finish), and the
@@ -36,11 +39,11 @@ public sealed record InfiniteCard(string ParLine, string? BestLine, StatTile Str
         var streak = run.Streak == 0 && score.StreakBefore > 0
             ? new StatTile("Streak", "0", $"broken · was {Number(score.StreakBefore)}", true)
             : after.Streak > was.Streak
-                ? new StatTile("Streak", Number(run.Streak), "New best", true)
+                ? new StatTile("Streak", Number(run.Streak), "New best", true, true)
                 : new StatTile("Streak", Number(run.Streak), $"best {Number(after.Streak)}", false);
         var points = $"+{Number(score.KeptPoints)}";
         var runTile = after.Run > was.Run
-            ? new StatTile("Run", Number(run.Score), $"{points} · new best", true)
+            ? new StatTile("Run", Number(run.Score), $"{points} · new best", true, true)
             : new StatTile("Run", Number(run.Score), $"{points} this map", false);
         return new InfiniteCard(parLine, bestLine, streak, runTile, Window(run, was, after, scoring.EfficiencyWindow), coins);
     }
@@ -76,7 +79,7 @@ public sealed record InfiniteCard(string ParLine, string? BestLine, StatTile Str
             return new StatTile(key, $"{Number(run.Maps)} of {Number(window)}", $"so far {Percent(run.RunningAverage)}", false);
         }
         return after.Efficiency > (was.Efficiency ?? -1)
-            ? new StatTile(key, Percent(average), "New best", true)
+            ? new StatTile(key, Percent(average), "New best", true, true)
             : new StatTile(key, Percent(average), $"best {Percent(after.Efficiency ?? average)}", false);
     }
 

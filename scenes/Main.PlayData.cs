@@ -13,6 +13,8 @@ public partial class Main
         sheet.Current = SheetNow;
         sheet.AppearanceChosen += OnAppearanceChosen;
         sheet.BackgroundInGapsChosen += OnBackgroundInGapsChosen;
+        sheet.SoundChosen += OnSoundChosen;
+        sheet.VibrationChosen += OnVibrationChosen;
         sheet.ConsentChosen += (wording, on) => OnConsentChosen(sheet, wording, on);
         sheet.DeleteConfirmed += () => DeleteMyData(sheet);
     }
@@ -32,7 +34,9 @@ public partial class Main
             SaveGameFile.Notice,
             save.Player,
             save.BackgroundInGaps,
-            CosmeticsFile.Current.BackgroundFor(save.ChosenBackground) != CosmeticsFile.Current.DefaultBackground);
+            CosmeticsFile.Current.BackgroundFor(save.ChosenBackground) != CosmeticsFile.Current.DefaultBackground,
+            save.Sound,
+            save.Vibration);
     }
 
     // A save that can't be written can't keep the answer or the player ID, so nothing is recorded in that run

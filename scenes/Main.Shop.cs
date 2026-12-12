@@ -72,6 +72,7 @@ public partial class Main
         Choose(id);
         SaveGameFile.Save();
         GD.Print($"Shop: bought {id} for {CoinWords.Balance(price)} ({CoinWords.Balance(Wallet.Balance)} left)");
+        Feedback.Play(Sounds.Coins);
         Rewear(shop);
     }
 

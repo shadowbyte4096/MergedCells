@@ -81,9 +81,12 @@ public class GameConfigTests
     private const string DecorGroup =
         """{"backgroundLightPercent":15,"backgroundDarkPercent":18,"backgroundMarginPercent":40,"ivySquaresPerClump":2,"ivyMinLeaves":4,"ivySpillPercent":33,"ivyLeafMinPercent":15,"ivyLeafMaxPercent":27,"ivyStemsMin":4,"ivyStemsMax":6,"trailLoopSeconds":1.6}""";
 
+    private const string FeedbackGroup =
+        """{"volumePercent":100,"cardSeconds":0.25,"starGapSeconds":0.15,"starPopSeconds":0.25,"rewardDelaySeconds":0.2,"rewardSeconds":0.35,"chapterLineGapSeconds":0.12,"chapterLineSeconds":0.3,"fadeOutSeconds":0.08,"vibration":{"stop":{"milliseconds":10,"percent":30},"star":{"milliseconds":10,"percent":30},"trap":{"milliseconds":30,"percent":80},"win":{"milliseconds":25,"percent":60}}}""";
+
     private const string Valid =
         """{"input":{"swipeThreshold":1},"slide":""" + SlideGroup + ""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1},"camera":"""
-        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + ""","coinPacks":""" + CoinPacksGroup + ""","hints":""" + HintsGroup + ""","ads":""" + AdsGroup + ""","routes":""" + RoutesGroup + ""","decor":""" + DecorGroup + "}";
+        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + ""","coinPacks":""" + CoinPacksGroup + ""","hints":""" + HintsGroup + ""","ads":""" + AdsGroup + ""","routes":""" + RoutesGroup + ""","decor":""" + DecorGroup + ""","feedback":""" + FeedbackGroup + "}";
 
     private const string ChapterThreeStars =
         """{"3":{"twoStarMinExtraMoves":9,"twoStarExtraParPercent":9,"oneStarMinExtraMoves":9,"oneStarExtraParPercent":9}}""";
@@ -143,10 +146,11 @@ public class GameConfigTests
         string hints = HintsGroup,
         string ads = AdsGroup,
         string routes = RoutesGroup,
-        string decor = DecorGroup) =>
+        string decor = DecorGroup,
+        string feedback = FeedbackGroup) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"coinPacks":{{{coinPacks}}},"hints":{{{hints}}},"ads":{{{ads}}},"routes":{{{routes}}},"decor":{{{decor}}}}""");
+            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"coinPacks":{{{coinPacks}}},"hints":{{{hints}}},"ads":{{{ads}}},"routes":{{{routes}}},"decor":{{{decor}}},"feedback":{{{feedback}}}}""");
 
     // The server group with every value valid unless given
     private static string Server(
@@ -333,6 +337,12 @@ public class GameConfigTests
         Valid.Replace(DecorGroup, DecorGroup.Replace("}", ",\"extra\":1}")),
         Valid.Replace(DecorGroup, DecorGroup.Replace(",\"ivyMinLeaves\":4", "")),
         Valid.Replace(DecorGroup, DecorGroup.Replace("\"ivyMinLeaves\":4", "\"ivyMinLeaves\":4.5")),
+        Valid.Replace(""","feedback":""" + FeedbackGroup, ""),
+        Valid.Replace(FeedbackGroup, "null"),
+        Valid.Replace(FeedbackGroup, FeedbackGroup.Replace("{\"volumePercent\"", "{\"extra\":1,\"volumePercent\"")),
+        Valid.Replace(FeedbackGroup, FeedbackGroup.Replace("\"volumePercent\":100,", "")),
+        Valid.Replace(FeedbackGroup, FeedbackGroup.Replace("{\"milliseconds\":30,\"percent\":80}", "null")),
+        Valid.Replace(FeedbackGroup, FeedbackGroup.Replace("\"milliseconds\":30,", "")),
     };
 
     public static TheoryData<string> NullServerTexts => new()
@@ -1015,6 +1025,7 @@ public class GameConfigTests
         ConfigText(ads: AdsGroup.Replace("\"G\"", "\"X\"")),
         ConfigText(routes: RoutesGroup.Replace("\"editorColumns\":2", "\"editorColumns\":1")),
         ConfigText(decor: DecorGroup.Replace("\"ivyMinLeaves\":4", "\"ivyMinLeaves\":13")),
+        ConfigText(feedback: FeedbackGroup.Replace("\"volumePercent\":100", "\"volumePercent\":101")),
     };
 
     [Theory]

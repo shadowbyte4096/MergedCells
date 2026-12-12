@@ -104,7 +104,63 @@ public class SaveGameJsonTests
     // Version 14 (chunk 29b) adds the hints paid for and not yet used
     internal static string Valid14 => Valid13.Replace("\"version\":13", "\"version\":14")[..^1] + ",\"extraHints\":3}";
 
+    // Version 15 (chunk 36) adds the sound and vibration switches
+    internal static string Valid15 =>
+        Valid14.Replace("\"version\":14", "\"version\":15")
+            .Replace("\"backgroundInGaps\":true}", "\"backgroundInGaps\":true,\"sound\":false,\"vibration\":false}");
+
     private static Level Example4 => new(4, "Level 4", 1, TestMaps.Example(), 3);
+
+    [Fact]
+    public void Version_15_save_reads_its_sound_and_vibration()
+    {
+        var save = SaveGame.Parse(Valid15);
+
+        Assert.Equal((false, false), (save.Sound, save.Vibration));
+    }
+
+    [Fact]
+    public void Version_14_save_has_sound_and_vibration_on()
+    {
+        var save = SaveGame.Parse(Valid14);
+
+        Assert.Equal((true, true), (save.Sound, save.Vibration));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Sound_and_vibration_survive_a_round_trip(bool sound, bool vibration)
+    {
+        var save = SaveGame.Parse(new SaveGame { Sound = sound, Vibration = vibration }.ToJson());
+
+        Assert.Equal((sound, vibration), (save.Sound, save.Vibration));
+    }
+
+    [Theory]
+    [InlineData("sound")]
+    [InlineData("vibration")]
+    public void Version_15_save_without_a_feedback_switch_is_broken(string key)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid15.Replace($",\"{key}\":false", "")));
+    }
+
+    [Theory]
+    [InlineData("sound")]
+    [InlineData("vibration")]
+    public void Version_15_save_with_a_null_feedback_switch_is_broken(string key)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid15.Replace($"\"{key}\":false", $"\"{key}\":null")));
+    }
+
+    [Theory]
+    [InlineData("sound")]
+    [InlineData("vibration")]
+    public void Version_14_save_with_a_feedback_switch_is_broken(string key)
+    {
+        Assert.Throws<JsonException>(
+            () => SaveGame.Parse(Valid14.Replace("\"backgroundInGaps\":true}", $"\"backgroundInGaps\":true,\"{key}\":true}}")));
+    }
 
     [Fact]
     public void Version_13_round_trips_the_delivered_packs()
@@ -628,13 +684,13 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_14_without_the_version_3_keys()
+    public void Written_save_is_version_15_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
         var cosmetics = root.GetProperty("cosmetics");
 
         Assert.Equal(
-            (14, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
+            (15, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
                 JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
@@ -998,8 +1054,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("15.0", 15)]
-    [InlineData("15e0", 15)]
+    [InlineData("16.0", 16)]
+    [InlineData("16e0", 16)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

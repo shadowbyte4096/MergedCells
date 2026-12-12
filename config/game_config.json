@@ -304,5 +304,22 @@
     "ivyStemsMin": 4,
     "ivyStemsMax": 6,
     "trailLoopSeconds": 1.6
+  },
+  "feedback": {
+    "volumePercent": 100,
+    "cardSeconds": 0.25,
+    "starGapSeconds": 0.15,
+    "starPopSeconds": 0.25,
+    "rewardDelaySeconds": 0.2,
+    "rewardSeconds": 0.35,
+    "chapterLineGapSeconds": 0.12,
+    "chapterLineSeconds": 0.3,
+    "fadeOutSeconds": 0.08,
+    "vibration": {
+      "stop": { "milliseconds": 10, "percent": 30 },
+      "star": { "milliseconds": 10, "percent": 30 },
+      "trap": { "milliseconds": 30, "percent": 80 },
+      "win": { "milliseconds": 25, "percent": 60 }
+    }
   }
 }

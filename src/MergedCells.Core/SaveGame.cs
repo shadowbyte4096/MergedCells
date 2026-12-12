@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 14;
+    public const int CurrentVersion = 15;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -56,6 +56,10 @@ public sealed class SaveGame
 
     /// <summary>Whether the worn background also shows through the gaps between blocks (since version 12).</summary>
     public bool BackgroundInGaps { get; set; }
+
+    public bool Sound { get; set; } = true;
+
+    public bool Vibration { get; set; } = true;
 
     /// <summary>The player's coin balance (since version 8). <see cref="Wallet"/> is the one place it rises.</summary>
     public long Coins => coins;
@@ -534,6 +538,13 @@ public sealed class SaveGame
         }
         keys.Require(keys.Settings, "recordPlayData", 3, last: 3);
         keys.Require(keys.Settings, "backgroundInGaps", 12);
+        keys.Require(keys.Settings, "sound", 15);
+        keys.Require(keys.Settings, "vibration", 15);
+        if (keys.Number >= 15)
+        {
+            save.Sound = file.Settings.Sound ?? throw new JsonException("The save's \"sound\" is null.");
+            save.Vibration = file.Settings.Vibration ?? throw new JsonException("The save's \"vibration\" is null.");
+        }
         if (keys.Number >= 12)
         {
             save.BackgroundInGaps = file.Settings.BackgroundInGaps ?? throw new JsonException("The save's \"backgroundInGaps\" is null.");
@@ -844,7 +855,7 @@ public sealed class SaveGame
         var file = new SaveJson
         {
             Version = CurrentVersion,
-            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps },
+            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps, Sound = Sound, Vibration = Vibration },
             Levels = levels.OrderBy(pair => pair.Key).ToDictionary(
                 pair => pair.Key,
                 pair => new LevelRecordJson { BestMoves = pair.Value.BestMoves, Layout = pair.Value.Layout, Hinted = pair.Value.Hinted }),
@@ -1165,6 +1176,13 @@ internal sealed record SettingsJson
     // Since version 12 (chunk 28b)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? BackgroundInGaps { get; init; }
+
+    // Since version 15 (chunk 36)
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Sound { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Vibration { get; init; }
 }
 
 internal sealed record LevelRecordJson

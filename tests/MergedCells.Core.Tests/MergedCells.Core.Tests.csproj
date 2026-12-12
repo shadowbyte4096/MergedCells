@@ -21,6 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\config\game_config.json" Link="game_config.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\audio\*.wav" LinkBase="audio" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\levels\*.json" LinkBase="levels" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\campaign\*.json" LinkBase="campaign" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\MergedCells.Curation\*.json" LinkBase="curation" CopyToOutputDirectory="PreserveNewest" />

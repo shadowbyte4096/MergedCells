@@ -136,6 +136,24 @@ public partial class BoardView : Node2D
 
     public Vector2 CellCentre(Cell cell) => new((cell.Column + 0.5f) * CellSize, (cell.Row + 0.5f) * CellSize);
 
+    /// <summary>The colour index of the block a square is in, the same in every theme; 0 without a map or theme.</summary>
+    public int ColorAt(Cell cell)
+    {
+        if (colors is null)
+        {
+            return 0;
+        }
+        var region = map.RegionAt(cell);
+        for (var index = 0; index < map.Rectangles.Count; index++)
+        {
+            if (map.Rectangles[index].Id == region)
+            {
+                return colors[index];
+            }
+        }
+        return 0;
+    }
+
     public Rect2 CellFillRect(Cell cell) =>
         new(cell.Column * CellSize + Gap / 2, cell.Row * CellSize + Gap / 2, CellSize - Gap, CellSize - Gap);
 

@@ -9,6 +9,7 @@ namespace MergedCells;
 public partial class StarsView : Control
 {
     private IReadOnlyList<StarLook> looks = StarLooks.For(0, 0);
+    private IReadOnlyList<double?> pops;
 
     [Export] public string ThemeType { get; set; } = "Play";
 
@@ -19,6 +20,19 @@ public partial class StarsView : Control
             looks = value;
             UpdateMinimumSize();
             QueueRedraw();
+        }
+    }
+
+    // While stars land: each one's scale, or null for one that hasn't yet, drawn empty. Null as a whole is at rest
+    public IReadOnlyList<double?> Pops
+    {
+        set
+        {
+            if (pops is not null || value is not null)
+            {
+                pops = value;
+                QueueRedraw();
+            }
         }
     }
 
@@ -47,8 +61,17 @@ public partial class StarsView : Control
         for (var i = 0; i < looks.Count; i++)
         {
             var centre = new Vector2(left + i * (size + gap) + size / 2f, Size.Y / 2);
-            var points = Star(centre, size / 2f, innerPercent);
-            switch (looks[i])
+            var look = looks[i];
+            var scale = 1f;
+            if (pops is not null && look is StarLook.Earned or StarLook.New)
+            {
+                look = pops[i] is null ? StarLook.Empty : look;
+                scale = (float)(pops[i] ?? 1);
+                // The landing star grows over the empty one
+                DrawColoredPolygon(Star(centre, size / 2f, innerPercent), GetThemeColor("star_empty", ThemeType));
+            }
+            var points = Star(centre, size / 2f * scale, innerPercent);
+            switch (look)
             {
                 case StarLook.Ghost:
                     var color = GetThemeColor("star_ghost", ThemeType);

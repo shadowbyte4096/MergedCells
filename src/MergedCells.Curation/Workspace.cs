@@ -13,6 +13,10 @@ internal sealed class Workspace(string root)
 
     public string RecipesFile => Path.Combine(Root, "src", "MergedCells.Curation", "recipes.json");
 
+    public string SoundsFile => Path.Combine(Root, "src", "MergedCells.Curation", "sounds.json");
+
+    public string AudioFolder => Path.Combine(Root, "audio");
+
     public string RetiredFile => Path.Combine(Root, "src", "MergedCells.Curation", "retired-levels.json");
 
     public string ConceptsFolder => Path.Combine(Root, "src", "MergedCells.Curation", "concepts");

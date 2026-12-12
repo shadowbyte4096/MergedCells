@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using MergedCells.Core;
 
@@ -7,6 +8,9 @@ namespace MergedCells;
 // The card over the faded board when a level is won
 public partial class ResultsScreen : Control
 {
+    private Control wash;
+    private Control titleBar;
+    private Control sheet;
     private Label titleLabel;
     private StarsView stars;
     private Label movesLabel;
@@ -28,6 +32,11 @@ public partial class ResultsScreen : Control
     private MakingBar makingBar;
     private Button cancelButton;
     private bool making;
+    private long coins;
+    private WinTimeline win;
+    private IntroClock clock;
+    private int eventsRun;
+    private Label[] bestValues = [];
 
     public event Action RetryPressed;
 
@@ -50,6 +59,9 @@ public partial class ResultsScreen : Control
 
     public override void _Ready()
     {
+        wash = GetNode<Control>("Wash");
+        titleBar = GetNode<Control>("TitleBar");
+        sheet = GetNode<Control>("Sheet");
         // The same insets as the HUD's title, so the two coincide over the wash
         titleLabel = GetNode<Label>("TitleBar/Row/TitleLabel");
         stars = GetNode<StarsView>("Sheet/Column/Stars");
@@ -75,6 +87,7 @@ public partial class ResultsScreen : Control
         nextButton = GetNode<Button>("Sheet/Column/Buttons/Next");
         nextButton.Pressed += () => NextPressed?.Invoke();
         BuildMaking();
+        SetProcess(false);
     }
 
     // The bar fills Next's place and Cancel hangs below it inside the card's bottom padding, both outside the row's layout,
@@ -130,19 +143,48 @@ public partial class ResultsScreen : Control
         set => nextButton.Text = value;
     }
 
-    // Retry and a new map hide the card: its chart lets go of the fetch, so one still waiting is never sent
+    // Retry and a new map hide the card: its chart lets go of the fetch, so one still waiting is never sent, and a
+    // celebration still going stops there
     public override void _Notification(int what)
     {
         if (what == NotificationVisibilityChanged && !Visible && chart is not null)
         {
             chart.Watch(null);
             libraryBox.Watch(null);
+            EndCelebration();
+        }
+        else if (what == NotificationExitTree && win is not null)
+        {
+            Feedback.EndCelebration();
         }
     }
 
-    // What the finish paid; 0 hides the line
+    // The card, the stars and the coins as the celebration has them this frame. A long frame (the save is written as the
+    // card opens) slows it rather than skipping ahead
+    public override void _Process(double delta)
+    {
+        var t = clock.Tick(delta);
+        while (eventsRun < win.Events.Count && win.Events[eventsRun].At <= t)
+        {
+            var moment = win.Events[eventsRun++];
+            Feedback.Celebrate(moment.Sound);
+            if (moment.Kind == WinEventKind.Star)
+            {
+                Feedback.Vibrate(GameConfigFile.Current.Feedback.Vibration.Star);
+            }
+        }
+        if (t >= win.Seconds)
+        {
+            Rest();
+            return;
+        }
+        Pose(t);
+    }
+
+    // What the finish paid; 0 hides the line. Called before the Show method, whose celebration counts them up
     public void ShowCoins(long paid)
     {
+        coins = paid;
         coinsRow.Visible = paid > 0;
         coinsLabel.Text = paid > 0 ? CoinWords.Earned(paid) : "";
     }
@@ -180,7 +222,7 @@ public partial class ResultsScreen : Control
             1 => $"Par {par} · 2 stars at {twoStarLimit}",
             _ => $"Par {par} · 1 star at {oneStarLimit}",
         };
-        Show();
+        Celebrate(earned, atPar: false);
     }
 
     // A level without stars (a custom level): the moves and par only
@@ -191,11 +233,11 @@ public partial class ResultsScreen : Control
         movesLabel.Text = Plural(moves);
         bestLabel.Visible = false;
         parLabel.Text = $"Par {par}";
-        Show();
+        Celebrate(null, moves <= par);
     }
 
     // An infinite map: the moves, its efficiency on the par line, its best line on a Retry, and the run's three tiles
-    public void ShowRun(int moves, InfiniteCard card)
+    public void ShowRun(int moves, int par, InfiniteCard card)
     {
         stars.Visible = false;
         movesLabel.Text = Plural(moves);
@@ -206,7 +248,64 @@ public partial class ResultsScreen : Control
         runTile.Fill(card.Run);
         efficiencyTile.Fill(card.Efficiency);
         runPanel.Visible = true;
+        Celebrate(null, moves <= par, Bests((streakTile, card.Streak), (runTile, card.Run), (efficiencyTile, card.Efficiency)));
+    }
+
+    private static Label[] Bests(params (TileLabels Labels, StatTile Tile)[] tiles) =>
+        [.. tiles.Where(tile => tile.Tile.Best).Select(tile => tile.Labels.Value)];
+
+    private void Celebrate(int? earned, bool atPar, params Label[] bests)
+    {
+        bestValues = bests;
+        win = new WinTimeline(earned, atPar, coins, bests.Length > 0, GameConfigFile.Current.Feedback);
+        clock = new IntroClock();
+        eventsRun = 0;
+        // Its final width from the start, so the line doesn't shift as the number grows
+        coinsLabel.CustomMinimumSize = new Vector2(coinsLabel.GetCombinedMinimumSize().X, 0);
+        Pose(0);
+        SetProcess(true);
         Show();
+        Feedback.Vibrate(GameConfigFile.Current.Feedback.Vibration.Win);
+    }
+
+    private void Pose(double t)
+    {
+        var card = (float)win.Card(t);
+        var below = (1 - card) * sheet.GetCombinedMinimumSize().Y;
+        sheet.OffsetTop = below;
+        sheet.OffsetBottom = below;
+        wash.Modulate = new Color(Colors.White, card);
+        titleBar.Modulate = new Color(Colors.White, card);
+        stars.Pops = [win.Star(0, t), win.Star(1, t), win.Star(2, t)];
+        if (coins > 0)
+        {
+            coinsLabel.Text = CoinWords.Earned(win.Coins(t));
+        }
+        foreach (var value in bestValues)
+        {
+            value.PivotOffset = value.Size / 2;
+            value.Scale = Vector2.One * (float)win.Pulse(t);
+        }
+    }
+
+    // The finished card
+    private void Rest()
+    {
+        Pose(win.Seconds);
+        stars.Pops = null;
+        coinsLabel.CustomMinimumSize = Vector2.Zero;
+        SetProcess(false);
+    }
+
+    public void EndCelebration()
+    {
+        if (win is null)
+        {
+            return;
+        }
+        Feedback.EndCelebration();
+        Rest();
+        win = null;
     }
 
     private static string Plural(int moves) => moves == 1 ? "1 move" : $"{moves} moves";
