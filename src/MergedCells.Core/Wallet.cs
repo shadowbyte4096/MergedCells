@@ -2,7 +2,7 @@ namespace MergedCells.Core;
 
 /// <summary>
 /// The one place coins change: each Pay method works out what a finish pays, adds it to the save's balance and returns
-/// it, and <see cref="Buy"/> spends on a cosmetic, so the caller shows it and writes the save once. Nothing here writes
+/// it, and <see cref="Buy"/> and <see cref="BuyHint"/> spend, so the caller shows it and writes the save once. Nothing here writes
 /// the file. Main thread only.
 /// </summary>
 public sealed class Wallet(SaveGame save, CoinsConfig config)
@@ -95,6 +95,38 @@ public sealed class Wallet(SaveGame save, CoinsConfig config)
         {
             save.SpendCoins(coins);
         }
+    }
+
+    /// <summary>
+    /// Buys a campaign hint, kept until it's used, or returns false and changes nothing when the balance is short or one is
+    /// already waiting, so a double press never buys two.
+    /// </summary>
+    public bool BuyHint(long price)
+    {
+        if (save.ExtraHints > 0 || !save.SpendCoins(price))
+        {
+            return false;
+        }
+        save.AddExtraHint();
+        return true;
+    }
+
+    /// <summary>The same hint for an ad watched to its reward.</summary>
+    public void EarnHint() => save.AddExtraHint();
+
+    /// <summary>
+    /// Uses a hint on the level, a free one first, or returns false and changes nothing with none left. Either kind counts on
+    /// the level, which keeps it off the leaderboards.
+    /// </summary>
+    public bool UseHint(Level level, int freeLeft)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        if (freeLeft <= 0 && !save.UseExtraHint())
+        {
+            return false;
+        }
+        save.UseHint(level);
+        return true;
     }
 
     private long Pay(long amount)

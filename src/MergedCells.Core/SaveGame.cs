@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 13;
+    public const int CurrentVersion = 14;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -112,6 +112,30 @@ public sealed class SaveGame
     }
 
     public bool RemoveDeliveredPack(string token) => deliveredPacks.Remove(token);
+
+    /// <summary>
+    /// Hints paid for with an ad or coins and not used yet, for any campaign level (since version 14). Changed only through
+    /// <see cref="Wallet"/>; "Delete my data" keeps them, as it keeps the balance.
+    /// </summary>
+    public int ExtraHints { get; private set; }
+
+    public void AddExtraHint()
+    {
+        if (ExtraHints < int.MaxValue)
+        {
+            ExtraHints++;
+        }
+    }
+
+    public bool UseExtraHint()
+    {
+        if (ExtraHints == 0)
+        {
+            return false;
+        }
+        ExtraHints--;
+        return true;
+    }
 
     /// <summary>The cosmetics bought from the shop, by catalogue ID (since version 9). The free defaults are never listed.</summary>
     public IReadOnlySet<string> Owned => owned;
@@ -526,6 +550,7 @@ public sealed class SaveGame
         keys.Require(keys.Root, "openedChapters", 10);
         keys.Require(keys.Root, "hints", 11);
         keys.Require(keys.Root, "purchases", 13);
+        keys.Require(keys.Root, "extraHints", 14);
         if (keys.Number >= 4)
         {
             keys.Require(keys.Consents, "library", 6);
@@ -587,6 +612,15 @@ public sealed class SaveGame
         if (keys.Number >= 13)
         {
             ReadPurchases(save, file.Purchases ?? throw new JsonException("The save's \"purchases\" is null."));
+        }
+        if (keys.Number >= 14)
+        {
+            var extra = file.ExtraHints ?? throw new JsonException("The save's \"extraHints\" is null.");
+            if (extra < 0)
+            {
+                throw new JsonException($"The save's \"extraHints\" is {extra}; it must be at least 0.");
+            }
+            save.ExtraHints = extra;
         }
         return save;
     }
@@ -884,6 +918,7 @@ public sealed class SaveGame
             OpenedChapters = OpenedChapters,
             Hints = hints.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value),
             Purchases = new PurchasesJson { Delivered = deliveredPacks.Order(StringComparer.Ordinal).ToArray() },
+            ExtraHints = ExtraHints,
         };
         return JsonSerializer.Serialize(file, SaveJsonContext.Default.SaveJson) + "\n";
     }
@@ -1016,6 +1051,8 @@ internal sealed record SaveJson
 
     // Since version 13 (chunk 29)
     public PurchasesJson? Purchases { get; init; }
+
+    public int? ExtraHints { get; init; }
 }
 
 internal sealed record PurchasesJson

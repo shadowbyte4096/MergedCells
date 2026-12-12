@@ -82,7 +82,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ env.GODOT_VERSION }}-billing-3.3.0
+          key: gradle-${{ env.GODOT_VERSION }}-billing-3.3.0-admob-5.1.0
 
       - name: Download Godot
         if: steps.godot-cache.outputs.cache-hit != 'true'

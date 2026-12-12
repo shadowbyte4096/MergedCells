@@ -1,14 +1,14 @@
 Android libraries
 
-Godot's Android template and the Google Play billing plugin compile these Java libraries into the Android build. Each is licensed under the Apache License, Version 2.0, whose text follows the list. Google's own libraries and the plugin, under other licences, come after it.
+Godot's Android template and the Google Play billing and AdMob plugins compile these Java libraries into the Android build. Each is licensed under the Apache License, Version 2.0, whose text follows the list. Google's own libraries, the plugins and three libraries under other licences come after it.
 
-AndroidX (androidx.activity, androidx.annotation, androidx.arch.core, androidx.collection, androidx.concurrent, androidx.core, androidx.core:core-splashscreen, androidx.customview, androidx.documentfile, androidx.fragment, androidx.interpolator, androidx.lifecycle, androidx.loader, androidx.profileinstaller, androidx.savedstate, androidx.startup, androidx.tracing, androidx.versionedparcelable, androidx.viewpager)
+AndroidX (androidx.activity, androidx.annotation, androidx.appcompat, androidx.arch.core, androidx.browser, androidx.collection, androidx.concurrent, androidx.constraintlayout, androidx.core, androidx.core:core-splashscreen, androidx.cursoradapter, androidx.customview, androidx.datastore, androidx.documentfile, androidx.drawerlayout, androidx.fragment, androidx.interpolator, androidx.lifecycle, androidx.loader, androidx.profileinstaller, androidx.room, androidx.savedstate, androidx.sqlite, androidx.startup, androidx.tracing, androidx.vectordrawable, androidx.versionedparcelable, androidx.viewpager, androidx.webkit, androidx.work)
 Copyright The Android Open Source Project
 
 Kotlin standard library (org.jetbrains.kotlin:kotlin-stdlib)
 Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
 
-kotlinx.coroutines (org.jetbrains.kotlinx:kotlinx-coroutines-core, kotlinx-coroutines-android)
+kotlinx.coroutines (org.jetbrains.kotlinx:kotlinx-coroutines-core, kotlinx-coroutines-android, kotlinx-coroutines-guava)
 Copyright 2000-2020 JetBrains s.r.o. and Kotlin Programming Language contributors
 
 JetBrains Java annotations (org.jetbrains:annotations)
@@ -17,7 +17,7 @@ Copyright JetBrains s.r.o.
 JSpecify annotations (org.jspecify:jspecify)
 Copyright The JSpecify Authors
 
-Guava ListenableFuture (com.google.guava:listenablefuture)
+Guava (com.google.guava:guava, failureaccess, listenablefuture)
 Copyright The Guava Authors
 
 Google's data transport libraries (com.google.android.datatransport:transport-api, transport-backend-cct, transport-runtime)
@@ -25,6 +25,23 @@ Copyright Google LLC
 
 Firebase encoders (com.google.firebase:firebase-encoders, firebase-encoders-json, firebase-encoders-proto)
 Copyright Google LLC
+
+Gson (com.google.code.gson:gson)
+Copyright 2008 Google Inc.
+
+Tink (com.google.crypto.tink:tink-android)
+Copyright Google LLC
+
+Error Prone annotations (com.google.errorprone:error_prone_annotations)
+Copyright The Error Prone Authors
+
+J2ObjC annotations (com.google.j2objc:j2objc-annotations)
+Copyright Google Inc.
+
+JSR-305 annotations (com.google.code.findbugs:jsr305)
+
+OkHttp and Okio (com.squareup.okhttp3:okhttp, com.squareup.okio:okio, okio-jvm)
+Copyright Square, Inc.
 
 javax.inject (javax.inject:javax.inject)
 Copyright 2009 The JSR-330 Expert Group
@@ -238,7 +255,7 @@ limitations under the License.
 
 Google's libraries
 
-The Google Play Billing Library (com.android.billingclient:billing, billing-ktx) and Google Play services (com.google.android.gms:play-services-base, play-services-basement, play-services-location, play-services-places-placereport, play-services-tasks) are Google's, used under the Android Software Development Kit License: https://developer.android.com/studio/terms.html
+The Google Play Billing Library (com.android.billingclient:billing, billing-ktx), the Google Mobile Ads SDK (com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk, with com.google.android.ump:user-messaging-platform and com.google.android.play:hsdp) and Google Play services (com.google.android.gms:play-services-ads-identifier, play-services-appset, play-services-base, play-services-basement, play-services-cronet, play-services-location, play-services-places-placereport, play-services-tasks) are Google's, used under the Android Software Development Kit License: https://developer.android.com/studio/terms.html
 
 GodotGooglePlayBilling
 
@@ -263,3 +280,94 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Godot AdMob plugin
+
+MIT License
+
+Copyright (c) 2020-present Poing Studios
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Cronet (org.chromium.net:cronet-api, cronet-common, cronet-fallback, cronet-shared, httpengine-native-provider)
+
+Copyright 2015 The Chromium Authors
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Protocol Buffers (com.google.protobuf:protobuf-javalite)
+
+Copyright 2008 Google Inc.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+    * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Checker Framework qualifiers (org.checkerframework:checker-qual)
+
+Copyright 2004-present by the Checker Framework developers
+
+Licensed under the MIT License, whose text is above.

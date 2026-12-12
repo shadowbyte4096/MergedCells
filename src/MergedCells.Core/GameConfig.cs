@@ -48,6 +48,8 @@ public sealed record GameConfig
 
     public required HintsConfig Hints { get; init; }
 
+    public required AdsConfig Ads { get; init; }
+
     public required RoutesConfig Routes { get; init; }
 
     public required DecorConfig Decor { get; init; }
@@ -96,6 +98,7 @@ public sealed record GameConfig
         Shop.CheckRanges();
         CoinPacks.CheckRanges();
         Hints.CheckRanges();
+        Ads.CheckRanges();
         Routes.CheckRanges();
         Decor.CheckRanges();
         CheckStarLimits(1, Stars, "The config's \"stars\"");
@@ -250,6 +253,14 @@ public sealed record GameConfig
         if (config.Hints is null)
         {
             throw new JsonException("The config's \"hints\" group is null.");
+        }
+        if (config.Ads is null)
+        {
+            throw new JsonException("The config's \"ads\" group is null.");
+        }
+        if (config.Ads.App is null || config.Ads.HintUnit is null || config.Ads.ContentRating is null)
+        {
+            throw new JsonException("The config's \"ads\" group has a null \"app\", \"hintUnit\" or \"contentRating\".");
         }
         if (config.Routes is null)
         {

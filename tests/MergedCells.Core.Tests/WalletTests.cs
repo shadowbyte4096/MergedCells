@@ -115,4 +115,87 @@ public class WalletTests
     {
         Assert.Equal((20L, 20L), (Wallet.PayDaily(), save.Coins));
     }
+
+    private static readonly Level Level = new(1, "x", 1, TestMaps.Example(), 3);
+
+    [Theory]
+    [AutoData]
+    public void Buying_a_hint_takes_its_price_and_adds_one(byte price, byte left)
+    {
+        save.AddCoins(price + left);
+
+        Assert.Equal((true, (long)left, 1), (Wallet.BuyHint(price), save.Coins, save.ExtraHints));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Balance_equal_to_the_price_buys_a_hint(byte price)
+    {
+        save.AddCoins(price);
+
+        Assert.Equal((true, 0L, 1), (Wallet.BuyHint(price), save.Coins, save.ExtraHints));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Balance_one_short_buys_no_hint_and_changes_nothing(byte balance)
+    {
+        save.AddCoins(balance);
+
+        Assert.Equal((false, (long)balance, 0), (Wallet.BuyHint(balance + 1), save.Coins, save.ExtraHints));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Second_hint_is_not_sold_while_one_waits(byte price)
+    {
+        save.AddCoins(2 * price);
+        Wallet.BuyHint(price);
+
+        Assert.Equal((false, (long)price, 1), (Wallet.BuyHint(price), save.Coins, save.ExtraHints));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Earned_hint_adds_one_and_leaves_the_balance(byte balance)
+    {
+        save.AddCoins(balance);
+
+        Wallet.EarnHint();
+
+        Assert.Equal(((long)balance, 1), (save.Coins, save.ExtraHints));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Free_hint_is_used_before_an_extra_one(byte more)
+    {
+        save.AddExtraHint();
+
+        Assert.Equal((true, 1), (Wallet.UseHint(Level, 1 + more), save.ExtraHints));
+    }
+
+    [Fact]
+    public void Extra_hint_is_used_when_none_are_free()
+    {
+        save.AddExtraHint();
+
+        Assert.Equal((true, 0), (Wallet.UseHint(Level, 0), save.ExtraHints));
+    }
+
+    [Fact]
+    public void Extra_hint_still_counts_on_its_level()
+    {
+        save.AddExtraHint();
+
+        Wallet.UseHint(Level, 0);
+
+        Assert.Equal(1, save.HintsUsed(Level));
+    }
+
+    [Fact]
+    public void No_hint_left_uses_nothing()
+    {
+        Assert.Equal((false, 0), (Wallet.UseHint(Level, 0), save.HintsUsed(Level)));
+    }
 }

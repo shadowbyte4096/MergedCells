@@ -35,7 +35,7 @@ project/assembly_name="MergedCells"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/MergedCellsAds/plugin.cfg")
 
 [input]
 

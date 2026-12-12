@@ -71,7 +71,10 @@ public class GameConfigTests
 
     private const string CoinPacksGroup = """{"packs":[{"id":"coins_small","coins":1}]}""";
 
-    private const string HintsGroup = """{"free":1,"perLevels":1,"fadeSeconds":1,"holdSeconds":1}""";
+    private const string HintsGroup = """{"free":1,"perLevels":1,"coins":1,"fadeSeconds":1,"holdSeconds":1}""";
+
+    private const string AdsGroup =
+        """{"app":"ca-app-pub-1~2","hintUnit":"ca-app-pub-1/2","contentRating":"G","waitSeconds":1,"freshMinutes":1}""";
 
     private const string RoutesGroup = """{"replayPauseSeconds":1,"replayHoldSeconds":1,"editorColumns":2}""";
 
@@ -80,7 +83,7 @@ public class GameConfigTests
 
     private const string Valid =
         """{"input":{"swipeThreshold":1},"slide":""" + SlideGroup + ""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1},"camera":"""
-        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + ""","coinPacks":""" + CoinPacksGroup + ""","hints":""" + HintsGroup + ""","routes":""" + RoutesGroup + ""","decor":""" + DecorGroup + "}";
+        + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + ""","coinPacks":""" + CoinPacksGroup + ""","hints":""" + HintsGroup + ""","ads":""" + AdsGroup + ""","routes":""" + RoutesGroup + ""","decor":""" + DecorGroup + "}";
 
     private const string ChapterThreeStars =
         """{"3":{"twoStarMinExtraMoves":9,"twoStarExtraParPercent":9,"oneStarMinExtraMoves":9,"oneStarExtraParPercent":9}}""";
@@ -138,11 +141,12 @@ public class GameConfigTests
         string shop = ShopGroup,
         string coinPacks = CoinPacksGroup,
         string hints = HintsGroup,
+        string ads = AdsGroup,
         string routes = RoutesGroup,
         string decor = DecorGroup) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"coinPacks":{{{coinPacks}}},"hints":{{{hints}}},"routes":{{{routes}}},"decor":{{{decor}}}}""");
+            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"coinPacks":{{{coinPacks}}},"hints":{{{hints}}},"ads":{{{ads}}},"routes":{{{routes}}},"decor":{{{decor}}}}""");
 
     // The server group with every value valid unless given
     private static string Server(
@@ -313,7 +317,15 @@ public class GameConfigTests
         Valid.Replace(""","hints":""" + HintsGroup, ""),
         Valid.Replace(HintsGroup, HintsGroup.Replace("}", ",\"extra\":1}")),
         Valid.Replace(HintsGroup, HintsGroup.Replace("\"free\":1,", "")),
+        Valid.Replace(HintsGroup, HintsGroup.Replace("\"coins\":1,", "")),
         Valid.Replace(HintsGroup, HintsGroup.Replace("\"free\":1", "\"free\":1.5")),
+        Valid.Replace(""","ads":""" + AdsGroup, ""),
+        Valid.Replace(AdsGroup, "null"),
+        Valid.Replace(AdsGroup, AdsGroup.Replace("}", ",\"extra\":1}")),
+        Valid.Replace(AdsGroup, AdsGroup.Replace(",\"freshMinutes\":1", "")),
+        Valid.Replace(AdsGroup, AdsGroup.Replace("\"ca-app-pub-1~2\"", "null")),
+        Valid.Replace(AdsGroup, AdsGroup.Replace("\"ca-app-pub-1/2\"", "null")),
+        Valid.Replace(AdsGroup, AdsGroup.Replace("\"G\"", "null")),
         Valid.Replace(""","routes":""" + RoutesGroup, ""),
         Valid.Replace(RoutesGroup, RoutesGroup.Replace("}", ",\"extra\":1}")),
         Valid.Replace(RoutesGroup, RoutesGroup.Replace(",\"editorColumns\":2", "")),
@@ -441,6 +453,8 @@ public class GameConfigTests
     [InlineData("free", 1001)]
     [InlineData("perLevels", 0)]
     [InlineData("perLevels", 1001)]
+    [InlineData("coins", 0)]
+    [InlineData("coins", 1000001)]
     [InlineData("fadeSeconds", 0)]
     [InlineData("fadeSeconds", 10.01)]
     [InlineData("fadeSeconds", double.NaN)]
@@ -452,6 +466,7 @@ public class GameConfigTests
         {
             Free = key == "free" ? (int)value : 5,
             PerLevels = key == "perLevels" ? (int)value : 15,
+            Coins = key == "coins" ? (int)value : 200,
             FadeSeconds = key == "fadeSeconds" ? value : 0.2,
             HoldSeconds = key == "holdSeconds" ? value : 0.5,
         };
@@ -493,14 +508,25 @@ public class GameConfigTests
 
     [Theory]
     [AutoData]
-    public void Parse_reads_the_hints_group(byte free, byte perLevels, byte fade, byte hold)
+    public void Parse_reads_the_ads_group(string app, string unit, string rating, byte wait, int fresh)
+    {
+        var config = GameConfig.Parse(ConfigText(
+            ads: $$"""{"app":"{{app}}","hintUnit":"{{unit}}","contentRating":"{{rating}}","waitSeconds":{{wait}},"freshMinutes":{{fresh}}}"""));
+
+        Assert.Equal(
+            new AdsConfig { App = app, HintUnit = unit, ContentRating = rating, WaitSeconds = wait, FreshMinutes = fresh }, config.Ads);
+    }
+
+    [Theory]
+    [AutoData]
+    public void Parse_reads_the_hints_group(byte free, byte perLevels, int coins, byte fade, byte hold)
     {
         var config = GameConfig.Parse(ConfigText(hints: string.Create(
             CultureInfo.InvariantCulture,
-            $$"""{"free":{{free}},"perLevels":{{perLevels}},"fadeSeconds":{{fade / 100.0}},"holdSeconds":{{hold / 100.0}}}""")));
+            $$"""{"free":{{free}},"perLevels":{{perLevels}},"coins":{{coins}},"fadeSeconds":{{fade / 100.0}},"holdSeconds":{{hold / 100.0}}}""")));
 
         Assert.Equal(
-            new HintsConfig { Free = free, PerLevels = perLevels, FadeSeconds = fade / 100.0, HoldSeconds = hold / 100.0 },
+            new HintsConfig { Free = free, PerLevels = perLevels, Coins = coins, FadeSeconds = fade / 100.0, HoldSeconds = hold / 100.0 },
             config.Hints);
     }
 
@@ -986,6 +1012,7 @@ public class GameConfigTests
         ConfigText(shop: """{"prices":{"ember":100001}}"""),
         ConfigText(coinPacks: """{"packs":[]}"""),
         ConfigText(hints: HintsGroup.Replace("\"free\":1", "\"free\":-1")),
+        ConfigText(ads: AdsGroup.Replace("\"G\"", "\"X\"")),
         ConfigText(routes: RoutesGroup.Replace("\"editorColumns\":2", "\"editorColumns\":1")),
         ConfigText(decor: DecorGroup.Replace("\"ivyMinLeaves\":4", "\"ivyMinLeaves\":13")),
     };

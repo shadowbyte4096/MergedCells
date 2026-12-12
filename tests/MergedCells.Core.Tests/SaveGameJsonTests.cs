@@ -101,6 +101,9 @@ public class SaveGameJsonTests
     // Version 13 (chunk 29) adds the coin packs Google Play has sold and the game has added
     internal static string Valid13 => Valid12.Replace("\"version\":12", "\"version\":13")[..^1] + ",\"purchases\":" + PurchasesSection + "}";
 
+    // Version 14 (chunk 29b) adds the hints paid for and not yet used
+    internal static string Valid14 => Valid13.Replace("\"version\":13", "\"version\":14")[..^1] + ",\"extraHints\":3}";
+
     private static Level Example4 => new(4, "Level 4", 1, TestMaps.Example(), 3);
 
     [Fact]
@@ -113,6 +116,53 @@ public class SaveGameJsonTests
     public void Version_12_save_has_no_delivered_packs()
     {
         Assert.Empty(SaveGame.Parse(Valid12).DeliveredPacks);
+    }
+
+    [Fact]
+    public void Version_14_save_reads_its_extra_hints()
+    {
+        Assert.Equal(3, SaveGame.Parse(Valid14).ExtraHints);
+    }
+
+    [Fact]
+    public void Version_13_save_has_no_extra_hints()
+    {
+        Assert.Equal(0, SaveGame.Parse(Valid13).ExtraHints);
+    }
+
+    [Fact]
+    public void Version_13_save_with_extra_hints_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid13[..^1] + ",\"extraHints\":3}"));
+    }
+
+    [Fact]
+    public void Version_14_save_without_extra_hints_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid14.Replace(",\"extraHints\":3", "")));
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("-1")]
+    [InlineData("1.5")]
+    [InlineData("\"3\"")]
+    public void Bad_extra_hints_is_broken(string extraHints)
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid14.Replace("\"extraHints\":3", $"\"extraHints\":{extraHints}")));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Extra_hints_survive_a_round_trip(byte count)
+    {
+        var save = new SaveGame();
+        for (var added = 0; added < count; added++)
+        {
+            save.AddExtraHint();
+        }
+
+        Assert.Equal(count, SaveGame.Parse(save.ToJson()).ExtraHints);
     }
 
     [Fact]
@@ -578,14 +628,14 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_13_without_the_version_3_keys()
+    public void Written_save_is_version_14_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
         var cosmetics = root.GetProperty("cosmetics");
 
         Assert.Equal(
-            (13, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
-                JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0),
+            (14, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
+                JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
                 root.GetProperty("settings").TryGetProperty("recordPlayData", out _),
@@ -601,7 +651,8 @@ public class SaveGameJsonTests
                 root.GetProperty("infiniteBests").GetArrayLength(),
                 root.GetProperty("openedChapters").GetInt32(),
                 root.GetProperty("hints").EnumerateObject().Count(),
-                root.GetProperty("purchases").GetProperty("delivered").GetArrayLength()));
+                root.GetProperty("purchases").GetProperty("delivered").GetArrayLength(),
+                root.GetProperty("extraHints").GetInt32()));
     }
 
     [Fact]
@@ -947,8 +998,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("14.0", 14)]
-    [InlineData("14e0", 14)]
+    [InlineData("15.0", 15)]
+    [InlineData("15e0", 15)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

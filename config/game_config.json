@@ -276,8 +276,16 @@
   "hints": {
     "free": 5,
     "perLevels": 15,
+    "coins": 200,
     "fadeSeconds": 0.2,
     "holdSeconds": 0.5
+  },
+  "ads": {
+    "app": "ca-app-pub-3940256099942544~3347511713",
+    "hintUnit": "ca-app-pub-3940256099942544/5224354917",
+    "contentRating": "PG",
+    "waitSeconds": 20,
+    "freshMinutes": 55
   },
   "routes": {
     "replayPauseSeconds": 0.3,

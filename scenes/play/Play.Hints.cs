@@ -5,15 +5,16 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// The Hint button: the best move from where the player stands, shown as a ghost slide until the player moves
+// The Hint button: the best move from where the player stands, shown as a ghost slide until the player moves. At 0 hints left it
+// offers one more
 public partial class Play
 {
     private Control hint;
     private Button hintButton;
     private Button hintCaption;
-    private PanelContainer hintBadge;
     private Label hintCount;
     private HintView hintView;
+    private HintSheet hintSheet;
     // Built when a map with hints starts, so a press never waits on a search
     private RouteGuide guide;
     // Squares a hint was paid for on this map: showing it there again is free, as the ghost clears at Undo, Restart and the sheet
@@ -25,12 +26,12 @@ public partial class Play
         hint = GetNode<Control>("Hud/Root/BottomBar/Row/Hint");
         hintButton = GetNode<Button>("Hud/Root/BottomBar/Row/Hint/HintButton");
         hintCaption = GetNode<Button>("Hud/Root/BottomBar/Row/Hint/Caption");
-        hintBadge = GetNode<PanelContainer>("Hud/Root/BottomBar/Row/Hint/HintButton/Badge");
         hintCount = GetNode<Label>("Hud/Root/BottomBar/Row/Hint/HintButton/Badge/Count");
         hintButton.Pressed += ShowHint;
         hintCaption.Pressed += ShowHint;
-        hintButton.GuiInput += OnGreyedHintInput;
-        hintCaption.GuiInput += OnGreyedHintInput;
+        hintSheet = GetNode<HintSheet>("Hud/Root/HintSheet");
+        hintSheet.Closed += OnSheetClosed;
+        hintSheet.Paid += ShowHint;
     }
 
     private void StartHints()
@@ -44,18 +45,24 @@ public partial class Play
 
     private void ShowHint()
     {
-        if (setup?.Hints is not { } hints || !Playing || settings.IsOpen || waiting || sliding is not null || hintView.Showing)
+        if (setup?.Hints is not { } hints || !Playing || SheetOpen || waiting || sliding is not null || hintView.Showing)
         {
             return;
         }
         var from = session.Position;
+        // Before anything is offered, so nobody pays where there's no way on
+        if (guide.BestMove(from) is not { } move)
+        {
+            GD.Print($"Hint: no way to the end from {Format(from)}");
+            return;
+        }
         var paid = paidSquares.Contains(from);
         if (!paid && hints.Left() == 0)
         {
-            GD.Print("Hint: none left");
+            OfferHint(hints.Deal);
             return;
         }
-        if (guide.BestMove(from) is not { } move || (!paid && !hints.Use()))
+        if (!paid && !hints.Use())
         {
             return;
         }
@@ -67,28 +74,21 @@ public partial class Play
         GD.Print(paid ? $"Hint: {move} from {Format(from)} again" : $"Hint: {move} from {Format(from)} ({hints.Left()} left)");
     }
 
-    // A disabled button sends no Pressed, so a tap on the greyed Hint is caught here, for its "none left" log line
-    private void OnGreyedHintInput(InputEvent @event)
+    private void OfferHint(HintDeal deal)
     {
-        if (hintButton.Disabled && @event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
-        {
-            ShowHint();
-        }
+        GD.Print("Hint: none left, offering one");
+        DisarmNewMap();
+        hintSheet.Open(deal);
+        camera.InputEnabled = false;
     }
 
-    // With none left for the chapter, Hint greys out with a 0 badge
+    // With none left, the badge's "+" says there's more to be had
     private void RefreshHints()
     {
-        if (setup.Hints is not { } hints)
+        if (setup.Hints is { } hints)
         {
-            return;
+            var left = hints.Left();
+            hintCount.Text = left == 0 ? "+" : left.ToString(CultureInfo.InvariantCulture);
         }
-        var left = hints.Left();
-        var empty = left == 0;
-        hintButton.Disabled = empty;
-        hintCaption.Disabled = empty;
-        hintCount.Text = left.ToString(CultureInfo.InvariantCulture);
-        hintBadge.ThemeTypeVariation = empty ? "UndoBadgeEmpty" : "UndoBadge";
-        hintCount.ThemeTypeVariation = empty ? "UndoBadgeTextEmpty" : "UndoBadgeText";
     }
 }

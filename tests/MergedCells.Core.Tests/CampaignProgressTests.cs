@@ -33,7 +33,7 @@ public class CampaignProgressTests
         };
 
     private static HintsConfig Hints(int free, int perLevels) =>
-        new() { Free = free, PerLevels = perLevels, FadeSeconds = 0.2, HoldSeconds = 0.5 };
+        new() { Free = free, Coins = 1, PerLevels = perLevels, FadeSeconds = 0.2, HoldSeconds = 0.5 };
 
     private static Level LevelWith(int id, int chapter, int par = 3) => new(id, $"Level {id}", chapter, TestMaps.Example(), par);
 
@@ -414,5 +414,31 @@ public class CampaignProgressTests
         var progress = CampaignProgress.Of(campaign, new SaveGame(), Config(hints: Hints(0, 15)));
 
         Assert.Equal(0, progress.HintsLeft(campaign.Chapters[0]));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Extra_hints_add_to_every_chapter_s(int chapter)
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.AddExtraHint();
+
+        var progress = CampaignProgress.Of(campaign, save, Config(hints: Hints(5, 2)));
+
+        Assert.Equal(6, progress.HintsLeft(campaign.Chapters[chapter - 1]));
+    }
+
+    [Fact]
+    public void Free_hints_left_leave_extra_ones_out()
+    {
+        var campaign = Campaign();
+        var save = new SaveGame();
+        save.AddExtraHint();
+
+        var progress = CampaignProgress.Of(campaign, save, Config(hints: Hints(5, 2)));
+
+        Assert.Equal(5, progress.FreeHintsLeft(campaign.Chapters[0]));
     }
 }

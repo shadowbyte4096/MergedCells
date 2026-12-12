@@ -111,6 +111,7 @@ public partial class Main : Node
         StartIntro();
         StartServer();
         StartPacks();
+        StartAds();
     }
 
     // The background map first; then, on test boards only, the frame log for measuring drawing cost on a phone through logcat
@@ -475,7 +476,7 @@ public partial class Main : Node
             Recording = CampaignRecording(next),
             // Asked as the card appears, so a player who turned leaderboards off mid-level never sees the area
             Leaderboard = () => LeaderboardFor(next),
-            Hints = new HintSource(() => Progress().HintsLeft(chapter), () => UseHint(next, chapter)),
+            Hints = new HintSource(() => Progress().HintsLeft(chapter), () => UseHint(next, chapter), HintDeal),
         });
         back = () => ShowLevelSelect(chapter);
     }
@@ -483,11 +484,10 @@ public partial class Main : Node
     // A write that fails still counts the hint, as it shows anyway; the next write keeps it
     private bool UseHint(Level hinted, Chapter chapter)
     {
-        if (Progress().HintsLeft(chapter) == 0)
+        if (!Wallet.UseHint(hinted, Progress().FreeHintsLeft(chapter)))
         {
             return false;
         }
-        SaveGameFile.Current.UseHint(hinted);
         SaveGameFile.Save();
         return true;
     }

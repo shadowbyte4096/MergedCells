@@ -154,13 +154,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         GetNode<Button>("Hud/Root/TopBar/Row/Back").Pressed += () => MenuPressed?.Invoke();
         GetNode<Button>("Hud/Root/TopBar/Row/SettingsButton").Pressed += OpenSettings;
         // Never under the results card: a winning move remembered before the sheet opened can finish the level
-        settings.Closed += () =>
-        {
-            if (Playing)
-            {
-                camera.InputEnabled = true;
-            }
-        };
+        settings.Closed += OnSheetClosed;
         topBar.Resized += UpdateInsets;
         bottomBar.Resized += UpdateInsets;
         tutorialBlock.Resized += UpdateInsets;
@@ -188,7 +182,12 @@ public partial class Play : Node2D, IScreen, IMapWait
         GetNode<Control>("Hud/Root").Theme = Looks.Ui(dark);
     }
 
-    public bool CloseOverlay() => settings.Back();
+    public bool CloseOverlay()
+    {
+        var offered = hintSheet.IsOpen;
+        hintSheet.Close();
+        return offered || settings.Back();
+    }
 
     // Play never sees level IDs or the save: the setup's delegates record finishes and play data
     public void Start(Map map, int par, PlaySetup setup)
@@ -213,6 +212,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         pointers.HideAtOnce();
         results.Hide();
         settings.Close();
+        hintSheet.Close();
         newMap.Visible = setup.NewMap;
         DisarmNewMap();
         player.Cell = session.Position;
@@ -240,6 +240,11 @@ public partial class Play : Node2D, IScreen, IMapWait
         else if (what == NotificationApplicationFocusIn || what == NotificationApplicationResumed)
         {
             clock.Resume();
+            // A hint earned from an ad whose sheet was closed as it opened
+            if (setup is not null)
+            {
+                RefreshHints();
+            }
         }
     }
 
@@ -428,7 +433,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         {
             return;
         }
-        if (!Playing || session.IsWon || settings.IsOpen || waiting)
+        if (!Playing || session.IsWon || SheetOpen || waiting)
         {
             return;
         }
@@ -458,11 +463,21 @@ public partial class Play : Node2D, IScreen, IMapWait
 
     private bool Playing => session is not null && !session.IsFinished;
 
+    private bool SheetOpen => settings.IsOpen || hintSheet.IsOpen;
+
     private void OnMoveRequested(Direction direction)
     {
-        if (Playing && !settings.IsOpen && !waiting && session.Request(direction) is { } slide)
+        if (Playing && !SheetOpen && !waiting && session.Request(direction) is { } slide)
         {
             Begin(slide);
+        }
+    }
+
+    private void OnSheetClosed()
+    {
+        if (Playing)
+        {
+            camera.InputEnabled = true;
         }
     }
 
@@ -470,7 +485,7 @@ public partial class Play : Node2D, IScreen, IMapWait
     private void OpenSettings()
     {
         // Once the winning move has started, the results are on their way
-        if (session is null || session.IsWon || settings.IsOpen || waiting)
+        if (session is null || session.IsWon || SheetOpen || waiting)
         {
             return;
         }
@@ -482,7 +497,7 @@ public partial class Play : Node2D, IScreen, IMapWait
 
     private void Undo()
     {
-        if (!Playing || settings.IsOpen || waiting)
+        if (!Playing || SheetOpen || waiting)
         {
             return;
         }
@@ -517,7 +532,7 @@ public partial class Play : Node2D, IScreen, IMapWait
 
     private void Restart()
     {
-        if (Playing && !settings.IsOpen && !waiting)
+        if (Playing && !SheetOpen && !waiting)
         {
             RestartLevel();
             recorder?.Restart(ActiveMs);
