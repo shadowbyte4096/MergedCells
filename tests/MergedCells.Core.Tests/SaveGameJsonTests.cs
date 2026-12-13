@@ -109,7 +109,49 @@ public class SaveGameJsonTests
         Valid14.Replace("\"version\":14", "\"version\":15")
             .Replace("\"backgroundInGaps\":true}", "\"backgroundInGaps\":true,\"sound\":false,\"vibration\":false}");
 
+    // Version 16 (chunk 36) adds the music switch
+    internal static string Valid16 =>
+        Valid15.Replace("\"version\":15", "\"version\":16").Replace("\"sound\":false", "\"sound\":false,\"music\":false");
+
     private static Level Example4 => new(4, "Level 4", 1, TestMaps.Example(), 3);
+
+    [Fact]
+    public void Version_16_save_reads_its_music()
+    {
+        Assert.False(SaveGame.Parse(Valid16).Music);
+    }
+
+    [Fact]
+    public void Version_15_save_has_music_on()
+    {
+        Assert.True(SaveGame.Parse(Valid15).Music);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Music_survives_a_round_trip(bool music)
+    {
+        Assert.Equal(music, SaveGame.Parse(new SaveGame { Music = music }.ToJson()).Music);
+    }
+
+    [Fact]
+    public void Version_16_save_without_music_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid16.Replace(",\"music\":false", "")));
+    }
+
+    [Fact]
+    public void Version_16_save_with_null_music_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid16.Replace("\"music\":false", "\"music\":null")));
+    }
+
+    [Fact]
+    public void Version_15_save_with_music_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid15.Replace("\"sound\":false", "\"sound\":false,\"music\":false")));
+    }
 
     [Fact]
     public void Version_15_save_reads_its_sound_and_vibration()
@@ -684,13 +726,13 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_15_without_the_version_3_keys()
+    public void Written_save_is_version_16_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
         var cosmetics = root.GetProperty("cosmetics");
 
         Assert.Equal(
-            (15, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
+            (16, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
                 JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
@@ -1054,8 +1096,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("16.0", 16)]
-    [InlineData("16e0", 16)]
+    [InlineData("17.0", 17)]
+    [InlineData("17e0", 17)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

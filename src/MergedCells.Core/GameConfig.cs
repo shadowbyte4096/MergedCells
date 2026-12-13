@@ -56,6 +56,8 @@ public sealed record GameConfig
 
     public required FeedbackConfig Feedback { get; init; }
 
+    public required MusicConfig Music { get; init; }
+
     // The one place a level's star thresholds are resolved: its own entry, then its chapter's, then the top-level group
     public StarsConfig StarsFor(Level level)
     {
@@ -104,6 +106,7 @@ public sealed record GameConfig
         Routes.CheckRanges();
         Decor.CheckRanges();
         Feedback.CheckRanges();
+        Music.CheckRanges();
         CheckStarLimits(1, Stars, "The config's \"stars\"");
         foreach (var level in levels)
         {
@@ -280,6 +283,10 @@ public sealed record GameConfig
         if (config.Feedback.Vibration is not { Stop: not null, Star: not null, Trap: not null, Win: not null })
         {
             throw new JsonException("The config's \"feedback.vibration\" or one of its pulses is null.");
+        }
+        if (config.Music is null)
+        {
+            throw new JsonException("The config's \"music\" group is null.");
         }
         return config;
     }

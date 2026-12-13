@@ -43,6 +43,8 @@ internal static class Program
           sounds
               Makes every sound the game plays (audio/*.wav) from the recipes in src/MergedCells.Curation/sounds.json.
               Import them with Godot afterwards. Running it again writes over any file that was replaced by a recording.
+          music
+              Makes the music (audio/music/*.wav) from src/MergedCells.Curation/music.json, as sounds does.
           help
               Shows this.
 
@@ -103,6 +105,7 @@ internal static class Program
             "server-levels" => WithWorkspace(root, workingFolder, workspace => ServerLevelsCommand.Run(workspace, commandArgs)),
             "measure" => WithWorkspace(root, workingFolder, workspace => MeasureCommand.Run(workspace, commandArgs)),
             "sounds" => WithWorkspace(root, workingFolder, workspace => SoundsCommand.Run(workspace, commandArgs)),
+            "music" => WithWorkspace(root, workingFolder, workspace => MusicCommand.Run(workspace, commandArgs)),
             _ => new CommandResult(CommandResult.UsageMistake, $"Unknown command \"{command}\".\n\n{HelpText}"),
         };
     }

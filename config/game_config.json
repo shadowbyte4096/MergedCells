@@ -321,5 +321,12 @@
       "trap": { "milliseconds": 30, "percent": 80 },
       "win": { "milliseconds": 25, "percent": 60 }
     }
+  },
+  "music": {
+    "volumePercent": 35,
+    "firstSeconds": 2,
+    "minSilenceSeconds": 8,
+    "maxSilenceSeconds": 16,
+    "fadeOutSeconds": 1
   }
 }

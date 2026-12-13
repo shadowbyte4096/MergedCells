@@ -95,6 +95,12 @@ focus_mode = 0
 theme_type_variation = &"RecordSwitch"
 text = "Sound"
 
+[node name="MusicSwitch" type="CheckButton" parent="Sheet/Column"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"RecordSwitch"
+text = "Music"
+
 [node name="VibrationSwitch" type="CheckButton" parent="Sheet/Column"]
 layout_mode = 2
 focus_mode = 0

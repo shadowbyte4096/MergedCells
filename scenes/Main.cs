@@ -20,6 +20,7 @@ public partial class Main : Node
     private bool dark;
     private bool? appliedDark;
     private readonly BackPresses backPresses = new();
+    private Music music;
 
     private Level level;
     private int? testBoard;
@@ -107,6 +108,8 @@ public partial class Main : Node
             SaveGameFile.Save();
         }
         AddChild(new Feedback { Name = "Feedback" });
+        music = new Music { Name = "Music" };
+        AddChild(music);
         WearCosmetics();
         ShowModeSelect();
         StartIntro();

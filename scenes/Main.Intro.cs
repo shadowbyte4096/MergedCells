@@ -16,6 +16,7 @@ public partial class Main
         intro.Finished += () =>
         {
             intro = null;
+            music.Begin();
             GD.Print("Intro: finished");
         };
         AddChild(intro);

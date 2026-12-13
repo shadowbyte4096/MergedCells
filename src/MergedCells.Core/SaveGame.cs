@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 15;
+    public const int CurrentVersion = 16;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -58,6 +58,8 @@ public sealed class SaveGame
     public bool BackgroundInGaps { get; set; }
 
     public bool Sound { get; set; } = true;
+
+    public bool Music { get; set; } = true;
 
     public bool Vibration { get; set; } = true;
 
@@ -540,10 +542,15 @@ public sealed class SaveGame
         keys.Require(keys.Settings, "backgroundInGaps", 12);
         keys.Require(keys.Settings, "sound", 15);
         keys.Require(keys.Settings, "vibration", 15);
+        keys.Require(keys.Settings, "music", 16);
         if (keys.Number >= 15)
         {
             save.Sound = file.Settings.Sound ?? throw new JsonException("The save's \"sound\" is null.");
             save.Vibration = file.Settings.Vibration ?? throw new JsonException("The save's \"vibration\" is null.");
+        }
+        if (keys.Number >= 16)
+        {
+            save.Music = file.Settings.Music ?? throw new JsonException("The save's \"music\" is null.");
         }
         if (keys.Number >= 12)
         {
@@ -855,7 +862,7 @@ public sealed class SaveGame
         var file = new SaveJson
         {
             Version = CurrentVersion,
-            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps, Sound = Sound, Vibration = Vibration },
+            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps, Sound = Sound, Vibration = Vibration, Music = Music },
             Levels = levels.OrderBy(pair => pair.Key).ToDictionary(
                 pair => pair.Key,
                 pair => new LevelRecordJson { BestMoves = pair.Value.BestMoves, Layout = pair.Value.Layout, Hinted = pair.Value.Hinted }),
@@ -1183,6 +1190,10 @@ internal sealed record SettingsJson
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Vibration { get; init; }
+
+    // Since version 16 (chunk 36)
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Music { get; init; }
 }
 
 internal sealed record LevelRecordJson

@@ -1,0 +1,48 @@
+{
+  "echo": { "seconds": 2.8, "dry": 0.75, "wet": 0.55, "power": 2.6, "smooth": 0.25 },
+  "pad": {
+    "strength": 0.13,
+    "riseSeconds": 2.8,
+    "risePart": 0.35,
+    "holdPart": 0.55,
+    "partials": [
+      { "times": 1, "strength": 1, "cents": -3 },
+      { "times": 1, "strength": 1, "cents": 3 },
+      { "times": 2, "strength": 0.22, "cents": 2 },
+      { "times": 3, "strength": 0.08, "cents": -2 }
+    ]
+  },
+  "glass": {
+    "strength": 0.085,
+    "partials": [
+      { "times": 1, "strength": 1, "seconds": 3 },
+      { "times": 2.76, "strength": 0.1, "seconds": 0.8 }
+    ]
+  },
+  "phrases": [
+    {
+      "pad": [{ "notes": "C3 G3 E4", "at": 0, "seconds": 13 }],
+      "glass": [{ "note": "G4", "at": 2.5 }, { "note": "E5", "at": 5 }, { "note": "D5", "at": 8.5 }]
+    },
+    {
+      "pad": [{ "notes": "A3 E4", "at": 0, "seconds": 8 }, { "notes": "G3 D4", "at": 6.5, "seconds": 10 }],
+      "glass": [{ "note": "C5", "at": 3 }, { "note": "A4", "at": 7.5 }, { "note": "D5", "at": 9 }]
+    },
+    {
+      "pad": [{ "notes": "G3 C4 D4", "at": 0, "seconds": 13 }],
+      "glass": [{ "note": "E4", "at": 2 }, { "note": "A4", "at": 3.5 }, { "note": "G4", "at": 8 }]
+    },
+    {
+      "pad": [{ "notes": "D3 A3 E4", "at": 0, "seconds": 9 }, { "notes": "C3 G3 E4", "at": 7, "seconds": 10 }],
+      "glass": [{ "note": "D5", "at": 3.5 }, { "note": "G4", "at": 9 }, { "note": "C5", "at": 11 }, { "note": "E5", "at": 12.5 }]
+    },
+    {
+      "pad": [{ "notes": "A3 C4 G4", "at": 0, "seconds": 13 }],
+      "glass": [{ "note": "E5", "at": 4 }, { "note": "D5", "at": 7.5 }]
+    },
+    {
+      "pad": [{ "notes": "E3 G3 D4", "at": 0, "seconds": 8 }, { "notes": "A3 C4 E4", "at": 6.5, "seconds": 10 }],
+      "glass": [{ "note": "A4", "at": 2.5 }, { "note": "G4", "at": 6 }, { "note": "C5", "at": 10 }]
+    }
+  ]
+}

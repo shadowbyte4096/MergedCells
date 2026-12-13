@@ -23,6 +23,7 @@ public partial class SettingsSheet : Control
     private Button dark;
     private CheckButton gapsSwitch;
     private CheckButton soundSwitch;
+    private CheckButton musicSwitch;
     private CheckButton vibrationSwitch;
     private CheckButton playDataSwitch;
     private Label playDataNote;
@@ -44,6 +45,8 @@ public partial class SettingsSheet : Control
     public event Action<bool> BackgroundInGapsChosen;
 
     public event Action<bool> SoundChosen;
+
+    public event Action<bool> MusicChosen;
 
     public event Action<bool> VibrationChosen;
 
@@ -71,6 +74,7 @@ public partial class SettingsSheet : Control
         dark = GetNode<Button>("Sheet/Column/Switch/Dark");
         gapsSwitch = GetNode<CheckButton>("Sheet/Column/GapsSwitch");
         soundSwitch = GetNode<CheckButton>("Sheet/Column/SoundSwitch");
+        musicSwitch = GetNode<CheckButton>("Sheet/Column/MusicSwitch");
         vibrationSwitch = GetNode<CheckButton>("Sheet/Column/VibrationSwitch");
         vibrationSwitch.Visible = OS.HasFeature("mobile");
         playDataSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/PlayDataSwitch");
@@ -106,6 +110,7 @@ public partial class SettingsSheet : Control
         dark.Pressed += () => Choose(Appearance.Dark);
         gapsSwitch.Toggled += on => BackgroundInGapsChosen?.Invoke(on);
         soundSwitch.Toggled += on => SoundChosen?.Invoke(on);
+        musicSwitch.Toggled += on => MusicChosen?.Invoke(on);
         vibrationSwitch.Toggled += on => VibrationChosen?.Invoke(on);
         GetNode<Button>("Sheet/Column/PrivacyRow").Pressed += () => ShowPage(privacy: true);
         GetNode<Button>("Sheet/Privacy/Header/Back").Pressed += () => ShowPage(privacy: false);
@@ -148,6 +153,7 @@ public partial class SettingsSheet : Control
         light.SetPressedNoSignal(values.Appearance == Appearance.Light);
         dark.SetPressedNoSignal(values.Appearance == Appearance.Dark);
         soundSwitch.SetPressedNoSignal(values.Sound);
+        musicSwitch.SetPressedNoSignal(values.Music);
         vibrationSwitch.SetPressedNoSignal(values.Vibration);
         gapsSwitch.SetPressedNoSignal(values.BackgroundInGaps);
         // It changes nothing while the background is plain

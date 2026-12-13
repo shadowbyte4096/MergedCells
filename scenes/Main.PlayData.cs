@@ -14,6 +14,7 @@ public partial class Main
         sheet.AppearanceChosen += OnAppearanceChosen;
         sheet.BackgroundInGapsChosen += OnBackgroundInGapsChosen;
         sheet.SoundChosen += OnSoundChosen;
+        sheet.MusicChosen += OnMusicChosen;
         sheet.VibrationChosen += OnVibrationChosen;
         sheet.ConsentChosen += (wording, on) => OnConsentChosen(sheet, wording, on);
         sheet.DeleteConfirmed += () => DeleteMyData(sheet);
@@ -36,6 +37,7 @@ public partial class Main
             save.BackgroundInGaps,
             CosmeticsFile.Current.BackgroundFor(save.ChosenBackground) != CosmeticsFile.Current.DefaultBackground,
             save.Sound,
+            save.Music,
             save.Vibration);
     }
 

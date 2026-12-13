@@ -17,6 +17,10 @@ internal sealed class Workspace(string root)
 
     public string AudioFolder => Path.Combine(Root, "audio");
 
+    public string MusicFile => Path.Combine(Root, "src", "MergedCells.Curation", "music.json");
+
+    public string MusicFolder => Path.Combine(AudioFolder, "music");
+
     public string RetiredFile => Path.Combine(Root, "src", "MergedCells.Curation", "retired-levels.json");
 
     public string ConceptsFolder => Path.Combine(Root, "src", "MergedCells.Curation", "concepts");

@@ -3,7 +3,7 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// The Sound and Vibration settings. Turning one on gives a sample, so the player knows it worked
+// The Sound, Music and Vibration settings. Turning one on gives a sample, so the player knows it worked
 public partial class Main
 {
     private static void OnSoundChosen(bool on)
@@ -19,6 +19,14 @@ public partial class Main
         {
             Feedback.Silence();
         }
+    }
+
+    private void OnMusicChosen(bool on)
+    {
+        SaveGameFile.Current.Music = on;
+        SaveGameFile.Save();
+        GD.Print($"Setting: music {(on ? "on" : "off")}");
+        music.Choose(on);
     }
 
     private static void OnVibrationChosen(bool on)
