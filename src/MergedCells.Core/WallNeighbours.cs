@@ -24,9 +24,18 @@ public static class WallNeighbours
     /// The walls round a square. Squares off the map aren't walls. A diagonal is set only when the two sides next to it
     /// are walls as well: otherwise it doesn't change the square's shape, so squares that look alike get the same value.
     /// </summary>
-    public static WallSides Of(Map map, Cell cell)
+    public static WallSides Of(Map map, Cell cell) => Of(map, cell, joinsEdge: false);
+
+    /// <summary>
+    /// As <see cref="Of(Map, Cell)"/>, with the squares off the map as one wall, the map's edge, which the map's walls
+    /// join when <paramref name="joinsEdge"/> is set. The cell may itself be off the map.
+    /// </summary>
+    public static WallSides Of(Map map, Cell cell, bool joinsEdge)
     {
         ArgumentNullException.ThrowIfNull(map);
-        return JoinedSides.Of(map, cell, neighbour => map.TileAt(neighbour) == Tile.Wall);
+        var outside = !map.Contains(cell);
+        return JoinedSides.Of(cell, neighbour => map.Contains(neighbour)
+            ? (joinsEdge || !outside) && map.TileAt(neighbour) == Tile.Wall
+            : joinsEdge || outside);
     }
 }

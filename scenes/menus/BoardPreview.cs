@@ -10,6 +10,9 @@ public partial class BoardPreview : Control
 {
     private const string BoardScene = "res://scenes/board/board.tscn";
 
+    // Squares kept free round the map, so its edge isn't clipped
+    private const float EdgeRoom = 0.4f;
+
     private BoardView board;
     private SheetPreview shown;
     private double loopClock;
@@ -121,7 +124,7 @@ public partial class BoardPreview : Control
         {
             return;
         }
-        var bounds = board.Bounds.Grow(shown.Padding * BoardView.CellSize);
+        var bounds = board.Bounds.Grow(Mathf.Max(shown.Padding, EdgeRoom) * BoardView.CellSize);
         var scale = Mathf.Min(Size.X / bounds.Size.X, Size.Y / bounds.Size.Y);
         board.Scale = new Vector2(scale, scale);
         board.Position = (Size - bounds.Size * scale) / 2 - bounds.Position * scale;

@@ -73,4 +73,50 @@ public class WallNeighboursTests
     {
         Assert.Equal(WallSides.Down, WallNeighbours.Of(Around((0, 4), (1, 4)), new(0, 4)));
     }
+
+    [Fact]
+    public void Border_wall_joins_the_outside()
+    {
+        Assert.Equal(WallSides.Up, WallNeighbours.Of(Around((0, 2)), new(0, 2), joinsEdge: true));
+    }
+
+    [Fact]
+    public void Wall_in_the_maps_corner_joins_both_sides_and_the_corner()
+    {
+        Assert.Equal(
+            WallSides.Up | WallSides.Right | WallSides.UpRight,
+            WallNeighbours.Of(Around((0, 4)), new(0, 4), joinsEdge: true));
+    }
+
+    [Fact]
+    public void Inner_wall_is_the_same_whether_or_not_walls_join_the_edge()
+    {
+        var map = Around((1, 2), (1, 3), (2, 3));
+
+        Assert.Equal(WallNeighbours.Of(map, Centre), WallNeighbours.Of(map, Centre, joinsEdge: true));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Outside_square_beside_an_open_square_is_open_only_towards_the_map(bool joinsEdge)
+    {
+        Assert.Equal(
+            WallSides.Up | WallSides.Right | WallSides.Left | WallSides.UpLeft | WallSides.UpRight,
+            WallNeighbours.Of(Around(), new(-1, 2), joinsEdge));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void Outside_square_joins_a_border_wall_only_when_walls_join_the_edge(bool joinsEdge, bool joined)
+    {
+        Assert.Equal(joined, WallNeighbours.Of(Around((0, 2)), new(-1, 2), joinsEdge).HasFlag(WallSides.Down));
+    }
+
+    [Fact]
+    public void Outside_corner_square_is_open_only_at_the_maps_corner()
+    {
+        Assert.Equal((WallSides)255 & ~WallSides.DownRight, WallNeighbours.Of(Around(), new(-1, -1), joinsEdge: true));
+    }
 }

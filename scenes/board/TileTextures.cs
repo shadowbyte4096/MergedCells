@@ -4,13 +4,26 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// The baked pictures of one theme and wall style's tiles, and its teleporter letters. Each board makes its own, except the
-// menus' boards, which share one set (chunk 36): baking them is the slow part of a board's first drawing. One whose sizes
-// can't be drawn is null, with an error in the log
+// The baked pictures of one theme and wall style's tiles and map edge, and its teleporter letters. Boards share them,
+// because baking them is the slow part of a board's first drawing: through For, or the menus' boards their own set. One
+// whose sizes can't be drawn is null, with an error in the log
 internal sealed class TileTextures
 {
     private readonly BoardTheme letterTheme;
     private TeleporterGlyphs letters;
+
+    // The set the last board used, kept so the next level in the same theme and wall style bakes only what's new to it. Only
+    // one, so trying themes on in the shop doesn't pile pictures up
+    private static (BoardTheme Theme, WallStyle Style, TileTextures Tiles) latest;
+
+    public static TileTextures For(BoardTheme theme, WallStyle style)
+    {
+        if (latest.Theme != theme || latest.Style != style)
+        {
+            latest = (theme, style, new TileTextures(theme, style));
+        }
+        return latest.Tiles;
+    }
 
     public TileTextures(BoardTheme theme, WallStyle style)
     {
@@ -65,13 +78,20 @@ internal sealed class TileTextures
     // Made when a letter is first drawn: it copies the font, which takes longer than everything else here
     public TeleporterGlyphs Letters => letters ??= letterTheme is null ? null : new TeleporterGlyphs(letterTheme);
 
-    // Makes one thing the map needs and this doesn't have, the letters or an outlined wall or trap picture; false once it has
-    // them all
+    // Makes one thing the map needs and this doesn't have, the letters or an outlined edge, wall or trap picture; false
+    // once it has them all
     public bool WarmNext(Map map)
     {
         if (map.Teleporters.Count > 0 && letters is null && Letters is not null)
         {
             return true;
+        }
+        foreach (var cell in MapEdge.Around(map, new CellRange(0, 0, map.Rows - 1, map.Columns - 1)))
+        {
+            if (Walls?.Warm(map, cell) ?? false)
+            {
+                return true;
+            }
         }
         if (!map.HasTiles)
         {
@@ -84,7 +104,7 @@ internal sealed class TileTextures
                 var cell = new Cell(row, column);
                 var baked = map.TileAt(cell) switch
                 {
-                    Tile.Wall => Walls?.Warm(WallNeighbours.Of(map, cell)) ?? false,
+                    Tile.Wall => Walls?.Warm(map, cell) ?? false,
                     Tile.Trap => Traps?.Warm() ?? false,
                     _ => false,
                 };

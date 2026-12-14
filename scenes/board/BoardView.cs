@@ -115,7 +115,7 @@ public partial class BoardView : Node2D
         }
     }
 
-    // Baked pictures several boards in one theme share, set before Theme; null, and the board bakes its own
+    // Baked pictures several boards in one theme share, set before Theme; null for the latest set in use
     internal TileTextures SharedTiles { get; set; }
 
     // For a board that isn't showing yet: it's built a little each frame, what's on screen included, so it never holds a
@@ -341,32 +341,41 @@ public partial class BoardView : Node2D
         }
     }
 
-    // After the block's regions, so a twist is never painted over (a square's region is in this block or an earlier one)
+    // After the block's regions, so a twist is never painted over (a square's region is in this block or an earlier one).
+    // The map's edge is drawn in the squares just off it, like the walls it's made of
     private void DrawTiles(Rid item, int block, bool outlined)
     {
+        var area = blocks.Area(block);
+        foreach (var cell in MapEdge.Around(map, area))
+        {
+            DrawTile(item, cell, tiles?.Walls?.For(map, cell, outlined));
+        }
         if (!map.HasTiles)
         {
             return;
         }
-        var area = blocks.Area(block);
         for (var row = area.Top; row <= area.Bottom; row++)
         {
             for (var column = area.Left; column <= area.Right; column++)
             {
                 var cell = new Cell(row, column);
-                var texture = map.TileAt(cell) switch
+                DrawTile(item, cell, map.TileAt(cell) switch
                 {
-                    Tile.Wall => tiles?.Walls?.For(WallNeighbours.Of(map, cell), outlined),
+                    Tile.Wall => tiles?.Walls?.For(map, cell, outlined),
                     Tile.Sticky => tiles?.Sticky?.For(StickyNeighbours.Of(map, cell), outlined),
                     Tile.Trap => tiles?.Traps?.For(outlined),
                     _ => null,
-                };
-                if (texture != null)
-                {
-                    RenderingServer.CanvasItemAddTextureRect(
-                        item, new Rect2(column * CellSize, row * CellSize, CellSize, CellSize), texture.GetRid());
-                }
+                });
             }
+        }
+    }
+
+    private static void DrawTile(Rid item, Cell cell, Texture2D texture)
+    {
+        if (texture != null)
+        {
+            RenderingServer.CanvasItemAddTextureRect(
+                item, new Rect2(cell.Column * CellSize, cell.Row * CellSize, CellSize, CellSize), texture.GetRid());
         }
     }
 
@@ -570,7 +579,7 @@ public partial class BoardView : Node2D
         {
             retiredTileTextures.Add(tiles);
         }
-        tiles = theme == null ? null : SharedTiles ?? new TileTextures(theme, decor?.Walls ?? WallStyle.Rings);
+        tiles = theme == null ? null : SharedTiles ?? TileTextures.For(theme, decor?.Walls ?? WallStyle.Rings);
     }
 
     private StyleBoxFlat RoundedBox(Color fill, int corner)

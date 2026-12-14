@@ -22,6 +22,10 @@ public partial class BoardTheme : Resource
 
     [Export] public int WallRings { get; set; } = 4;
 
+    // How far each side of the map's border a joined wall's middle takes to fade into the background. No more than a quarter:
+    // beyond that the screen cuts the fade off at the closest zoom
+    [Export] public float EdgeFadeFraction { get; set; } = 0.25f;
+
     // A sticky square's diagonal stripes, drawn over StickyTint
     [Export] public Color Sticky { get; set; } = new("#235e56");
 

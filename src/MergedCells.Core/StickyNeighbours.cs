@@ -11,6 +11,7 @@ public static class StickyNeighbours
     {
         ArgumentNullException.ThrowIfNull(map);
         var region = map.RegionAt(cell);
-        return JoinedSides.Of(map, cell, neighbour => map.TileAt(neighbour) == Tile.Sticky && map.RegionAt(neighbour) == region);
+        return JoinedSides.Of(
+            cell, neighbour => map.Contains(neighbour) && map.TileAt(neighbour) == Tile.Sticky && map.RegionAt(neighbour) == region);
     }
 }
