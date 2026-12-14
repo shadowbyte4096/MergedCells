@@ -31,7 +31,19 @@ public static class RegionOutline
             throw new ArgumentException($"Region {regionId} isn't on the map.", nameof(regionId));
         }
 
-        var edges = Edges(map, regionId, bounds);
+        return Trace(bounds, cell => map.Contains(cell) && map.RegionAt(cell) == regionId);
+    }
+
+    /// <summary>As <see cref="Trace(Map, int)"/>, for a piece of floor, which a region's walls may have cut down.</summary>
+    public static IReadOnlyList<OutlineLoop> Trace(FloorPiece piece)
+    {
+        ArgumentNullException.ThrowIfNull(piece);
+        return Trace(piece.Bounds, piece.Cells.ToHashSet().Contains);
+    }
+
+    private static IReadOnlyList<OutlineLoop> Trace(Rectangle bounds, Func<Cell, bool> contains)
+    {
+        var edges = Edges(bounds, contains);
         var leaving = edges.GroupBy(edge => edge.From).ToDictionary(group => group.Key, group => group.ToList());
         var used = new HashSet<Edge>();
         var loops = new List<OutlineLoop>();
@@ -100,7 +112,7 @@ public static class RegionOutline
     }
 
     // Grid points reuse Cell: (r, c) is the top-left corner of square (r, c)
-    private static List<Edge> Edges(Map map, int regionId, Rectangle bounds)
+    private static List<Edge> Edges(Rectangle bounds, Func<Cell, bool> contains)
     {
         var edges = new List<Edge>();
         for (var row = bounds.TopLeft.Row; row <= bounds.BottomRight.Row; row++)
@@ -108,23 +120,23 @@ public static class RegionOutline
             for (var column = bounds.TopLeft.Column; column <= bounds.BottomRight.Column; column++)
             {
                 var cell = new Cell(row, column);
-                if (map.RegionAt(cell) != regionId)
+                if (!contains(cell))
                 {
                     continue;
                 }
-                if (!InRegion(map, cell.Step(Direction.Up), regionId))
+                if (!contains(cell.Step(Direction.Up)))
                 {
                     edges.Add(new Edge(new Cell(row, column), Heading.Right));
                 }
-                if (!InRegion(map, cell.Step(Direction.Right), regionId))
+                if (!contains(cell.Step(Direction.Right)))
                 {
                     edges.Add(new Edge(new Cell(row, column + 1), Heading.Down));
                 }
-                if (!InRegion(map, cell.Step(Direction.Down), regionId))
+                if (!contains(cell.Step(Direction.Down)))
                 {
                     edges.Add(new Edge(new Cell(row + 1, column + 1), Heading.Left));
                 }
-                if (!InRegion(map, cell.Step(Direction.Left), regionId))
+                if (!contains(cell.Step(Direction.Left)))
                 {
                     edges.Add(new Edge(new Cell(row + 1, column), Heading.Up));
                 }
@@ -160,8 +172,6 @@ public static class RegionOutline
         corners.RemoveAt(corners.Count - 1);
         return new OutlineLoop(corners.AsReadOnly(), SignedArea(corners) < 0);
     }
-
-    private static bool InRegion(Map map, Cell cell, int regionId) => map.Contains(cell) && map.RegionAt(cell) == regionId;
 
     private static Heading TurnRight(Heading heading) => (Heading)(((int)heading + 1) % 4);
 

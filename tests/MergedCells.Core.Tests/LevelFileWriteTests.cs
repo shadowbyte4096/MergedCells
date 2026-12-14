@@ -62,6 +62,24 @@ public class LevelFileWriteTests
 
     [Theory]
     [AutoData]
+    public void Landings_switch_parses_back(string line, string name)
+    {
+        var tutorial = new Tutorial([line], [line], null, Landings: true);
+
+        Assert.True(LevelFile.Parse(LevelFile.Write(PlainLevel(name, tutorial))).Tutorial!.Landings);
+    }
+
+    [Theory]
+    [AutoData]
+    public void Landings_switch_is_left_out_when_off(string line, string name)
+    {
+        var text = LevelFile.Write(PlainLevel(name, new Tutorial([line], [line], null)));
+
+        Assert.DoesNotContain("\"landings\"", text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [AutoData]
     public void Regions_are_renumbered_in_reading_order(string name)
     {
         var text = LevelFile.Write(new Level(1, name, 1, Renumberable(), 2));

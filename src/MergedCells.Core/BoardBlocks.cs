@@ -2,24 +2,25 @@ namespace MergedCells.Core;
 
 /// <summary>
 /// The map cut into square blocks of squares, for drawing each block once. Block indices run in reading order
-/// (block row times <see cref="Columns"/>, plus block column). Each region belongs to the block holding the top-left
-/// square of its entry in <see cref="Map.Rectangles"/>, so a ring's block is never after the blocks of the regions
-/// inside it.
+/// (block row times <see cref="Columns"/>, plus block column). Each piece of floor belongs to the block holding the
+/// top-left square of its bounds, so a ring's block is never after the blocks of the pieces inside it.
 /// </summary>
 public sealed class BoardBlocks
 {
     private readonly int mapRows;
     private readonly int mapColumns;
-    private readonly int[][] regions;
-    // The squares each block draws on: its own, where twist marks go, and those its regions cover, which can reach well
+    private readonly int[][] pieces;
+    // The squares each block draws on: its own, where twist marks go, and those its pieces cover, which can reach well
     // past the block
     private readonly CellRange[] reach;
 
-    public BoardBlocks(Map map, int size)
+    public BoardBlocks(BoardLayout layout, int size)
     {
-        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentOutOfRangeException.ThrowIfLessThan(size, 1);
 
+        var map = layout.Map;
+        var bounds = layout.Pieces.Select(piece => piece.Bounds).ToArray();
         Size = size;
         mapRows = map.Rows;
         mapColumns = map.Columns;
@@ -27,22 +28,22 @@ public sealed class BoardBlocks
         Columns = (map.Columns + size - 1) / size;
 
         var lists = Enumerable.Range(0, Count).Select(_ => new List<int>()).ToArray();
-        for (var index = 0; index < map.Rectangles.Count; index++)
+        for (var index = 0; index < bounds.Length; index++)
         {
-            var topLeft = map.Rectangles[index].TopLeft;
+            var topLeft = bounds[index].TopLeft;
             lists[topLeft.Row / size * Columns + topLeft.Column / size].Add(index);
         }
-        regions = lists.Select(list => list.ToArray()).ToArray();
-        // A block's regions start inside it, so they can only reach further down and right than its own squares
-        reach = regions
+        pieces = lists.Select(list => list.ToArray()).ToArray();
+        // A block's pieces start inside it, so they can only reach further down and right than its own squares
+        reach = pieces
             .Select((indices, block) =>
             {
                 var area = Area(block);
                 return new CellRange(
                     area.Top,
                     area.Left,
-                    indices.Select(index => map.Rectangles[index].BottomRight.Row).Append(area.Bottom).Max(),
-                    indices.Select(index => map.Rectangles[index].BottomRight.Column).Append(area.Right).Max());
+                    indices.Select(index => bounds[index].BottomRight.Row).Append(area.Bottom).Max(),
+                    indices.Select(index => bounds[index].BottomRight.Column).Append(area.Right).Max());
             })
             .ToArray();
     }
@@ -66,8 +67,8 @@ public sealed class BoardBlocks
         return new CellRange(top, left, Math.Min(top + Size, mapRows) - 1, Math.Min(left + Size, mapColumns) - 1);
     }
 
-    /// <summary>Indices into <see cref="Map.Rectangles"/> of the regions the block draws, in that order.</summary>
-    public IReadOnlyList<int> Regions(int block) => regions[block];
+    /// <summary>Indices into <see cref="BoardLayout.Pieces"/> of the pieces the block draws, in that order.</summary>
+    public IReadOnlyList<int> Pieces(int block) => pieces[block];
 
     /// <summary>The blocks whose squares overlap the range, in reading order.</summary>
     public IEnumerable<int> Overlapping(CellRange range)
@@ -82,7 +83,7 @@ public sealed class BoardBlocks
     }
 
     /// <summary>
-    /// The blocks that must be drawn to show the range, in reading order: those overlapping it, and those whose regions
+    /// The blocks that must be drawn to show the range, in reading order: those overlapping it, and those whose pieces
     /// reach into it.
     /// </summary>
     public IEnumerable<int> Drawing(CellRange range)

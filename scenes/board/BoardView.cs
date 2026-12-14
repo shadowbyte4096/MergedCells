@@ -14,6 +14,9 @@ public partial class BoardView : Node2D
     // Board units per square. Not tunable: the camera scales the whole board
     public const float CellSize = 64f;
 
+    // How far past the map its edge shows, in squares: backgroundMarginPercent in the config ends at the same place
+    private const float EdgeRoom = 0.4f;
+
     // Points per rounded corner of an irregular region: a drawing detail, not a style
     private const int ArcSegments = 8;
 
@@ -29,14 +32,19 @@ public partial class BoardView : Node2D
     private int colorCount;
     private StyleBoxFlat[] fillBoxes;
     private StyleBoxFlat dotBox;
+    // Round the end in a room its section fills: the gap and the outline the floor has there
+    private StyleBoxFlat endGapBox;
     private TileTextures tiles;
     // Blocks keep their old drawing until they're rebuilt, so a replaced theme's tile textures and letters are kept until then
     private readonly List<TileTextures> retiredTileTextures = [];
-    // One entry per Map.Rectangles index; null for regions that are rectangles
+    private BoardLayout layout;
+    // One entry per layout piece; null for rectangles and filled rooms
     private IrregularShape[] irregular;
     private BoardBlocks blocks;
     // Each block twice: with outlines (gaps showing) and zoomed out (flat tints edge to edge)
+    // Outlined, walls and other tiles have an item of their own over every block's floor, which reaches under them
     private Rid[] outlinedItems;
+    private Rid[] outlinedTileItems;
     private Rid[] flatItems;
     private bool[] outlinedBuilt;
     private bool[] flatBuilt;
@@ -70,7 +78,7 @@ public partial class BoardView : Node2D
             }
             BuildTileTextures();
             BuildIrregularShapes();
-            Backdrop.Show(map, theme, decor);
+            Backdrop.Show(layout, theme, decor);
             MarkUnbuilt();
             ThemeChanged?.Invoke();
         }
@@ -82,12 +90,13 @@ public partial class BoardView : Node2D
         set
         {
             map = value;
+            layout = map == null ? null : new BoardLayout(map);
             onScreen = null;
             Recolor();
             BuildIrregularShapes();
             CreateBlocks();
             Ivy.Reset(map, blocks, GrowsIvy);
-            Backdrop.Show(map, theme, decor);
+            Backdrop.Show(layout, theme, decor);
             ShowVersion();
         }
     }
@@ -109,7 +118,7 @@ public partial class BoardView : Node2D
             {
                 Ivy.Reset(map, blocks, GrowsIvy);
             }
-            Backdrop.Show(map, theme, decor);
+            Backdrop.Show(layout, theme, decor);
             MarkUnbuilt();
             ShowVersion();
         }
@@ -144,6 +153,9 @@ public partial class BoardView : Node2D
             return new Rect2(-half, -half, map.Columns * CellSize + 2 * half, map.Rows * CellSize + 2 * half);
         }
     }
+
+    // The map and the visible part of its edge, which the camera fits on screen
+    public Rect2 EdgeBounds => new Rect2(0, 0, map.Columns * CellSize, map.Rows * CellSize).Grow(EdgeRoom * CellSize);
 
     public Vector2 CellCentre(Cell cell) => new((cell.Column + 0.5f) * CellSize, (cell.Row + 0.5f) * CellSize);
 
@@ -226,7 +238,7 @@ public partial class BoardView : Node2D
             return;
         }
         var outlined = Gap > 0;
-        if (BuildsUnseen && tiles?.WarmNext(map) == true)
+        if (BuildsUnseen && tiles?.WarmNext(layout) == true)
         {
             return;
         }
@@ -275,33 +287,37 @@ public partial class BoardView : Node2D
         RenderingServer.CanvasItemClear(item);
         // The outlined version always uses the full gap: it may be built while zoomed out, ahead of need
         var half = outlined ? theme.GapFraction * CellSize / 2 : 0;
-        // By ID: an irregular region's bounding rectangle can start on the end square
+        // By ID: an irregular piece's bounding rectangle can start on the end square
         var endRegion = map.RegionAt(map.End);
-        foreach (var index in blocks.Regions(block))
+        foreach (var index in blocks.Pieces(block))
         {
-            var rectangle = map.Rectangles[index];
-            var fill = theme.Fills[colors[index]];
-            if (irregular?[index] is { } shape)
+            var piece = layout.Pieces[index];
+            var color = colors[piece.Region];
+            if (outlined && piece.FillsRoom)
             {
-                if (outlined)
-                {
-                    DrawIrregular(item, shape, fill);
-                }
-                else
-                {
-                    DrawFlatSquares(item, rectangle, fill);
-                }
+                DrawFilledRoom(item, piece, color, half);
                 continue;
             }
+            if (irregular?[index] is { } shape && outlined)
+            {
+                DrawIrregular(item, shape, theme.Fills[color]);
+                continue;
+            }
+            if (!piece.IsRectangle)
+            {
+                DrawFlatSquares(item, piece, theme.Fills[color]);
+                continue;
+            }
+            var bounds = piece.Bounds;
             var area = new Rect2(
-                rectangle.TopLeft.Column * CellSize + half,
-                rectangle.TopLeft.Row * CellSize + half,
-                rectangle.Columns * CellSize - 2 * half,
-                rectangle.Rows * CellSize - 2 * half);
-            var isEnd = rectangle.Id == endRegion;
+                bounds.TopLeft.Column * CellSize + half,
+                bounds.TopLeft.Row * CellSize + half,
+                bounds.Columns * CellSize - 2 * half,
+                bounds.Rows * CellSize - 2 * half);
+            var isEnd = bounds.Id == endRegion;
             if (outlined)
             {
-                fillBoxes[colors[index]].Draw(item, area);
+                fillBoxes[color].Draw(item, area);
                 if (isEnd)
                 {
                     DrawEndDots(item);
@@ -309,11 +325,16 @@ public partial class BoardView : Node2D
             }
             else
             {
-                RenderingServer.CanvasItemAddRect(item, area, isEnd ? theme.End : fill);
+                RenderingServer.CanvasItemAddRect(item, area, isEnd ? theme.End : theme.Fills[color]);
             }
         }
-        DrawTiles(item, block, outlined);
-        DrawTeleporters(item, block, outlined);
+        var tileItem = outlined ? outlinedTileItems[block] : item;
+        if (outlined)
+        {
+            RenderingServer.CanvasItemClear(tileItem);
+        }
+        DrawTiles(tileItem, block, outlined);
+        DrawTeleporters(tileItem, block, outlined);
         if (outlined)
         {
             ivy?.Build(block, theme);
@@ -341,14 +362,14 @@ public partial class BoardView : Node2D
         }
     }
 
-    // After the block's regions, so a twist is never painted over (a square's region is in this block or an earlier one).
+    // After the block's floor, so a twist is never painted over (a square's piece is in this block or an earlier one).
     // The map's edge is drawn in the squares just off it, like the walls it's made of
     private void DrawTiles(Rid item, int block, bool outlined)
     {
         var area = blocks.Area(block);
         foreach (var cell in MapEdge.Around(map, area))
         {
-            DrawTile(item, cell, tiles?.Walls?.For(map, cell, outlined));
+            DrawTile(item, cell, tiles?.Walls?.For(layout, cell, outlined));
         }
         if (!map.HasTiles)
         {
@@ -361,7 +382,7 @@ public partial class BoardView : Node2D
                 var cell = new Cell(row, column);
                 DrawTile(item, cell, map.TileAt(cell) switch
                 {
-                    Tile.Wall => tiles?.Walls?.For(map, cell, outlined),
+                    Tile.Wall => tiles?.Walls?.For(layout, cell, outlined),
                     Tile.Sticky => tiles?.Sticky?.For(StickyNeighbours.Of(map, cell), outlined),
                     Tile.Trap => tiles?.Traps?.For(outlined),
                     _ => null,
@@ -375,9 +396,43 @@ public partial class BoardView : Node2D
         if (texture != null)
         {
             RenderingServer.CanvasItemAddTextureRect(
-                item, new Rect2(cell.Column * CellSize, cell.Row * CellSize, CellSize, CellSize), texture.GetRid());
+                item, Square(cell), texture.GetRid());
         }
     }
+
+    // Floor with one section to show needs no outline of its own, so it runs under the walls and the map's edge, far
+    // enough to fill their rounded corners and well short of a cut-out wall's clear middle
+    private void DrawFilledRoom(Rid item, FloorPiece piece, int color, float half)
+    {
+        var fill = theme.Fills[color];
+        var under = half + theme.CornerFraction * CellSize / 2;
+        float Reach(Cell cell) => !map.Contains(cell) || map.TileAt(cell) == Tile.Wall ? under : 0;
+        foreach (var cell in piece.Cells)
+        {
+            RenderingServer.CanvasItemAddRect(item, Square(cell).GrowIndividual(
+                Reach(cell.Step(Direction.Left)), Reach(cell.Step(Direction.Up)),
+                Reach(cell.Step(Direction.Right)), Reach(cell.Step(Direction.Down))), fill);
+        }
+        if (!WallTextures.JoinsEdge(decor?.Walls ?? WallStyle.Rings, outlined: true))
+        {
+            float Past(Cell cell) => map.Contains(cell) ? 0 : under;
+            foreach (var cell in piece.BorderWalls)
+            {
+                RenderingServer.CanvasItemAddRect(item, Square(cell).GrowIndividual(
+                    Past(cell.Step(Direction.Left)), Past(cell.Step(Direction.Up)),
+                    Past(cell.Step(Direction.Right)), Past(cell.Step(Direction.Down))), fill);
+            }
+        }
+        if (piece.HoldsEnd)
+        {
+            // Drawn again over the gap, as the end's own block may have been drawn first
+            endGapBox.Draw(item, Square(map.End).Grow(half + endGapBox.BorderWidthLeft));
+            fillBoxes[ColorAt(map.End)].Draw(item, Square(map.End).Grow(-half));
+            DrawEndDots(item);
+        }
+    }
+
+    private static Rect2 Square(Cell cell) => new(cell.Column * CellSize, cell.Row * CellSize, CellSize, CellSize);
 
     private void DrawIrregular(Rid item, IrregularShape shape, Color fill)
     {
@@ -403,17 +458,11 @@ public partial class BoardView : Node2D
     }
 
     // Zoomed out: flat squares edge to edge, like the flat rectangles
-    private void DrawFlatSquares(Rid item, Rectangle bounds, Color fill)
+    private static void DrawFlatSquares(Rid item, FloorPiece piece, Color fill)
     {
-        for (var row = bounds.TopLeft.Row; row <= bounds.BottomRight.Row; row++)
+        foreach (var cell in piece.Cells)
         {
-            for (var column = bounds.TopLeft.Column; column <= bounds.BottomRight.Column; column++)
-            {
-                if (map.RegionAt(new Cell(row, column)) == bounds.Id)
-                {
-                    RenderingServer.CanvasItemAddRect(item, new Rect2(column * CellSize, row * CellSize, CellSize, CellSize), fill);
-                }
-            }
+            RenderingServer.CanvasItemAddRect(item, Square(cell), fill);
         }
     }
 
@@ -432,7 +481,7 @@ public partial class BoardView : Node2D
         }
     }
 
-    // Two canvas items per block, drawn behind this node's own drawing, so under the start marker, trail and player
+    // Three canvas items per block, drawn behind this node's own drawing, so under the start marker, trail and player
     private void CreateBlocks()
     {
         FreeBlocks();
@@ -440,12 +489,14 @@ public partial class BoardView : Node2D
         {
             return;
         }
-        blocks = new BoardBlocks(map, BlockSize);
+        blocks = new BoardBlocks(layout, BlockSize);
         outlinedItems = new Rid[blocks.Count];
+        outlinedTileItems = new Rid[blocks.Count];
         flatItems = new Rid[blocks.Count];
         for (var block = 0; block < blocks.Count; block++)
         {
             outlinedItems[block] = CreateItem(block);
+            outlinedTileItems[block] = CreateItem(blocks.Count + block);
             flatItems[block] = CreateItem(block);
         }
         outlinedBuilt = new bool[blocks.Count];
@@ -454,13 +505,13 @@ public partial class BoardView : Node2D
         ShowVersion();
     }
 
-    // Blocks keep reading order, so a ring is drawn before the regions inside it (BoardBlocks places regions so)
-    private Rid CreateItem(int block)
+    // Blocks keep reading order, so a ring is drawn before the pieces inside it (BoardBlocks places them so)
+    private Rid CreateItem(int drawIndex)
     {
         var item = RenderingServer.CanvasItemCreate();
         RenderingServer.CanvasItemSetParent(item, GetCanvasItem());
         RenderingServer.CanvasItemSetDrawBehindParent(item, true);
-        RenderingServer.CanvasItemSetDrawIndex(item, block);
+        RenderingServer.CanvasItemSetDrawIndex(item, drawIndex);
         // For the tile textures; nothing else in a block is textured
         RenderingServer.CanvasItemSetDefaultTextureFilter(item, RenderingServer.CanvasItemTextureFilter.LinearWithMipmaps);
         return item;
@@ -475,6 +526,7 @@ public partial class BoardView : Node2D
         for (var block = 0; block < blocks.Count; block++)
         {
             RenderingServer.CanvasItemSetVisible(outlinedItems[block], Gap > 0);
+            RenderingServer.CanvasItemSetVisible(outlinedTileItems[block], Gap > 0);
             RenderingServer.CanvasItemSetVisible(flatItems[block], Gap == 0);
         }
         // Decorations drop out zoomed out, as outlines do
@@ -496,7 +548,7 @@ public partial class BoardView : Node2D
         // A theme with too few fills has no colouring (Recolor logged why), so it draws no regions
         if (colors == null)
         {
-            foreach (var item in outlinedItems.Concat(flatItems))
+            foreach (var item in outlinedItems.Concat(outlinedTileItems).Concat(flatItems))
             {
                 RenderingServer.CanvasItemClear(item);
             }
@@ -511,12 +563,13 @@ public partial class BoardView : Node2D
         {
             return;
         }
-        foreach (var item in outlinedItems.Concat(flatItems))
+        foreach (var item in outlinedItems.Concat(outlinedTileItems).Concat(flatItems))
         {
             RenderingServer.FreeRid(item);
         }
         blocks = null;
         outlinedItems = null;
+        outlinedTileItems = null;
         flatItems = null;
         ivy?.Free();
     }
@@ -534,15 +587,15 @@ public partial class BoardView : Node2D
         var gapHalf = theme.GapFraction / 2;
         var outline = Mathf.RoundToInt(theme.OutlineFraction * CellSize) / CellSize;
         var corner = Mathf.Min(Mathf.RoundToInt(theme.CornerFraction * CellSize) / CellSize, 0.5f - gapHalf);
-        irregular = new IrregularShape[map.Rectangles.Count];
+        irregular = new IrregularShape[layout.Pieces.Count];
         for (var index = 0; index < irregular.Length; index++)
         {
-            var id = map.Rectangles[index].Id;
-            if (map.IsRectangle(id))
+            var piece = layout.Pieces[index];
+            if (piece.IsRectangle || piece.FillsRoom)
             {
                 continue;
             }
-            var loops = RegionOutline.Trace(map, id);
+            var loops = RegionOutline.Trace(piece);
             var points = loops
                 .Select(loop => RegionOutline.Inset(loop, gapHalf + outline / 2, Mathf.Max(0, corner - outline / 2), ArcSegments)
                     .Select(point => new Vector2(point.X, point.Y) * CellSize)
@@ -570,6 +623,9 @@ public partial class BoardView : Node2D
             fillBoxes[i].BorderColor = theme.Outline;
             fillBoxes[i].SetBorderWidthAll(border);
         }
+        endGapBox = RoundedBox(theme.Background, border + Mathf.RoundToInt(theme.GapFraction * CellSize / 2));
+        endGapBox.BorderColor = theme.Outline;
+        endGapBox.SetBorderWidthAll(border);
         dotBox = RoundedBox(theme.End, Mathf.RoundToInt(theme.EndDotCornerFraction * theme.EndDotFraction * CellSize));
     }
 

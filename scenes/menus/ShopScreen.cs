@@ -6,23 +6,38 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// The shop: one list in a section per kind (ShopOffers.Kinds), each row opening a sheet to buy or use it. While a theme's
+// The shop: a list of its kinds (ShopOffers.Kinds) and the coin packs, each opening a page of its own, where a row opens a
+// sheet to buy or use an item. Only the page showing is built, as the items' boards are slow to draw. While a theme's
 // sheet is open the whole screen wears that theme, so the player sees its menus before buying (the developer's choice).
 // Every other item is shown on a board in what the player wears. Holds no save: Main buys, chooses and hands the new rows
 // back through Refresh
 public partial class ShopScreen : CanvasLayer, IScreen
 {
+    private enum Page
+    {
+        List,
+        Items,
+        Packs,
+    }
+
     private const string PictureType = "LevelPicture";
 
     // Room round a background's boards, in squares, so the pattern shows
     private const float RowPadding = 0.75f;
     private const float SheetPadding = 1;
 
+    // Pixels per baked wall square: at least what a row's or a sheet's squares cover on a 1440-wide phone
+    private const int RowTileSide = 64;
+    private const int SheetTileSide = 128;
+
     private readonly List<(Control Picture, CosmeticKind Kind, string Id)> pictures = new();
+    private readonly PreviewTiles rowTiles = new(RowTileSide);
     private Control root;
     private Control topBar;
     private Control bottomPad;
+    private ScrollContainer scroll;
     private VBoxContainer list;
+    private Label title;
     private Label balanceLabel;
     private ShopSheet sheet;
     private PackSheet packSheet;
@@ -35,6 +50,9 @@ public partial class ShopScreen : CanvasLayer, IScreen
     private IReadOnlyDictionary<CosmeticKind, IReadOnlyList<ShopOffer>> offers = new Dictionary<CosmeticKind, IReadOnlyList<ShopOffer>>();
     private long balance;
     private bool inGaps;
+    private Page page;
+    // The kind on the items page
+    private CosmeticKind pageKind;
     private ShopOffer sheetOffer;
     private CosmeticKind sheetKind;
     // The theme whose sheet is open, which the screen wears until the sheet closes
@@ -53,7 +71,7 @@ public partial class ShopScreen : CanvasLayer, IScreen
 
     public event Action RestorePressed;
 
-    public event Action PackOpened;
+    public event Action PackNoticeSeen;
 
     [Export] public AppLooks Looks { get; set; }
 
@@ -65,6 +83,8 @@ public partial class ShopScreen : CanvasLayer, IScreen
             ApplyLook();
         }
     }
+
+    private bool SellsPacks => packShelf is { State: not PackShelfState.Hidden };
 
     private CosmeticTheme WornTheme => catalogue.ThemeFor(Worn(CosmeticKind.Theme));
 
@@ -81,13 +101,16 @@ public partial class ShopScreen : CanvasLayer, IScreen
         root = GetNode<Control>("Root");
         topBar = GetNode<Control>("Root/Layout/TopBar");
         bottomPad = GetNode<Control>("Root/Layout/BottomPad");
-        LevelRows.SetDeadzone(GetNode<ScrollContainer>("Root/Layout/Scroll"));
+        scroll = GetNode<ScrollContainer>("Root/Layout/Scroll");
+        LevelRows.SetDeadzone(scroll);
         list = GetNode<VBoxContainer>("Root/Layout/Scroll/Margin/List");
+        title = GetNode<Label>("Root/Layout/TopBar/Row/Title");
         balanceLabel = GetNode<Label>("Root/Layout/TopBar/Row/Balance/BalanceLabel");
         sheet = GetNode<ShopSheet>("Root/Sheet");
+        sheet.Tiles = new PreviewTiles(SheetTileSide);
         packSheet = GetNode<PackSheet>("Root/PackSheet");
         packSheet.BuyPressed += id => BuyPackPressed?.Invoke(id);
-        GetNode<Button>("Root/Layout/TopBar/Row/Back").Pressed += () => BackPressed?.Invoke();
+        GetNode<Button>("Root/Layout/TopBar/Row/Back").Pressed += GoBack;
         sheet.ActionPressed += offer =>
         {
             if (offer.State == OfferState.ForSale)
@@ -124,40 +147,32 @@ public partial class ShopScreen : CanvasLayer, IScreen
         offers = kindOffers;
         balance = coins;
         balanceLabel.Text = CoinWords.Balance(coins);
-        foreach (var child in list.GetChildren())
-        {
-            child.QueueFree();
-        }
-        pictures.Clear();
-        picturesShownIn = null;
-        // After the old rows are let go, so closing the sheet redraws none of them
-        sheet.Close();
-        foreach (var kind in ShopOffers.Kinds)
-        {
-            list.AddChild(Section(ShopWords.Section(kind)));
-            foreach (var offer in offers[kind])
-            {
-                list.AddChild(Row(offer, kind));
-            }
-        }
-        // Last, so nobody has to scroll past them
-        packs = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        packs.AddThemeConstantOverride("separation", list.GetThemeConstant("separation"));
-        list.AddChild(packs);
-        DrawPacks();
-        ApplyLook();
+        DrawPage();
     }
 
-    // Coin packs, in a box of their own under the cosmetics: prices and purchases arrive while the shop is open, and
-    // Refresh would redraw every picture and close the sheet. shelf: null or hidden where nothing is sold for money
+    // Prices and purchases arrive while the shop is open, on any page. shelf: null or hidden where nothing is sold for money
     public void ShowPacks(PackShelf shelf, long coins)
     {
-        // Something just arrived or was answered, and its line is in the section, under any open sheet
+        // Something just arrived or was answered, and its line is on the packs' page, under any open sheet
         var news = shelf?.Notice is { } notice && notice != packShelf?.Notice;
+        var sold = SellsPacks;
         packShelf = shelf;
         balance = coins;
         balanceLabel.Text = CoinWords.Balance(coins);
-        DrawPacks();
+        if (page == Page.Packs && !SellsPacks)
+        {
+            packSheet.Close();
+            ShowPage(Page.List);
+            return;
+        }
+        if (page == Page.Packs)
+        {
+            DrawPacks();
+        }
+        else if (page == Page.List && sold != SellsPacks)
+        {
+            DrawPage();
+        }
         if (news)
         {
             packSheet.Close();
@@ -165,6 +180,22 @@ public partial class ShopScreen : CanvasLayer, IScreen
         else
         {
             packSheet.Follow(shelf);
+        }
+    }
+
+    // From a page to the list, and from the list out of the shop
+    public void GoBack()
+    {
+        if (page == Page.List)
+        {
+            BackPressed?.Invoke();
+            return;
+        }
+        var leftPacks = page == Page.Packs;
+        ShowPage(Page.List);
+        if (leftPacks)
+        {
+            PackNoticeSeen?.Invoke();
         }
     }
 
@@ -199,8 +230,57 @@ public partial class ShopScreen : CanvasLayer, IScreen
         }
     }
 
-    private string Worn(CosmeticKind kind) =>
-        offers.TryGetValue(kind, out var rows) ? rows.FirstOrDefault(offer => offer.State == OfferState.InUse)?.Id : null;
+    private string Worn(CosmeticKind kind) => ShopOffers.Worn(offers[kind]).Id;
+
+    private void ShowPage(Page next, CosmeticKind kind = default)
+    {
+        page = next;
+        pageKind = kind;
+        DrawPage();
+        scroll.ScrollVertical = 0;
+    }
+
+    private void DrawPage()
+    {
+        foreach (var child in list.GetChildren())
+        {
+            child.QueueFree();
+        }
+        pictures.Clear();
+        picturesShownIn = null;
+        // After the old rows are let go, so closing the sheet redraws none of them
+        sheet.Close();
+        switch (page)
+        {
+            case Page.Items:
+                title.Text = ShopWords.Section(pageKind);
+                foreach (var offer in offers[pageKind])
+                {
+                    list.AddChild(Row(offer, pageKind));
+                }
+                break;
+            case Page.Packs:
+                title.Text = PackWords.Section;
+                packs = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+                packs.AddThemeConstantOverride("separation", list.GetThemeConstant("separation"));
+                list.AddChild(packs);
+                DrawPacks();
+                break;
+            default:
+                title.Text = ShopWords.Title;
+                foreach (var kind in ShopOffers.Kinds)
+                {
+                    list.AddChild(PageRow(ShopWords.Section(kind), ShopOffers.Worn(offers[kind]).Name, () => ShowPage(Page.Items, kind)));
+                }
+                // Last, so nobody has to pass them
+                if (SellsPacks)
+                {
+                    list.AddChild(PageRow(PackWords.Section, null, () => ShowPage(Page.Packs)));
+                }
+                break;
+        }
+        ApplyLook();
+    }
 
     private void Down(Vector2 at)
     {
@@ -210,13 +290,31 @@ public partial class ShopScreen : CanvasLayer, IScreen
 
     private void Moved(Vector2 at) => dragged = dragged || pressedAt.DistanceTo(at) > GameConfigFile.Current.Input.SwipeThreshold;
 
-    private static Label Section(string text) => new()
+    // A row of the shop's list: a page's name and what's worn from it. As tall as an item's row, so it's as easy to tap
+    private MarginContainer PageRow(string name, string worn, Action open)
     {
-        Text = text,
-        Uppercase = true,
-        ThemeTypeVariation = "ShopSection",
-        MouseFilter = Control.MouseFilterEnum.Ignore,
-    };
+        var content = new HBoxContainer
+        {
+            ThemeTypeVariation = "PictureRow",
+            CustomMinimumSize = new Vector2(0, root.GetThemeConstant("size", PictureType)),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        var label = Text(name, "RowName", clip: true);
+        label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        content.AddChild(label);
+        if (worn is not null)
+        {
+            content.AddChild(Text(worn, "RowMeta"));
+        }
+        content.AddChild(Text("›", "RowName"));
+        foreach (var part in content.GetChildren().Cast<Control>())
+        {
+            part.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        }
+        var panel = new PanelContainer { ThemeTypeVariation = "ListRowPanel", MouseFilter = Control.MouseFilterEnum.Ignore };
+        panel.AddChild(content);
+        return LevelRows.Pressable(panel, open, () => dragged);
+    }
 
     // Themes and looks keep their level pictures; trails, wall styles and backgrounds need the real board drawing
     private MarginContainer Row(ShopOffer offer, CosmeticKind kind)
@@ -236,7 +334,7 @@ public partial class ShopScreen : CanvasLayer, IScreen
                 ShowMarkers = false,
                 SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
             },
-            _ => new BoardPreview { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter },
+            _ => new BoardPreview { Tiles = rowTiles, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter },
         };
         pictures.Add((picture, kind, offer.Id));
 
@@ -294,13 +392,6 @@ public partial class ShopScreen : CanvasLayer, IScreen
         {
             child.QueueFree();
         }
-        // A hidden box takes no space in the list, so a shop without packs looks as it did before there were any
-        packs.Visible = packShelf is { State: not PackShelfState.Hidden };
-        if (!packs.Visible)
-        {
-            return;
-        }
-        packs.AddChild(Section(PackWords.Section));
         var state = packShelf.State switch
         {
             PackShelfState.Loading => PackWords.Checking,
@@ -370,10 +461,10 @@ public partial class ShopScreen : CanvasLayer, IScreen
         return LevelRows.Pressable(panel, () => OpenPack(offer.Id), () => dragged);
     }
 
-    // PackOpened first: it clears the last purchase's line, so the sheet opens on a shelf without it
+    // PackNoticeSeen first: it clears the last purchase's line, so the sheet opens on a shelf without it
     private void OpenPack(string id)
     {
-        PackOpened?.Invoke();
+        PackNoticeSeen?.Invoke();
         if (packShelf.Offers.FirstOrDefault(offer => offer.Id == id) is { } offer)
         {
             packSheet.Open(offer, packShelf);

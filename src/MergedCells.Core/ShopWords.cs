@@ -3,6 +3,8 @@ namespace MergedCells.Core;
 /// <summary>The shop's words, in one place so they can be translated later. Numbers come from <see cref="CoinWords"/>.</summary>
 public static class ShopWords
 {
+    public const string Title = "Shop";
+
     public const string Free = "Free";
 
     public const string Owned = "Owned";

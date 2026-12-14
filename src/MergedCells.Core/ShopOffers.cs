@@ -29,6 +29,9 @@ public static class ShopOffers
         return cosmetics.Items(kind).Select(item => Offer(item.Id, item.Name, worn, cosmetics, shop, save)).ToArray();
     }
 
+    /// <summary>The kind's offer in use, which <see cref="For"/> always gives one of.</summary>
+    public static ShopOffer Worn(IReadOnlyList<ShopOffer> offers) => offers.Single(offer => offer.State == OfferState.InUse);
+
     /// <summary>How many more coins an item for sale needs, or 0 when it's affordable or not for sale.</summary>
     public static long ShortBy(ShopOffer offer, long balance)
     {

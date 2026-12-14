@@ -44,6 +44,7 @@ public partial class Play : Node2D, IScreen, IMapWait
     private Label tutorialLine;
     private Label tutorialDetail;
     private SwipeHint swipeHint;
+    private LandingView landings;
     private ResultsScreen results;
     private SettingsSheet settings;
 
@@ -120,6 +121,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         tutorialLine = GetNode<Label>("Hud/Root/Tutorial/Lines/Line");
         tutorialDetail = GetNode<Label>("Hud/Root/Tutorial/Lines/Detail");
         swipeHint = GetNode<SwipeHint>("Hud/Root/SwipeHint");
+        landings = board.GetNode<LandingView>("Landings");
         ReadyHints();
         ReadyRoute();
 
@@ -175,6 +177,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         board.Theme = Looks.Board(dark);
         board.GetNode<StartMarker>("StartMarker").Look = look;
         hintView.Look = look;
+        landings.Look = look;
         routeTrail.Look = Looks.RouteLook(dark);
         routeNumbers.Look = look;
         routeNumbers.Board = board.Theme;
@@ -230,7 +233,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         UpdateInsets();
         camera.InputEnabled = true;
         // Open applies the view to the canvas at once, which the board would otherwise read a frame late
-        camera.Open(board.Bounds, board.CellCentre(map.Start));
+        camera.Open(board.EdgeBounds, board.CellCentre(map.Start));
         board.UpdateView();
     }
 
@@ -272,6 +275,7 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         clock.Tick(delta);
         UpdateSwipeHint();
+        UpdateLandings();
         if (session is not null)
         {
             var toView = board.GetGlobalTransformWithCanvas();
@@ -796,6 +800,17 @@ public partial class Play : Node2D, IScreen, IMapWait
         }
         var boardBottom = (board.GetGlobalTransformWithCanvas() * new Vector2(0, board.Bounds.End.Y)).Y;
         swipeHint.Place(boardBottom, bottomBar.Position.Y);
+    }
+
+    // While the player stands still. A hint is the same ghost, so it shows alone
+    private void UpdateLandings()
+    {
+        landings.Visible = setup?.Tutorial is { Landings: true }
+            && Playing && sliding is null && !waiting && !hintView.Showing;
+        if (landings.Visible)
+        {
+            landings.ShowFrom(session.Map, session.Position);
+        }
     }
 
     // The game draws under Android's camera hole, so the bars move into the safe area. The results sheet stays

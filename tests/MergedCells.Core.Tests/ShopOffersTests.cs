@@ -182,6 +182,20 @@ public class ShopOffersTests
     }
 
     [Fact]
+    public void Worn_is_the_offer_in_use()
+    {
+        Own("ember", choose: true);
+
+        Assert.Equal("ember", ShopOffers.Worn(Themes).Id);
+    }
+
+    [Fact]
+    public void Worn_is_the_free_default_with_no_choice()
+    {
+        Assert.Equal("teal", ShopOffers.Worn(Themes).Id);
+    }
+
+    [Fact]
     public void Kinds_are_in_section_order()
     {
         Assert.Equal(

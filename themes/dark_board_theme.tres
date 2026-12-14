@@ -12,7 +12,6 @@ End = Color(0.36862745, 0.82745098, 0.74901961, 1)
 Wall = Color(0.36862745, 0.82745098, 0.74901961, 1)
 WallMiddle = Color(0.14901961, 0.33333333, 0.30196078, 1)
 WallRings = 4
-EdgeFadeFraction = 0.25
 Sticky = Color(0.36862745, 0.82745098, 0.74901961, 1)
 StickyTint = Color(0.0745098, 0.16470588, 0.14901961, 1)
 StickyInsetFraction = 0.14

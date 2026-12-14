@@ -21,7 +21,7 @@ public partial class Main
         var save = SaveGameFile.Current;
         shop.Open(CosmeticsFile.Current, Offers(save), save.Coins, save.BackgroundInGaps);
         WirePacks(shop);
-        back = ShowModeSelect;
+        back = shop.GoBack;
     });
 
     // Every section's rows, from the catalogue, the prices and the save

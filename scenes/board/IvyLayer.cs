@@ -7,7 +7,7 @@ using MergedCells.Core;
 namespace MergedCells;
 
 // The Ivy wall style's ivy (chunk 28b): grown once per map by Core's IvyGrowth, then drawn per block into canvas items of
-// its own, after every block so spilled leaves lie over the neighbouring blocks, and behind BoardView's own drawing so the
+// its own, after every block's floor and tiles so spilled leaves lie over the neighbouring blocks, and behind BoardView's own drawing so the
 // start marker, trail and player stay on top. Each block's item holds what grows from that block's squares. Shown only
 // with the outlined blocks: zoomed out, walls are plain.
 internal sealed class IvyLayer
@@ -45,7 +45,7 @@ internal sealed class IvyLayer
             var item = RenderingServer.CanvasItemCreate();
             RenderingServer.CanvasItemSetParent(item, parent);
             RenderingServer.CanvasItemSetDrawBehindParent(item, true);
-            RenderingServer.CanvasItemSetDrawIndex(item, blocks.Count + block);
+            RenderingServer.CanvasItemSetDrawIndex(item, 2 * blocks.Count + block);
             RenderingServer.CanvasItemSetDefaultTextureFilter(item, RenderingServer.CanvasItemTextureFilter.LinearWithMipmaps);
             items[block] = item;
             stems[block] = [];

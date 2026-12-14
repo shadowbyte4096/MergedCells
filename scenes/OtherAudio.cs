@@ -22,9 +22,10 @@ internal static class OtherAudio
             // Not isMusicActive: the game's own output keeps that true
             var players = manager.Call("getActivePlaybackConfigurations").AsGodotObject();
             var listening = 0;
-            for (var i = 0; i < players.Call("size").AsInt32(); i++)
+            // Not the list's get: in a release build Godot's own Object.get answers instead, with nothing
+            foreach (var player in players.Call("toArray").AsGodotArray())
             {
-                var usage = players.Call("get", i).AsGodotObject().Call("getAudioAttributes").AsGodotObject().Call("getUsage").AsInt32();
+                var usage = player.AsGodotObject().Call("getAudioAttributes").AsGodotObject().Call("getUsage").AsInt32();
                 if (Array.IndexOf(ListeningUsages, usage) >= 0)
                 {
                     listening++;

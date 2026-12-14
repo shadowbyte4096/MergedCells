@@ -281,8 +281,8 @@
     "holdSeconds": 0.5
   },
   "ads": {
-    "app": "ca-app-pub-3940256099942544~3347511713",
-    "hintUnit": "ca-app-pub-3940256099942544/5224354917",
+    "app": "ca-app-pub-1906652198083065~4340388926",
+    "hintUnit": "ca-app-pub-1906652198083065/5270327210",
     "contentRating": "PG",
     "waitSeconds": 20,
     "freshMinutes": 55

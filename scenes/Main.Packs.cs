@@ -3,7 +3,7 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// Coin packs bought through Google Play. Off everywhere but Android, where the shop then shows no section for them
+// Coin packs bought through Google Play. Off everywhere but Android, where the shop then has no page for them
 public partial class Main
 {
     private static PackStore packs;
@@ -42,7 +42,7 @@ public partial class Main
         }
         shop.BuyPackPressed += packs.Buy;
         shop.RestorePressed += packs.Restore;
-        shop.PackOpened += packs.NoticeSeen;
+        shop.PackNoticeSeen += packs.NoticeSeen;
         shop.TreeExited += packs.NoticeSeen;
         shop.ShowPacks(packs.Shelf, Wallet.Balance);
         WakePacks();

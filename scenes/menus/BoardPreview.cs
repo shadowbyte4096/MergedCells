@@ -18,6 +18,9 @@ public partial class BoardPreview : Control
     private double loopClock;
     private bool sliding;
 
+    // Set before the first ShowBoard
+    internal PreviewTiles Tiles { get; set; }
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
@@ -42,6 +45,7 @@ public partial class BoardPreview : Control
     public void ShowBoard(SheetPreview preview)
     {
         shown = preview;
+        board.SharedTiles = Tiles.For(preview.Board, preview.Decor?.Walls ?? WallStyle.Rings);
         // Decor before the theme, so the blocks are rebuilt once
         board.Decor = preview.Decor;
         board.Theme = preview.Board;

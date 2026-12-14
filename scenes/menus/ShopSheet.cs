@@ -16,6 +16,8 @@ public partial class ShopSheet : EditorSheet
 
     public event Action<ShopOffer> ActionPressed;
 
+    internal PreviewTiles Tiles { set => preview.Tiles = value; }
+
     public override void _Ready()
     {
         base._Ready();

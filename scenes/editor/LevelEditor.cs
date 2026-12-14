@@ -294,7 +294,7 @@ public partial class LevelEditor : Node2D, IScreen
         if (reopenCamera)
         {
             UpdateInsets();
-            camera.Open(board.Bounds, board.CellCentre(map.Start));
+            camera.Open(board.EdgeBounds, board.CellCentre(map.Start));
         }
         board.UpdateView();
     }

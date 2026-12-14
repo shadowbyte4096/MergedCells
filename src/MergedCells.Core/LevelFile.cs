@@ -79,6 +79,10 @@ public static class LevelFile
             {
                 keys.Add($"    \"swipeHint\": {JsonText.Quote(hint.ToString().ToLowerInvariant())}");
             }
+            if (tutorial.Landings)
+            {
+                keys.Add("    \"landings\": true");
+            }
             text.Append(",\n  \"tutorial\": {\n").Append(string.Join(",\n", keys)).Append("\n  }");
         }
         return text.Append("\n}\n").ToString();
@@ -215,7 +219,7 @@ public static class LevelFile
         }
         var lines = TutorialLines(tutorial.Lines, "lines");
         var keyboardLines = tutorial.KeyboardLines is null ? lines : TutorialLines(tutorial.KeyboardLines, "keyboardLines");
-        return new Tutorial(lines, keyboardLines, SwipeHint(tutorial.SwipeHint));
+        return new Tutorial(lines, keyboardLines, SwipeHint(tutorial.SwipeHint), tutorial.Landings ?? false);
     }
 
     private static string[] TutorialLines(string[]? lines, string key)
@@ -334,6 +338,8 @@ internal sealed record TutorialJson
     public string[]? KeyboardLines { get; init; }
 
     public string? SwipeHint { get; init; }
+
+    public bool? Landings { get; init; }
 }
 
 // Source-generated, so parsing needs no reflection and survives trimming

@@ -1,6 +1,6 @@
 // A background's pattern round the map (chunk 28b), drawn behind the board's blocks in board units, so it moves and zooms
-// with the board. Square units below are board units / square. Outside the map plus a rounded margin, unless in_gaps lets
-// it run under the map too, where only the gaps between blocks show it.
+// with the board. Square units below are board units / square. Outside the map's floor plus a rounded margin, walls cut out
+// of the map counting as outside, unless in_gaps lets it run under the map too, where only the gaps between blocks show it.
 shader_type canvas_item;
 
 uniform int pattern = 0;
@@ -9,6 +9,8 @@ uniform vec2 map_size = vec2(1.0);
 uniform float square = 64.0;
 uniform float margin = 0.4;
 uniform bool in_gaps = false;
+// One texel per square: white where a wall is cut out of the map
+uniform sampler2D cut_out : filter_nearest;
 
 varying vec2 board;
 
@@ -63,6 +65,24 @@ float stripes(vec2 p) {
 	return abs(fract(s / 0.4 + 0.5) - 0.5) * 0.4 - 0.0225;
 }
 
+// To the nearest square the map still has, in square units. The margin is at most one square, so only the squares round
+// the point matter
+float from_map(vec2 p) {
+	ivec2 at = ivec2(floor(p));
+	ivec2 size = ivec2(map_size);
+	float d = 2.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			ivec2 c = at + ivec2(x, y);
+			if (c.x >= 0 && c.y >= 0 && c.x < size.x && c.y < size.y && texelFetch(cut_out, c, 0).r < 0.5) {
+				vec2 corner = vec2(c);
+				d = min(d, length(max(max(corner - p, p - corner - 1.0), vec2(0.0))));
+			}
+		}
+	}
+	return d;
+}
+
 void vertex() {
 	board = VERTEX;
 }
@@ -82,8 +102,7 @@ void fragment() {
 	float pixel = max(fwidth(p.x), 1e-5);
 	float shown = clamp(0.5 - d / pixel, 0.0, 1.0);
 	if (!in_gaps) {
-		vec2 outside = max(max(-p, p - map_size), vec2(0.0));
-		shown *= clamp((length(outside) - margin) / pixel + 0.5, 0.0, 1.0);
+		shown *= clamp((from_map(p) - margin) / pixel + 0.5, 0.0, 1.0);
 	}
 	COLOR = vec4(colour.rgb, colour.a * shown);
 }

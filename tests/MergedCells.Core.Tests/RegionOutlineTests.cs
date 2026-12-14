@@ -156,4 +156,13 @@ public class RegionOutlineTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => RegionOutline.Inset(loop, inset, convexRadius, arcSegments));
     }
+
+    [Fact]
+    public void Piece_is_traced_without_the_walls_in_its_region()
+    {
+        var map = Map.Create(Grid("AAB", "AAZ"), new(0, 0), new(1, 2), Walls(2, 3, (1, 0)));
+        var piece = new BoardLayout(map).Pieces[0];
+
+        Assert.Equal(6, Assert.Single(RegionOutline.Trace(piece)).Corners.Count);
+    }
 }

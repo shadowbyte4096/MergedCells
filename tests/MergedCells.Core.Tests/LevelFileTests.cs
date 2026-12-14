@@ -59,6 +59,8 @@ public class LevelFileTests
         WithTutorial("{\"lines\":[\"a\"],\"swipeHint\":\"Right\"}"),
         WithTutorial("{\"lines\":[\"a\"],\"swipeHint\":\"north\"}"),
         WithTutorial("{\"lines\":[\"a\"],\"text\":\"a\"}"),
+        WithTutorial("{\"lines\":[\"a\"],\"landings\":\"true\"}"),
+        WithTutorial("{\"lines\":[\"a\"],\"landings\":1}"),
         "null",
         Valid.Replace("\"par\":3", "\"par\":3,\"par\":99"),
         Valid.Replace("\"id\":3", "\"id\":3,\"id\":7"),
@@ -144,6 +146,18 @@ public class LevelFileTests
         var tutorial = LevelFile.Parse(WithTutorial("{\"lines\":[\"a\"],\"swipeHint\":null}")).Tutorial!;
 
         Assert.Null(tutorial.SwipeHint);
+    }
+
+    [Theory]
+    [InlineData(",\"landings\":true", true)]
+    [InlineData(",\"landings\":false", false)]
+    [InlineData(",\"landings\":null", false)]
+    [InlineData("", false)]
+    public void Parse_reads_the_landings_switch(string key, bool expected)
+    {
+        var tutorial = LevelFile.Parse(WithTutorial($"{{\"lines\":[\"a\"]{key}}}")).Tutorial!;
+
+        Assert.Equal(expected, tutorial.Landings);
     }
 
     public static TheoryData<string> TutorialNullOrLeftOut => new() { Valid, WithTutorial("null") };

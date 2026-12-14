@@ -14,6 +14,7 @@
   "end": [3, 3],
   "par": 3,
   "tutorial": {
-    "lines": ["A slide stops on the first square of a new block", "or at the edge of the map"]
+    "lines": ["A slide stops on the first square of a new block", "or at the edge. Faint squares show where."],
+    "landings": true
   }
 }

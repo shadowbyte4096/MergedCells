@@ -21,9 +21,9 @@ internal sealed class Backdrop
 
     public Backdrop(Rid parent) => this.parent = parent;
 
-    public void Show(Map map, BoardTheme theme, BoardDecor decor)
+    public void Show(BoardLayout layout, BoardTheme theme, BoardDecor decor)
     {
-        wanted = map is not null && theme is not null && decor is { Background: not BackgroundPattern.None };
+        wanted = layout is not null && theme is not null && decor is { Background: not BackgroundPattern.None };
         if (!wanted)
         {
             if (item.IsValid)
@@ -42,6 +42,7 @@ internal sealed class Backdrop
             RenderingServer.CanvasItemSetDrawIndex(item, -1);
             RenderingServer.CanvasItemSetMaterial(item, material.GetRid());
         }
+        var map = layout.Map;
         var size = BoardView.CellSize;
         RenderingServer.CanvasItemClear(item);
         RenderingServer.CanvasItemAddRect(
@@ -56,6 +57,23 @@ internal sealed class Backdrop
         material.SetShaderParameter("square", size);
         material.SetShaderParameter("margin", decorConfig.BackgroundMarginPercent / 100f);
         material.SetShaderParameter("in_gaps", decor.InGaps);
+        material.SetShaderParameter("cut_out", CutOuts(layout, WallTextures.JoinsEdge(decor.Walls, outlined: true)));
+    }
+
+    private static ImageTexture CutOuts(BoardLayout layout, bool wallsJoinEdge)
+    {
+        var image = Image.CreateEmpty(layout.Map.Columns, layout.Map.Rows, false, Image.Format.L8);
+        for (var row = 0; wallsJoinEdge && row < layout.Map.Rows; row++)
+        {
+            for (var column = 0; column < layout.Map.Columns; column++)
+            {
+                if (layout.IsCutOut(new Cell(row, column)))
+                {
+                    image.SetPixel(column, row, Colors.White);
+                }
+            }
+        }
+        return ImageTexture.CreateFromImage(image);
     }
 
     public void SetVisible(bool outlined)

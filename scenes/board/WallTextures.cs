@@ -6,16 +6,17 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// A wall square's look depends only on which neighbours are walls and, beside the map's border, on where the border is, so
-// one texture per pattern, baked on first use, covers every wall on a map and the map's edge, which is drawn as a wall in
-// the squares just off it. Each pattern has an outlined form (inset, rounded) and a flat, zoomed-out one. The plain style
-// is rings from the edge colour to the middle; the bought styles (chunk 28b) draw a rim in the edge colour round their own
-// face, and zoomed out every style is the plain flat rings.
+// A wall square's look depends only on which neighbours are walls and whether it's cut out, so one texture per pattern,
+// baked on first use, covers every wall on a map and the map's edge, which is drawn as a wall in the squares just off it.
+// The edge and the walls joined to it are cut out: their middle is the background, left clear so a worn pattern shows.
+// Each pattern has an outlined form (inset, rounded) and a flat, zoomed-out one. The plain style is rings from the edge
+// colour to the middle; the bought styles (chunk 28b) draw a rim in the edge colour round their own face, and zoomed out
+// every style is the plain flat rings.
 internal sealed class WallTextures
 {
-    // Pixels per square: drawing details like BoardView.BlockSize, not style. The outlined side keeps the ring steps
-    // sharp at the closest zoom; the flat form is only shown small
-    private const int OutlinedSide = 256;
+    // Pixels per square: drawing details like BoardView.BlockSize, not style. The outlined side is a level's: it keeps the
+    // ring steps sharp at the closest zoom; the flat form is only shown small
+    public const int OutlinedSide = 256;
     private const int FlatSide = 64;
 
     // Pixels per side of the patches a picture is baked in: one that lies in a single flat colour is worked out once
@@ -24,7 +25,7 @@ internal sealed class WallTextures
     // Planks' board lines, as a fraction of a square: a drawing detail matched to the mockup
     private const float BoardLineWidth = 0.045f;
 
-    private readonly Dictionary<(WallSides Walls, EdgePlace Place, bool Outlined), ImageTexture> textures = new();
+    private readonly Dictionary<(WallSides Walls, bool CutOut, bool Outlined), ImageTexture> textures = new();
     private readonly Color[] ringColors;
     private readonly Color wall;
     private readonly Color middle;
@@ -32,10 +33,12 @@ internal sealed class WallTextures
     private readonly WallStyle style;
     private readonly float inset;
     private readonly float corner;
-    private readonly float edgeFade;
+    private readonly int outlinedSide;
 
-    public WallTextures(BoardTheme theme, WallStyle style)
+    // side: pixels per outlined square, a multiple of Patch
+    public WallTextures(BoardTheme theme, WallStyle style, int side)
     {
+        outlinedSide = side;
         var rings = Math.Max(theme.WallRings, 1);
         ringColors = new Color[rings];
         for (var ring = 0; ring < rings; ring++)
@@ -45,7 +48,6 @@ internal sealed class WallTextures
         wall = theme.Wall;
         middle = theme.WallMiddle;
         background = theme.Background;
-        edgeFade = theme.EdgeFadeFraction;
         this.style = style;
         inset = theme.GapFraction / 2;
         // Rounded to whole board units and capped as the blocks' corners are
@@ -53,40 +55,42 @@ internal sealed class WallTextures
     }
 
     // A wall's square, or one just off the map, where the map's edge is drawn
-    public Texture2D For(Map map, Cell cell, bool outlined)
+    public Texture2D For(BoardLayout layout, Cell cell, bool outlined)
     {
-        var key = KeyOf(map, cell, outlined);
+        var key = KeyOf(layout, cell, outlined);
         if (!textures.TryGetValue(key, out var texture))
         {
-            texture = Bake(key.Walls, key.Place, outlined);
+            texture = Bake(key.Walls, key.CutOut, outlined);
             textures.Add(key, texture);
         }
         return texture;
     }
 
     // Bakes the outlined picture ahead of need; false when it's already there
-    public bool Warm(Map map, Cell cell)
+    public bool Warm(BoardLayout layout, Cell cell)
     {
-        if (textures.ContainsKey(KeyOf(map, cell, outlined: true)))
+        if (textures.ContainsKey(KeyOf(layout, cell, outlined: true)))
         {
             return false;
         }
-        _ = For(map, cell, outlined: true);
+        _ = For(layout, cell, outlined: true);
         return true;
     }
 
-    // Plain walls on the border join the edge. A bought style's face can't fade into it, so those stay apart, until
+    // Whether walls on the border join the map's edge. A bought style's face can't open into it, so those stay apart, until
     // they're zoomed out and plain too
-    private (WallSides Walls, EdgePlace Place, bool Outlined) KeyOf(Map map, Cell cell, bool outlined)
+    public static bool JoinsEdge(WallStyle style, bool outlined) => !outlined || style == WallStyle.Rings;
+
+    private (WallSides Walls, bool CutOut, bool Outlined) KeyOf(BoardLayout layout, Cell cell, bool outlined)
     {
-        var joinsEdge = !outlined || style == WallStyle.Rings;
-        var place = joinsEdge || !map.Contains(cell) ? MapEdge.Place(map, cell) : default;
-        return (WallNeighbours.Of(map, cell, joinsEdge), place, outlined);
+        var joinsEdge = JoinsEdge(style, outlined);
+        var cutOut = joinsEdge ? layout.IsCutOut(cell) : !layout.Map.Contains(cell);
+        return (WallNeighbours.Of(layout.Map, cell, joinsEdge), cutOut, outlined);
     }
 
-    private ImageTexture Bake(WallSides walls, EdgePlace place, bool outlined)
+    private ImageTexture Bake(WallSides walls, bool cutOut, bool outlined)
     {
-        var side = outlined ? OutlinedSide : FlatSide;
+        var side = outlined ? outlinedSide : FlatSide;
         var bytes = new byte[side * side * 4];
         // Rows of patches side by side: a level's first frame waits for every picture it shows
         Parallel.For(0, side / Patch, patchRow =>
@@ -95,9 +99,9 @@ internal sealed class WallTextures
             {
                 var top = patchRow * Patch;
                 var left = patchColumn * Patch;
-                if (IsOneColour(walls, place, (left + Patch / 2f) / side, (top + Patch / 2f) / side, outlined, side))
+                if (IsOneColour(walls, cutOut, (left + Patch / 2f) / side, (top + Patch / 2f) / side, outlined, side))
                 {
-                    var pixel = PixelAt(walls, place, top, left, outlined, side);
+                    var pixel = PixelAt(walls, cutOut, top, left, outlined, side);
                     for (var index = 0; index < Patch * Patch; index++)
                     {
                         Put(bytes, side, top + index / Patch, left + index % Patch, pixel);
@@ -107,7 +111,7 @@ internal sealed class WallTextures
                 for (var index = 0; index < Patch * Patch; index++)
                 {
                     var (row, column) = (top + index / Patch, left + index % Patch);
-                    Put(bytes, side, row, column, PixelAt(walls, place, row, column, outlined, side));
+                    Put(bytes, side, row, column, PixelAt(walls, cutOut, row, column, outlined, side));
                 }
             }
         });
@@ -116,19 +120,15 @@ internal sealed class WallTextures
         return ImageTexture.CreateFromImage(image);
     }
 
-    // Whether no ring's edge and none of the border's fade can reach into a patch. Both are distances, so neither changes
-    // by more across the patch than the patch's own reach from its middle
-    private bool IsOneColour(WallSides walls, EdgePlace place, float x, float y, bool outlined, int side)
+    // Whether no ring's edge can reach into a patch. Each is a distance, so it changes by no more across the patch than the
+    // patch's own reach from its middle
+    private bool IsOneColour(WallSides walls, bool cutOut, float x, float y, bool outlined, int side)
     {
-        if (outlined && style != WallStyle.Rings && !place.Outside)
+        if (outlined && style != WallStyle.Rings && !cutOut)
         {
             return false;
         }
         var reach = (Patch * 0.7072f + 1) / side;
-        if (place != default && MapEdge.MiddleShare(place, x, y, edgeFade + reach) is not (0 or 1))
-        {
-            return false;
-        }
         for (var ring = 0; ring < ringColors.Length; ring++)
         {
             var distance = WallRings.Distance(walls, x, y, outlined ? inset : 0, outlined ? corner : 0, ring, ringColors.Length);
@@ -140,7 +140,7 @@ internal sealed class WallTextures
         return true;
     }
 
-    private (Color Color, float Alpha) PixelAt(WallSides walls, EdgePlace place, int row, int column, bool outlined, int side)
+    private (Color Color, float Alpha) PixelAt(WallSides walls, bool cutOut, int row, int column, bool outlined, int side)
     {
         var ringInset = outlined ? inset : 0;
         var ringCorner = outlined ? corner : 0;
@@ -148,9 +148,9 @@ internal sealed class WallTextures
         var y = (row + 0.5f) / side;
         // Outside the wall the pixel is clear but keeps the edge colour, so filtering leaves no dark fringe
         var alpha = Coverage(walls, x, y, ringInset, ringCorner, 0, side);
-        if (place != default)
+        if (cutOut)
         {
-            return Edged(walls, place, x, y, ringInset, ringCorner, side, alpha);
+            return CutOut(walls, x, y, ringInset, ringCorner, side, alpha);
         }
         return outlined && style != WallStyle.Rings && alpha > 0
             ? (Styled(walls, x, y, side), alpha)
@@ -181,31 +181,18 @@ internal sealed class WallTextures
         return color;
     }
 
-    // The rings on the map's border, whose middle fades into the background. Off the map the background's share is clear
-    // rather than painted, so a worn pattern shows up to the rings
-    private (Color Color, float Alpha) Edged(
-        WallSides walls, EdgePlace place, float x, float y, float ringInset, float ringCorner, int side, float alpha)
+    // Rings stepping to the background, with the last one, the background itself, clear
+    private (Color Color, float Alpha) CutOut(
+        WallSides walls, float x, float y, float ringInset, float ringCorner, int side, float alpha)
     {
-        if (alpha <= 0)
-        {
-            return (wall, 0);
-        }
         var last = ringColors.Length - 1;
-        var inner = last == 0 ? 0 : Coverage(walls, x, y, ringInset, ringCorner, last, side);
-        var share = MapEdge.MiddleShare(place, x, y, edgeFade);
-        var faded = background.Lerp(middle, share);
         var color = wall;
-        // Nothing of the outer rings shows where the middle covers the pixel
-        for (var ring = 1; ring < last && inner < 1; ring++)
+        for (var ring = 1; ring < last; ring++)
         {
-            color = color.Lerp(wall.Lerp(faded, ring / (float)last), Coverage(walls, x, y, ringInset, ringCorner, ring, side));
+            color = color.Lerp(wall.Lerp(background, ring / (float)last), Coverage(walls, x, y, ringInset, ringCorner, ring, side));
         }
-        if (!place.Outside)
-        {
-            return (color.Lerp(faded, inner), alpha);
-        }
-        var shown = 1 - inner * (1 - share);
-        return (shown > 0 ? color.Lerp(middle, inner * share / shown) : middle, alpha * shown);
+        var inner = last == 0 ? 0 : Coverage(walls, x, y, ringInset, ringCorner, last, side);
+        return (color, alpha * (1 - inner));
     }
 
     // A rim in the edge colour, then the style's face: flat for ivy (the ivy is drawn over it), bricks, or boards

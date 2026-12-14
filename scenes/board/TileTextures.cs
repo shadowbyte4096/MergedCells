@@ -5,7 +5,7 @@ using MergedCells.Core;
 namespace MergedCells;
 
 // The baked pictures of one theme and wall style's tiles and map edge, and its teleporter letters. Boards share them,
-// because baking them is the slow part of a board's first drawing: through For, or the menus' boards their own set. One
+// because baking them is the slow part of a board's first drawing: through For, or the menus' boards and the shop's previews their own sets. One
 // whose sizes can't be drawn is null, with an error in the log
 internal sealed class TileTextures
 {
@@ -25,7 +25,8 @@ internal sealed class TileTextures
         return latest.Tiles;
     }
 
-    public TileTextures(BoardTheme theme, WallStyle style)
+    // wallSide: pixels per wall square, smaller for boards only ever shown small
+    public TileTextures(BoardTheme theme, WallStyle style, int wallSide = WallTextures.OutlinedSide)
     {
         if (theme.WallRings < 1)
         {
@@ -33,7 +34,7 @@ internal sealed class TileTextures
         }
         else
         {
-            Walls = new WallTextures(theme, style);
+            Walls = new WallTextures(theme, style, wallSide);
         }
         if (theme.StickyStripes < 1)
         {
@@ -80,15 +81,16 @@ internal sealed class TileTextures
 
     // Makes one thing the map needs and this doesn't have, the letters or an outlined edge, wall or trap picture; false
     // once it has them all
-    public bool WarmNext(Map map)
+    public bool WarmNext(BoardLayout layout)
     {
+        var map = layout.Map;
         if (map.Teleporters.Count > 0 && letters is null && Letters is not null)
         {
             return true;
         }
         foreach (var cell in MapEdge.Around(map, new CellRange(0, 0, map.Rows - 1, map.Columns - 1)))
         {
-            if (Walls?.Warm(map, cell) ?? false)
+            if (Walls?.Warm(layout, cell) ?? false)
             {
                 return true;
             }
@@ -104,7 +106,7 @@ internal sealed class TileTextures
                 var cell = new Cell(row, column);
                 var baked = map.TileAt(cell) switch
                 {
-                    Tile.Wall => Walls?.Warm(map, cell) ?? false,
+                    Tile.Wall => Walls?.Warm(layout, cell) ?? false,
                     Tile.Trap => Traps?.Warm() ?? false,
                     _ => false,
                 };

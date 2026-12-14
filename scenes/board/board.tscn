@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scenes/board/TrailView.cs" id="6_trail"]
 [ext_resource type="Script" path="res://scenes/board/HintView.cs" id="7_hint"]
 [ext_resource type="Script" path="res://scenes/board/RouteNumbers.cs" id="8_numbers"]
+[ext_resource type="Script" path="res://scenes/board/LandingView.cs" id="9_landings"]
 
 [node name="Board" type="Node2D"]
 script = ExtResource("1_board")
@@ -15,6 +16,11 @@ Theme = ExtResource("2_theme")
 
 [node name="Hint" type="Node2D" parent="."]
 script = ExtResource("7_hint")
+Look = ExtResource("4_look")
+
+[node name="Landings" type="Node2D" parent="."]
+visible = false
+script = ExtResource("9_landings")
 Look = ExtResource("4_look")
 
 [node name="StartMarker" type="Node2D" parent="."]
