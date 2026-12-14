@@ -16,6 +16,10 @@ public partial class Main
         intro.Finished += () =>
         {
             intro = null;
+            if (screen is ModeSelect menu)
+            {
+                menu.Backdrop.Held = false;
+            }
             music.Begin();
             GD.Print("Intro: finished");
         };

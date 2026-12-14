@@ -9,6 +9,8 @@ namespace MergedCells;
 public partial class ModeSelect : CanvasLayer, IScreen
 {
     private Control root;
+    private MenuBackdrop backdrop;
+    private Control column;
     private Control topBar;
     private Control bottomBar;
     private StarsView star;
@@ -19,6 +21,7 @@ public partial class ModeSelect : CanvasLayer, IScreen
     private SettingsSheet settings;
     private ConsentSheet consent;
     private bool dark;
+    private float safeTop;
 
     public event Action CampaignPressed;
 
@@ -36,6 +39,9 @@ public partial class ModeSelect : CanvasLayer, IScreen
 
     // The one-time ask about play data and, from chunk 33, leaderboards; Main decides what it asks
     public ConsentSheet Consent => consent;
+
+    // The moving board behind the menu, which Main opens
+    public MenuBackdrop Backdrop => backdrop;
 
     // Where the title sits, for the intro's title to land on
     public TitleSpot TitleSpot
@@ -69,6 +75,8 @@ public partial class ModeSelect : CanvasLayer, IScreen
     public override void _Ready()
     {
         root = GetNode<Control>("Root");
+        backdrop = GetNode<MenuBackdrop>("Root/Backdrop");
+        column = GetNode<Control>("Root/Centre/Column");
         topBar = GetNode<Control>("Root/TopBar");
         bottomBar = GetNode<Control>("Root/BottomBar");
         star = GetNode<StarsView>("Root/Centre/Column/Total/Star");
@@ -88,6 +96,8 @@ public partial class ModeSelect : CanvasLayer, IScreen
         GetNode<Button>("Root/Centre/Column/Infinite").Pressed += () => InfinitePressed?.Invoke();
         GetNode<Button>("Root/Centre/Column/Shop").Pressed += () => ShopPressed?.Invoke();
         GetNode<Button>("Root/TopBar/Row/SettingsButton").Pressed += () => settings.Open();
+        column.ItemRectChanged += PlaceBackdrop;
+        title.ItemRectChanged += PlaceBackdrop;
         GetViewport().SizeChanged += ApplySafeArea;
         ApplyLook();
         ApplySafeArea();
@@ -129,15 +139,21 @@ public partial class ModeSelect : CanvasLayer, IScreen
             return;
         }
         root.Theme = Looks.Ui(dark);
+        backdrop.Wear(Looks, dark);
         RenderingServer.SetDefaultClearColor(Looks.Board(dark).Background);
     }
 
     private void ApplySafeArea()
     {
         var (top, bottom) = SafeArea.Insets(this);
+        safeTop = top;
         topBar.OffsetTop = top;
         topBar.OffsetBottom = top + topBar.GetCombinedMinimumSize().Y;
         bottomBar.OffsetBottom = -bottom;
         bottomBar.OffsetTop = -bottom - bottomBar.GetCombinedMinimumSize().Y;
+        PlaceBackdrop();
     }
+
+    // Its player travels in the open space above the title
+    private void PlaceBackdrop() => backdrop.PlayerY = (safeTop + title.GetGlobalRect().Position.Y) / 2;
 }

@@ -58,6 +58,8 @@ public sealed record GameConfig
 
     public required MusicConfig Music { get; init; }
 
+    public required MenuBoardConfig MenuBoard { get; init; }
+
     // The one place a level's star thresholds are resolved: its own entry, then its chapter's, then the top-level group
     public StarsConfig StarsFor(Level level)
     {
@@ -107,6 +109,7 @@ public sealed record GameConfig
         Decor.CheckRanges();
         Feedback.CheckRanges();
         Music.CheckRanges();
+        MenuBoard.CheckRanges();
         CheckStarLimits(1, Stars, "The config's \"stars\"");
         foreach (var level in levels)
         {
@@ -287,6 +290,10 @@ public sealed record GameConfig
         if (config.Music is null)
         {
             throw new JsonException("The config's \"music\" group is null.");
+        }
+        if (config.MenuBoard is null)
+        {
+            throw new JsonException("The config's \"menuBoard\" group is null.");
         }
         return config;
     }

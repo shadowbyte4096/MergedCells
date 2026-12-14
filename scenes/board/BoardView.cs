@@ -29,12 +29,9 @@ public partial class BoardView : Node2D
     private int colorCount;
     private StyleBoxFlat[] fillBoxes;
     private StyleBoxFlat dotBox;
-    private WallTextures wallTextures;
-    private StickyTextures stickyTextures;
-    private TrapTextures trapTextures;
-    private TeleporterGlyphs teleporterGlyphs;
+    private TileTextures tiles;
     // Blocks keep their old drawing until they're rebuilt, so a replaced theme's tile textures and letters are kept until then
-    private readonly List<object> retiredTileTextures = [];
+    private readonly List<TileTextures> retiredTileTextures = [];
     // One entry per Map.Rectangles index; null for regions that are rectangles
     private IrregularShape[] irregular;
     private BoardBlocks blocks;
@@ -44,6 +41,8 @@ public partial class BoardView : Node2D
     private bool[] outlinedBuilt;
     private bool[] flatBuilt;
     private int unbuilt;
+    // The squares in view at the last UpdateView
+    private CellRange? onScreen;
     // StyleBoxFlat divides its antialiasing size by the viewport's oversampling (the stretch scale) only inside a
     // node's _Draw, and blocks are built outside one, so the boxes carry that division themselves (see RoundedBox)
     private float boxOversampling = 1;
@@ -83,6 +82,7 @@ public partial class BoardView : Node2D
         set
         {
             map = value;
+            onScreen = null;
             Recolor();
             BuildIrregularShapes();
             CreateBlocks();
@@ -114,6 +114,17 @@ public partial class BoardView : Node2D
             ShowVersion();
         }
     }
+
+    // Baked pictures several boards in one theme share, set before Theme; null, and the board bakes its own
+    internal TileTextures SharedTiles { get; set; }
+
+    // For a board that isn't showing yet: it's built a little each frame, what's on screen included, so it never holds a
+    // frame up
+    public bool BuildsUnseen { get; set; }
+
+    // Whether everything on screen is built, in the version showing
+    public bool IsBuilt => colors != null && onScreen is { } range
+        && blocks.Drawing(range).All(block => (Gap > 0 ? outlinedBuilt : flatBuilt)[block]);
 
     private bool GrowsIvy => decor?.Walls == WallStyle.Ivy;
 
@@ -189,7 +200,7 @@ public partial class BoardView : Node2D
         var fullGap = theme.GapFraction * CellSize;
         var gap = fullGap * toViewport.Scale.X >= theme.MinGapPixels ? fullGap : 0f;
         var view = toViewport.AffineInverse() * GetViewportRect();
-        var range = CellRange.Covering(
+        onScreen = CellRange.Covering(
             view.Position.X / CellSize, view.Position.Y / CellSize, view.End.X / CellSize, view.End.Y / CellSize, map.Rows, map.Columns);
 
         if (gap != Gap)
@@ -204,27 +215,31 @@ public partial class BoardView : Node2D
                 }
             }
         }
-        Build(range);
+        Build();
     }
 
     // Builds every block drawing on screen in the version being shown, then more, nearest first, within the budget
-    private void Build(CellRange? range)
+    private void Build()
     {
         if (blocks == null || colors == null || unbuilt == 0)
         {
             return;
         }
         var outlined = Gap > 0;
-        if (range is { } onScreen)
+        if (BuildsUnseen && tiles?.WarmNext(map) == true)
         {
-            foreach (var block in blocks.Drawing(onScreen))
+            return;
+        }
+        if (!BuildsUnseen && onScreen is { } range)
+        {
+            foreach (var block in blocks.Drawing(range))
             {
                 BuildIfNeeded(block, outlined);
             }
         }
 
         buildClock.Restart();
-        var order = blocks.BuildOrder(range ?? new CellRange(0, 0, map.Rows - 1, map.Columns - 1));
+        var order = blocks.BuildOrder(onScreen ?? new CellRange(0, 0, map.Rows - 1, map.Columns - 1));
         foreach (var version in new[] { outlined, !outlined })
         {
             foreach (var block in order)
@@ -308,7 +323,7 @@ public partial class BoardView : Node2D
     // Teleporter squares hold no tile and are never the start or the end, so a letter never shares a square with a mark
     private void DrawTeleporters(Rid item, int block, bool outlined)
     {
-        if (teleporterGlyphs == null)
+        if (map.Teleporters.Count == 0 || tiles?.Letters is not { } letters)
         {
             return;
         }
@@ -320,7 +335,7 @@ public partial class BoardView : Node2D
             {
                 if (cell.Row >= area.Top && cell.Row <= area.Bottom && cell.Column >= area.Left && cell.Column <= area.Right)
                 {
-                    teleporterGlyphs.Draw(item, CellCentre(cell), TeleporterLetters.For(index), outlined);
+                    letters.Draw(item, CellCentre(cell), TeleporterLetters.For(index), outlined);
                 }
             }
         }
@@ -341,9 +356,9 @@ public partial class BoardView : Node2D
                 var cell = new Cell(row, column);
                 var texture = map.TileAt(cell) switch
                 {
-                    Tile.Wall => wallTextures?.For(WallNeighbours.Of(map, cell), outlined),
-                    Tile.Sticky => stickyTextures?.For(StickyNeighbours.Of(map, cell), outlined),
-                    Tile.Trap => trapTextures?.For(outlined),
+                    Tile.Wall => tiles?.Walls?.For(WallNeighbours.Of(map, cell), outlined),
+                    Tile.Sticky => tiles?.Sticky?.For(StickyNeighbours.Of(map, cell), outlined),
+                    Tile.Trap => tiles?.Traps?.For(outlined),
                     _ => null,
                 };
                 if (texture != null)
@@ -551,70 +566,11 @@ public partial class BoardView : Node2D
 
     private void BuildTileTextures()
     {
-        if (wallTextures != null)
+        if (tiles != null)
         {
-            retiredTileTextures.Add(wallTextures);
+            retiredTileTextures.Add(tiles);
         }
-        if (stickyTextures != null)
-        {
-            retiredTileTextures.Add(stickyTextures);
-        }
-        if (trapTextures != null)
-        {
-            retiredTileTextures.Add(trapTextures);
-        }
-        if (teleporterGlyphs != null)
-        {
-            retiredTileTextures.Add(teleporterGlyphs);
-        }
-        wallTextures = null;
-        stickyTextures = null;
-        trapTextures = null;
-        teleporterGlyphs = null;
-        if (theme == null)
-        {
-            return;
-        }
-        if (theme.WallRings < 1)
-        {
-            GD.PushError($"The board theme has {theme.WallRings} wall rings; it needs at least 1.");
-        }
-        else
-        {
-            wallTextures = new WallTextures(theme, decor?.Walls ?? WallStyle.Rings);
-        }
-        if (theme.StickyStripes < 1)
-        {
-            GD.PushError($"The board theme has {theme.StickyStripes} sticky stripes; it needs at least 1.");
-        }
-        else
-        {
-            stickyTextures = new StickyTextures(theme);
-        }
-        if (!AllPositive(theme.TrapSizeFraction, theme.TrapStrokeFraction, theme.TrapFlatSizeFraction, theme.TrapFlatStrokeFraction))
-        {
-            GD.PushError(
-                $"The board theme's trap sizes ({theme.TrapSizeFraction}, {theme.TrapFlatSizeFraction}) and strokes "
-                + $"({theme.TrapStrokeFraction}, {theme.TrapFlatStrokeFraction}) must all be positive and finite.");
-        }
-        else
-        {
-            trapTextures = new TrapTextures(theme);
-        }
-        if (theme.TeleporterFont is not FontFile)
-        {
-            GD.PushError("The board theme's teleporter font must be set to a font file.");
-        }
-        else if (!AllPositive(theme.TeleporterLetterFraction, theme.TeleporterFlatLetterFraction))
-        {
-            GD.PushError(
-                $"The board theme's teleporter letter sizes ({theme.TeleporterLetterFraction}, {theme.TeleporterFlatLetterFraction}) "
-                + "must be positive and finite.");
-        }
-        else
-        {
-            teleporterGlyphs = new TeleporterGlyphs(theme);
-        }
+        tiles = theme == null ? null : SharedTiles ?? new TileTextures(theme, decor?.Walls ?? WallStyle.Rings);
     }
 
     private StyleBoxFlat RoundedBox(Color fill, int corner)
@@ -624,8 +580,6 @@ public partial class BoardView : Node2D
         box.SetCornerRadiusAll(corner);
         return box;
     }
-
-    private static bool AllPositive(params float[] values) => values.All(value => float.IsFinite(value) && value > 0);
 
     private void Recolor()
     {

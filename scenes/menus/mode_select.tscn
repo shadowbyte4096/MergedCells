@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/settings/consent_sheet.tscn" id="7_ask"]
 [ext_resource type="Script" path="res://scenes/play/CoinView.cs" id="8_coin"]
 [ext_resource type="Texture2D" path="res://themes/icons/discord-symbol-blurple.svg" id="9_discord"]
+[ext_resource type="Script" path="res://scenes/menus/MenuBackdrop.cs" id="10_backdrop"]
 
 [node name="ModeSelect" type="CanvasLayer"]
 script = ExtResource("1_mode")
@@ -23,6 +24,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("3_theme")
+
+[node name="Backdrop" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_backdrop")
 
 [node name="TopBar" type="MarginContainer" parent="Root"]
 layout_mode = 1
@@ -121,25 +132,25 @@ text = "Campaign"
 [node name="CustomLevels" type="Button" parent="Root/Centre/Column"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"PillButton"
+theme_type_variation = &"MenuPill"
 text = "Custom levels"
 
 [node name="Infinite" type="Button" parent="Root/Centre/Column"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"PillButton"
+theme_type_variation = &"MenuPill"
 text = "Infinite"
 
 [node name="Shop" type="Button" parent="Root/Centre/Column"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"PillButton"
+theme_type_variation = &"MenuPill"
 text = "Shop"
 
 [node name="SaveNotice" type="Label" parent="Root/Centre/Column"]
 visible = false
 layout_mode = 2
-theme_type_variation = &"Muted"
+theme_type_variation = &"OverBoard"
 horizontal_alignment = 1
 autowrap_mode = 3
 

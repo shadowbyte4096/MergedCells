@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scenes/play/StarsView.cs" id="7_stars"]
 [ext_resource type="Script" path="res://scenes/menus/PageDots.cs" id="9_dots"]
 [ext_resource type="PackedScene" path="res://scenes/settings/settings_sheet.tscn" id="10_sheet"]
+[ext_resource type="Script" path="res://scenes/menus/MenuBackdrop.cs" id="11_backdrop"]
 
 [node name="LevelSelect" type="CanvasLayer"]
 script = ExtResource("1_select")
@@ -23,6 +24,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("3_theme")
+
+[node name="Backdrop" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_backdrop")
 
 [node name="Layout" type="VBoxContainer" parent="Root"]
 layout_mode = 1

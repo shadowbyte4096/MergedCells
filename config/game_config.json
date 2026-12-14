@@ -328,5 +328,26 @@
     "minSilenceSeconds": 8,
     "maxSilenceSeconds": 16,
     "fadeOutSeconds": 1
+  },
+  "menuBoard": {
+    "strengthPercent": 50,
+    "squareSize": 72,
+    "driftSquaresPerSecond": 1.1,
+    "slowestPercent": 25,
+    "fastestPercent": 150,
+    "easeSeconds": 0.8,
+    "reachRows": 4,
+    "pauseSeconds": 0.75,
+    "endSeconds": 1.2,
+    "fadeSeconds": 1,
+    "travelRows": 29,
+    "maxStripSquares": 8,
+    "minMoves": 14,
+    "maxClimbRows": 2,
+    "maxDropRows": 6,
+    "wallPercent": 6,
+    "trapPercent": 5,
+    "teleporterPercent": 4,
+    "maxTries": 2000
   }
 }

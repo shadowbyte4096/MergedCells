@@ -72,10 +72,15 @@ public partial class Main : Node
         else if (what == NotificationWMCloseRequest)
         {
             CancelMapJob();
+            menuBoards?.Stop();
         }
     }
 
-    public override void _ExitTree() => CancelMapJob();
+    public override void _ExitTree()
+    {
+        CancelMapJob();
+        menuBoards?.Stop();
+    }
 
     public override void _Ready()
     {
@@ -178,6 +183,7 @@ public partial class Main : Node
         menu.InfinitePressed += () => ShowInfiniteSetup();
         menu.ShopPressed += ShowShop;
         menu.Open(Progress().TotalStars, SaveGameFile.Current.Coins, SaveGameFile.Notice);
+        ShowBoard(menu);
         WireConsent(menu);
         back = null;
         atRoot = true;
@@ -188,7 +194,9 @@ public partial class Main : Node
         var select = Open<LevelSelect>(LevelSelectScene);
         select.LevelChosen += ShowLevel;
         select.BackPressed += ShowModeSelect;
-        select.Open(campaign, Progress(), chapter);
+        var progress = Progress();
+        select.Open(campaign, progress, chapter);
+        ShowBoards(select, progress, chapter);
         back = ShowModeSelect;
     });
 

@@ -15,6 +15,7 @@ public partial class LevelSelect : CanvasLayer, IScreen
 
     private readonly List<ChapterPage> pages = [];
     private Control root;
+    private MenuBackdrop backdrop;
     private Control layout;
     private Label totalLabel;
     private Control clip;
@@ -47,6 +48,9 @@ public partial class LevelSelect : CanvasLayer, IScreen
 
     public SettingsSheet Settings => settings;
 
+    // The moving boards behind the pages, which Main opens with one for each open chapter
+    public MenuBackdrop Backdrop => backdrop;
+
     public bool Dark
     {
         set
@@ -61,6 +65,7 @@ public partial class LevelSelect : CanvasLayer, IScreen
     public override void _Ready()
     {
         root = GetNode<Control>("Root");
+        backdrop = GetNode<MenuBackdrop>("Root/Backdrop");
         layout = GetNode<Control>("Root/Layout");
         totalLabel = GetNode<Label>("Root/Layout/TopBar/Row/Total/TotalLabel");
         clip = GetNode<Control>("Root/Layout/Pages/Clip");
@@ -79,6 +84,9 @@ public partial class LevelSelect : CanvasLayer, IScreen
         previous.Pressed += () => Unswiped(() => Page(-1));
         next.Pressed += () => Unswiped(() => Page(1));
         clip.Resized += LayPages;
+        // Its player weaves behind the tiles
+        backdrop.Resized += () => backdrop.PlayerY = backdrop.Size.Y / 2;
+        backdrop.PlayerY = backdrop.Size.Y / 2;
         GetViewport().SizeChanged += ApplySafeArea;
         ApplyLook();
         ApplySafeArea();
@@ -177,7 +185,7 @@ public partial class LevelSelect : CanvasLayer, IScreen
             return;
         }
         slideElapsed += delta;
-        strip.Position = new Vector2(slide.At(slideElapsed), 0);
+        SetStrip(slide.At(slideElapsed));
         if (slide.IsDone(slideElapsed))
         {
             FinishSlide();
@@ -288,7 +296,17 @@ public partial class LevelSelect : CanvasLayer, IScreen
         PlaceChevrons();
     }
 
-    private void Place() => strip.Position = new Vector2(-index * clip.Size.X + offset, 0);
+    private void Place() => SetStrip(-index * clip.Size.X + offset);
+
+    // The boards stay put and mix by how far the strip has moved
+    private void SetStrip(float x)
+    {
+        strip.Position = new Vector2(x, 0);
+        if (clip.Size.X > 0)
+        {
+            backdrop.PagePosition = -x / clip.Size.X;
+        }
+    }
 
     // From the screen's edge to past the icon, level with the heading; the icon stays where it was beside the heading
     private void PlaceChevrons()
@@ -351,6 +369,7 @@ public partial class LevelSelect : CanvasLayer, IScreen
             return;
         }
         root.Theme = Looks.Ui(dark);
+        backdrop.Wear(Looks, dark);
         RenderingServer.SetDefaultClearColor(Looks.Board(dark).Background);
     }
 

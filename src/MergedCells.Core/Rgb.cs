@@ -28,5 +28,12 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 
     public override string ToString() => $"#{R:x2}{G:x2}{B:x2}";
 
+    /// <summary>This colour at <paramref name="percent"/> (0 to 100) over <paramref name="other"/>, each channel to the nearest.</summary>
+    public Rgb Mix(Rgb other, int percent)
+    {
+        byte Channel(byte mine, byte theirs) => (byte)((mine * percent + theirs * (100 - percent) + 50) / 100);
+        return new Rgb(Channel(R, other.R), Channel(G, other.G), Channel(B, other.B));
+    }
+
     private static byte Byte(string text, int start) => byte.Parse(text.AsSpan(start, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
 }

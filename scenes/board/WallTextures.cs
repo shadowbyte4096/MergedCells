@@ -53,6 +53,17 @@ internal sealed class WallTextures
         return texture;
     }
 
+    // Bakes the outlined picture ahead of need; false when it's already there
+    public bool Warm(WallSides walls)
+    {
+        if (textures.ContainsKey((walls, true)))
+        {
+            return false;
+        }
+        _ = For(walls, outlined: true);
+        return true;
+    }
+
     private ImageTexture Bake(WallSides walls, bool outlined)
     {
         var side = outlined ? OutlinedSide : FlatSide;

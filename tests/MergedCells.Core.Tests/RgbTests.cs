@@ -35,4 +35,22 @@ public class RgbTests
     {
         Assert.False(Rgb.TryParse(null, out _));
     }
+
+    [Theory, AutoData]
+    public void Mix_of_0_percent_is_the_other_colour(Rgb colour, Rgb other)
+    {
+        Assert.Equal(other, colour.Mix(other, 0));
+    }
+
+    [Theory, AutoData]
+    public void Mix_of_100_percent_is_this_colour(Rgb colour, Rgb other)
+    {
+        Assert.Equal(colour, colour.Mix(other, 100));
+    }
+
+    [Fact]
+    public void Mix_rounds_to_the_nearest()
+    {
+        Assert.Equal(Rgb.Parse("#808080"), Rgb.Parse("#000000").Mix(Rgb.Parse("#ffffff"), 50));
+    }
 }

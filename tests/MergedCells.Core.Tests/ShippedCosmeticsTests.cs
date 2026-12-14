@@ -171,4 +171,17 @@ public partial class ShippedCosmeticsTests
     {
         Shipped.CheckPrices(GameConfig.Parse(Read("game_config.json")).Shop);
     }
+
+    // The menus' text sits on the moving board, whose colours are mixed into the background
+    [Theory]
+    [MemberData(nameof(EveryPalette))]
+    public void Ink_reads_on_every_faded_fill(string id, bool dark)
+    {
+        var palette = Shipped.ThemeFor(id).For(dark);
+        var strength = GameConfig.Parse(Read("game_config.json")).MenuBoard.StrengthPercent;
+
+        Assert.All(
+            palette.Fills.Append(palette.WallMiddle),
+            fill => Assert.True(Contrast.Ratio(palette.Ink, fill.Mix(palette.Background, strength)) >= 4.5));
+    }
 }

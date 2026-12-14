@@ -32,6 +32,17 @@ internal sealed class TrapTextures
             ? outlined ??= Bake(OutlinedSide, size, stroke)
             : flat ??= Bake(FlatSide, flatSize, flatStroke);
 
+    // As WallTextures.Warm
+    public bool Warm()
+    {
+        if (outlined is not null)
+        {
+            return false;
+        }
+        _ = For(outlinedForm: true);
+        return true;
+    }
+
     private ImageTexture Bake(int side, float crossSize, float width)
     {
         var bytes = new byte[side * side * 4];
