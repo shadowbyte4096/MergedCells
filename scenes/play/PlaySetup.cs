@@ -53,6 +53,9 @@ public sealed record PlaySetup(string Title)
     // Starts each visit's play record (at the map's start and at each Retry); null records nothing
     public Func<PlayRecorder> Recording { get; init; }
 
+    // The settings sheet's "Save map to my levels", returning the row's new text; null hides the row
+    public Func<string> SaveMap { get; init; }
+
     // The Hint button's hints; null hides it
     public HintSource Hints { get; init; }
 }

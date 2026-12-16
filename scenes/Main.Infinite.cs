@@ -164,6 +164,7 @@ public partial class Main
             Recording = InfiniteRecording(choice, map),
             ScoreFinish = moves => ScoreInfinite(run, choice, map.Score, moves),
             RunLine = () => InfiniteCard.RunLine(run),
+            SaveMap = SaveInfiniteMap(choice, map),
         });
         back = () => ShowInfiniteSetup();
     }
@@ -185,6 +186,29 @@ public partial class Main
         var coins = paid > 0 ? $", {CoinWords.Earned(paid)} ({CoinWords.Balance(Wallet.Balance)})" : "";
         GD.Print($"Infinite run: map {run.Maps}, {Plural(moves, "move")} ({score.Efficiency / 100}%){kept}, +{score.KeptPoints}, run {run.Score}, streak {run.Streak}, last {window}{(raised ? ", new best" : "")}{coins}");
         return InfiniteCard.Of(score, run, before, after, GameConfigFile.Current.Infinite.Scoring, paid);
+    }
+
+    // Writes the map once as the player's own custom level; a second press says it's there rather than making a copy
+    private static Func<string> SaveInfiniteMap(InfiniteChoice choice, InfiniteMap map)
+    {
+        const string Saved = "Saved to Custom levels";
+        var done = false;
+        return () =>
+        {
+            if (done)
+            {
+                return Saved;
+            }
+            var level = CustomLevelCopies.FromMap(map.Map, $"Difficulty {choice.Difficulty}", Guid.NewGuid(), Now());
+            CustomLevelFiles.Write(level);
+            if (CustomLevelFiles.Notice is { } problem)
+            {
+                return problem;
+            }
+            done = true;
+            GD.Print($"Infinite: map saved as custom level {level.Id}");
+            return Saved;
+        };
     }
 
     // Whether a best rose, so the caller writes the save

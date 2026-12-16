@@ -124,6 +124,15 @@ text = "Reduce motion"
 layout_mode = 2
 mouse_filter = 2
 
+[node name="SaveMapRow" type="Button" parent="Sheet/Column"]
+visible = false
+script = ExtResource("roomy_RoomyButton")
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SheetRow"
+text = "Save map to my levels"
+alignment = 0
+
 [node name="PrivacyRow" type="Button" parent="Sheet/Column"]
 script = ExtResource("roomy_RoomyButton")
 layout_mode = 2

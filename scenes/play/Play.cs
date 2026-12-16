@@ -221,6 +221,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         pointers.HideAtOnce();
         results.Hide();
         settings.Close();
+        settings.SaveMap = setup.SaveMap;
         hintSheet.Close();
         newMap.Visible = setup.NewMap;
         DisarmNewMap();

@@ -37,6 +37,8 @@ public partial class SettingsSheet : Control
     private Label deleteResult;
     private Label playerId;
     private Button copyId;
+    private Button saveMapRow;
+    private string saveMapText;
     private Guid? player;
     private Appearance current;
     private bool deleteArmed;
@@ -62,6 +64,9 @@ public partial class SettingsSheet : Control
 
     // Set by Main when the screen opens
     public Func<SheetValues> Current { get; set; }
+
+    // Set by Play for each map: null hides the row
+    public Func<string> SaveMap { get; set; }
 
     public bool IsOpen => Visible;
 
@@ -95,6 +100,9 @@ public partial class SettingsSheet : Control
         deleteResult = GetNode<Label>("Sheet/Privacy/Scroll/Body/DeleteResult");
         playerId = GetNode<Label>("Sheet/Privacy/Scroll/Body/PlayerId");
         copyId = GetNode<Button>("Sheet/Privacy/Scroll/Body/CopyId");
+        saveMapRow = GetNode<Button>("Sheet/Column/SaveMapRow");
+        saveMapText = saveMapRow.Text;
+        saveMapRow.Pressed += () => saveMapRow.Text = SaveMap?.Invoke() ?? saveMapText;
 
         // The texts that go with each kind's answer live with its wording version in Core
         playDataSwitch.Text = ConsentWordings.PlayData.SwitchLabel;
@@ -143,6 +151,8 @@ public partial class SettingsSheet : Control
     // Always on the main page
     public void Open()
     {
+        saveMapRow.Visible = SaveMap is not null;
+        saveMapRow.Text = saveMapText;
         ShowPage(privacy: false);
         Refresh();
         Show();

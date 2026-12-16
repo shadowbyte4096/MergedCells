@@ -56,6 +56,18 @@ public class CustomLevelCopiesTests
 
     [Theory]
     [AutoData]
+    public void Map_copy_is_the_same_level_relabelled(Guid id, string name)
+    {
+        var map = Map.Create(new[,] { { 7, 7, 3 }, { 9, 9, 5 } }, new(0, 0), new(1, 2), TestMaps.Traps(2, 3, (0, 2)));
+
+        var copy = CustomLevelCopies.FromMap(map, name, id, Then);
+
+        Assert.Equal(new[,] { { 1, 1, 2 }, { 3, 3, 4 } }, copy.Map.RegionGrid());
+        Assert.True(RegionGrids.SameLevel(map, copy.Map));
+    }
+
+    [Theory]
+    [AutoData]
     public void Campaign_copy_cuts_a_long_name(Guid id)
     {
         var level = new Level(7, "Abcdefghijklmnopq", 1, TestMaps.Example(), 3);

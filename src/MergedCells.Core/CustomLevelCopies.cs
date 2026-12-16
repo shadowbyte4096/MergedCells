@@ -26,8 +26,15 @@ public static class CustomLevelCopies
         {
             throw new ArgumentException($"Level {level.Id} has a sticky square, which a custom level can't hold.", nameof(level));
         }
-        var copy = RegionGrids.Rebuild(map.RegionGrid(), tiles, map.Teleporters, map.Start, map.End);
-        return new CustomLevel(id, Name(level.Name, maxNameLength), copy, edited);
+        return FromMap(map, Name(level.Name, maxNameLength), id, edited);
+    }
+
+    // Any map, such as an infinite one, as the player's own level, relabelled as every edit leaves one. The name must be clean
+    public static CustomLevel FromMap(Map map, string name, Guid id, DateTimeOffset edited)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var copy = RegionGrids.Rebuild(map.RegionGrid(), map.HasTiles ? map.TileGrid() : null, map.Teleporters, map.Start, map.End);
+        return new CustomLevel(id, name, copy, edited);
     }
 
     private static string Name(string name, int maxNameLength)
