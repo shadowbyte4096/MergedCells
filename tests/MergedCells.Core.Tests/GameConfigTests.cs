@@ -91,7 +91,7 @@ public class GameConfigTests
         """{"strengthPercent":50,"squareSize":72,"driftSquaresPerSecond":1.1,"slowestPercent":25,"fastestPercent":150,"easeSeconds":0.8,"reachRows":4,"pauseSeconds":0.75,"endSeconds":1.2,"fadeSeconds":1,"travelRows":29,"maxStripSquares":8,"minMoves":14,"maxClimbRows":2,"maxDropRows":6,"wallPercent":6,"trapPercent":5,"teleporterPercent":4,"maxTries":2000}""";
 
     private const string Valid =
-        """{"input":{"swipeThreshold":1},"slide":""" + SlideGroup + ""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1},"camera":"""
+        """{"input":{"swipeThreshold":1,"tapMinUnits":84},"slide":""" + SlideGroup + ""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1},"camera":"""
         + CameraGroup + ""","levelSelect":""" + LevelSelectGroup + ""","campaign":""" + CampaignGroup + ""","generator":""" + GeneratorGroup + ""","difficulty":""" + DifficultyGroup + ""","climb":""" + ClimbGroup + ""","customLevels":""" + CustomLevelsGroup + ""","infinite":""" + InfiniteGroup + ""","server":""" + ServerGroup + ""","privacy":""" + PrivacyGroup + ""","leaderboard":""" + LeaderboardGroup + ""","library":""" + LibraryGroup + ""","intro":""" + IntroGroup + ""","coins":""" + CoinsGroup + ""","shop":""" + ShopGroup + ""","coinPacks":""" + CoinPacksGroup + ""","hints":""" + HintsGroup + ""","ads":""" + AdsGroup + ""","routes":""" + RoutesGroup + ""","decor":""" + DecorGroup + ""","feedback":""" + FeedbackGroup + ""","music":""" + MusicGroup + ""","menuBoard":""" + MenuBoardGroup + "}";
 
     private const string ChapterThreeStars =
@@ -99,6 +99,7 @@ public class GameConfigTests
 
     private static string ConfigText(
         float threshold = 1,
+        double tapMin = 84,
         double squaresPerSecond = 1,
         double maxSeconds = 1,
         double trapShrink = 1,
@@ -158,7 +159,7 @@ public class GameConfigTests
         string menuBoard = MenuBoardGroup) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $$$"""{"input":{"swipeThreshold":{{{threshold}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"coinPacks":{{{coinPacks}}},"hints":{{{hints}}},"ads":{{{ads}}},"routes":{{{routes}}},"decor":{{{decor}}},"feedback":{{{feedback}}},"music":{{{music}}},"menuBoard":{{{menuBoard}}}}""");
+            $$$"""{"input":{"swipeThreshold":{{{threshold}}},"tapMinUnits":{{{tapMin}}}},"slide":{"squaresPerSecond":{{{squaresPerSecond}}},"maxSeconds":{{{maxSeconds}}},"trapShrinkSeconds":{{{trapShrink}}},"trapPauseSeconds":{{{trapPause}}},"trapGrowSeconds":{{{trapGrow}}},"teleportShrinkSeconds":{{{teleportShrink}}},"teleportGrowSeconds":{{{teleportGrow}}}},"stars":{"twoStarMinExtraMoves":{{{twoStarMin}}},"twoStarExtraParPercent":{{{twoStarPercent}}},"oneStarMinExtraMoves":{{{oneStarMin}}},"oneStarExtraParPercent":{{{oneStarPercent}}}},"camera":{"readableSquareSize":{{{readable}}},"closestSquareSize":{{{closest}}},"followZonePercent":{{{zonePercent}}},"glideSeconds":{{{glide}}},"openingSeconds":{{{opening}}},"openingHoldSeconds":{{{hold}}},"zoomStep":{{{zoomStep}}},"gestureSlop":{{{slop}}},"pointerFadeSeconds":{{{pointerFade}}}},"levelSelect":{{{levelSelect}}},"campaign":{"gatePercent":{{{gatePercent}}},"chapterGatePercent":{{{chapterGatePercent}}},"chapterStars":{{{chapterStars}}},"levelStars":{{{levelStars}}}},"generator":{"acrossWeight":1,"downWeight":1,"singleWeight":1,"blockWeight":1,"maxStripPercent":1,"maxBlockSide":{{{maxBlockSide}}},"bendPercent":1,"maxBendSquares":3,"cornerPercent":1,"minDistancePercent":1,"maxAttempts":{{{maxAttempts}}},"maxWallRun":{{{maxWallRun}}}},"difficulty":{"nearOptimalExtraMoves":{{{nearOptimalExtraMoves}}},"bruteForceLookahead":{{{bruteForceLookahead}}},"caps":{"awayMoves":1,"greedyGap":1,"decoys":{{{decoysCap}}},"nearOptimalRoutes":1,"bruteForceExtraMoves":1},"weights":{{{weights}}},"modeWeights":{{{modeWeights}}}},"climb":{"maxSteps":{{{maxSteps}}},"stallSteps":{{{stallSteps}}},{{{climbWeights}}}},"customLevels":{"newSide":{{{newSide}}},"minSide":{{{minSide}}},"maxSide":{{{maxSide}}},"maxNameLength":{{{maxNameLength}}},"bands":{{{bands}}}},"infinite":{{{infinite}}},"server":{{{server}}},"privacy":{{{privacy}}},"leaderboard":{{{leaderboard}}},"library":{{{library}}},"intro":{{{intro}}},"coins":{{{coins}}},"shop":{{{shop}}},"coinPacks":{{{coinPacks}}},"hints":{{{hints}}},"ads":{{{ads}}},"routes":{{{routes}}},"decor":{{{decor}}},"feedback":{{{feedback}}},"music":{{{music}}},"menuBoard":{{{menuBoard}}}}""");
 
     // The server group with every value valid unless given
     private static string Server(
@@ -185,13 +186,14 @@ public class GameConfigTests
     public static TheoryData<string> InvalidTexts => new()
     {
         "{}",
-        Valid.Replace("""{"input":{"swipeThreshold":1},""", "{"),
+        Valid.Replace("""{"input":{"swipeThreshold":1,"tapMinUnits":84},""", "{"),
         Valid.Replace(""","slide":""" + SlideGroup, ""),
         Valid.Replace(""","stars":{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1}""", ""),
-        Valid.Replace("""{"swipeThreshold":1}""", "null"),
+        Valid.Replace("""{"swipeThreshold":1,"tapMinUnits":84}""", "null"),
         Valid.Replace(SlideGroup, "null"),
         Valid.Replace("""{"twoStarMinExtraMoves":1,"twoStarExtraParPercent":1,"oneStarMinExtraMoves":1,"oneStarExtraParPercent":1}""", "null"),
-        Valid.Replace("""{"swipeThreshold":1}""", "{}"),
+        Valid.Replace("""{"swipeThreshold":1,"tapMinUnits":84}""", "{}"),
+        Valid.Replace(""","tapMinUnits":84""", ""),
         Valid.Replace("""{"squaresPerSecond":1,""", "{"),
         Valid.Replace(""","maxSeconds":1""", ""),
         Valid.Replace(""","trapShrinkSeconds":1""", ""),
@@ -962,6 +964,8 @@ public class GameConfigTests
     public static TheoryData<string> OutOfRangeTexts => new()
     {
         ConfigText(threshold: 0),
+        ConfigText(tapMin: -1),
+        ConfigText(tapMin: 200.5),
         ConfigText(squaresPerSecond: 0),
         ConfigText(maxSeconds: 0),
         ConfigText(trapShrink: 0),
@@ -1060,6 +1064,20 @@ public class GameConfigTests
     public void A_value_out_of_range_fails_the_range_check(string text)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => GameConfig.Parse(text).CheckRanges([]));
+    }
+
+    [Fact]
+    public void A_tap_minimum_of_zero_turns_padding_off_and_passes()
+    {
+        Assert.Null(Record.Exception(() => GameConfig.Parse(ConfigText(tapMin: 0)).CheckRanges([])));
+    }
+
+    [Fact]
+    public void A_tap_minimum_out_of_range_is_named()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => GameConfig.Parse(ConfigText(tapMin: 201)).CheckRanges([]));
+
+        Assert.Equal("input.tapMinUnits", exception.ParamName);
     }
 
     [Theory]

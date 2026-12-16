@@ -80,6 +80,7 @@ public sealed record GameConfig
     {
         ArgumentNullException.ThrowIfNull(levels);
         _ = new SwipeDetector(Input.SwipeThreshold);
+        Input.CheckTapMinimum();
         _ = SlideTiming.Seconds(1, Slide);
         _ = TrapTiming.Seconds(Slide);
         _ = TeleportTiming.Seconds(0, Slide);
@@ -406,6 +407,17 @@ public sealed record InputConfig
 {
     // In viewport units (the 720-wide base)
     public required float SwipeThreshold { get; init; }
+
+    // In viewport units: the least each way a button answers a touch (84 is 48 dp on a 411 dp-wide phone); 0 is no padding
+    public required double TapMinUnits { get; init; }
+
+    internal void CheckTapMinimum()
+    {
+        if (!double.IsFinite(TapMinUnits) || TapMinUnits < 0 || TapMinUnits > 200)
+        {
+            throw new ArgumentOutOfRangeException("input.tapMinUnits", TapMinUnits, "Must be from 0 to 200.");
+        }
+    }
 }
 
 public sealed record SlideConfig

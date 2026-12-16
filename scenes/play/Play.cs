@@ -62,6 +62,9 @@ public partial class Play : Node2D, IScreen, IMapWait
     private int eventsRun;
     private IReadOnlyList<SlideCue> cues = [];
     private int cuesRun;
+
+    // Reduced motion when the slide began: it ends in the frame after it starts, sounding only how it ended
+    private bool instant;
     private bool dark;
 
     public event Action NextPressed;
@@ -292,6 +295,11 @@ public partial class Play : Node2D, IScreen, IMapWait
         // A loop, because a long frame can pass several of a move's events, finish it, and start the remembered one
         while (sliding is { } current)
         {
+            if (instant)
+            {
+                // Read every pass: an event may set a camera wait, which reduced motion keeps at 0 anyway
+                elapsed = Math.Max(elapsed, timeline.Seconds);
+            }
             // One event per pass, in the timeline's order, so a frame that skips past several still runs them all. A jump's
             // wait moves every later time, so the next event's time is read only after it is set
             if (eventsRun < timeline.Events.Count && elapsed >= timeline.Events[eventsRun].At)
@@ -310,12 +318,12 @@ public partial class Play : Node2D, IScreen, IMapWait
             }
             if (!current.Trapped)
             {
-                ActiveTrail.Stretch(board.CellCentre(current.To));
-                ActiveTrail.Release();
+                ActiveTrail?.Stretch(board.CellCentre(current.To));
+                ActiveTrail?.Release();
             }
             player.Cell = current.To;
             SetPlayerScale(1);
-            var leftover = elapsed - timeline.Seconds;
+            var leftover = instant ? 0 : elapsed - timeline.Seconds;
             sliding = null;
             // The map was given up for a new one: a remembered move mustn't start, or finish it. Only the par route moves now
             if (waiting)
@@ -355,8 +363,14 @@ public partial class Play : Node2D, IScreen, IMapWait
         SetPlayerScale(frame.Scale);
         if (frame.Sliding)
         {
-            ActiveTrail.Stretch(player.Position);
+            ActiveTrail?.Stretch(player.Position);
         }
+    }
+
+    private IReadOnlyList<SlideCue> CuesFor(MoveTimeline slideTimeline)
+    {
+        var all = SlideCues.Of(slideTimeline, GameConfigFile.Current.Slide);
+        return instant ? SlideCues.Outcome(all) : all;
     }
 
     // The par route replay is something to watch, so it sounds but doesn't vibrate
@@ -396,17 +410,17 @@ public partial class Play : Node2D, IScreen, IMapWait
     // The player has slid into a teleporter: its trail ends there, and the camera may need time to show the partner
     private void ReachTeleporter(PlayerSlide slide, int jump)
     {
-        ActiveTrail.Stretch(board.CellCentre(slide.Runs[jump].To));
-        ActiveTrail.Release();
+        ActiveTrail?.Stretch(board.CellCentre(slide.Runs[jump].To));
+        ActiveTrail?.Release();
         timeline = timeline.WithWait(jump, camera.Reveal(board.CellCentre(slide.Runs[jump + 1].From)));
-        cues = SlideCues.Of(timeline, GameConfigFile.Current.Slide);
+        cues = CuesFor(timeline);
     }
 
     // The player has grown out of a partner and slides on: a new trail strip, followed like any slide
     private void BeginRun(PlayerSlide slide, int run)
     {
         var from = board.CellCentre(slide.Runs[run].From);
-        ActiveTrail.Begin(from);
+        ActiveTrail?.Begin(from);
         camera.Follow(from, board.CellCentre(slide.Runs[run].To), timeline.RunEnd(run) - timeline.RunStart(run));
     }
 
@@ -414,8 +428,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     private void Catch(PlayerSlide slide)
     {
         player.Cell = slide.Reached;
-        ActiveTrail.Stretch(board.CellCentre(slide.Reached));
-        ActiveTrail.Release();
+        ActiveTrail?.Stretch(board.CellCentre(slide.Reached));
+        ActiveTrail?.Release();
         camera.Recentre(board.CellCentre(slide.To));
     }
 
@@ -653,7 +667,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     {
         // Worked out first, so a throw leaves no half-started slide behind
         timeline = new MoveTimeline(slide, GameConfigFile.Current.Slide);
-        cues = SlideCues.Of(timeline, GameConfigFile.Current.Slide);
+        instant = Motion.Reduced;
+        cues = CuesFor(timeline);
         sliding = slide;
         elapsed = 0;
         eventsRun = 0;
@@ -665,7 +680,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         }
         hintView.Clear();
         recorder?.Move(slide.Direction, ActiveMs);
-        ActiveTrail.Begin(board.CellCentre(slide.From));
+        ActiveTrail?.Begin(board.CellCentre(slide.From));
         camera.Follow(board.CellCentre(slide.From), board.CellCentre(slide.Runs[0].To), timeline.RunEnd(0));
         RefreshMoves();
         var through = "";

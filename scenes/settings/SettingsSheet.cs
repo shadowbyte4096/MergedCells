@@ -25,6 +25,7 @@ public partial class SettingsSheet : Control
     private CheckButton soundSwitch;
     private CheckButton musicSwitch;
     private CheckButton vibrationSwitch;
+    private CheckButton reducedMotionSwitch;
     private CheckButton playDataSwitch;
     private Label playDataNote;
     private CheckButton leaderboardsSwitch;
@@ -49,6 +50,8 @@ public partial class SettingsSheet : Control
     public event Action<bool> MusicChosen;
 
     public event Action<bool> VibrationChosen;
+
+    public event Action<bool> ReducedMotionChosen;
 
     public event Action<ConsentWording, bool> ConsentChosen;
 
@@ -77,6 +80,7 @@ public partial class SettingsSheet : Control
         musicSwitch = GetNode<CheckButton>("Sheet/Column/MusicSwitch");
         vibrationSwitch = GetNode<CheckButton>("Sheet/Column/VibrationSwitch");
         vibrationSwitch.Visible = OS.HasFeature("mobile");
+        reducedMotionSwitch = GetNode<CheckButton>("Sheet/Column/ReducedMotionSwitch");
         playDataSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/PlayDataSwitch");
         playDataNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/PlayDataNote");
         leaderboardsSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/LeaderboardsSwitch");
@@ -112,6 +116,7 @@ public partial class SettingsSheet : Control
         soundSwitch.Toggled += on => SoundChosen?.Invoke(on);
         musicSwitch.Toggled += on => MusicChosen?.Invoke(on);
         vibrationSwitch.Toggled += on => VibrationChosen?.Invoke(on);
+        reducedMotionSwitch.Toggled += on => ReducedMotionChosen?.Invoke(on);
         GetNode<Button>("Sheet/Column/PrivacyRow").Pressed += () => ShowPage(privacy: true);
         GetNode<Button>("Sheet/Privacy/Header/Back").Pressed += () => ShowPage(privacy: false);
         GetNode<Button>("Sheet/Column/DiscordRow").Pressed += () => OS.ShellOpen(Community.DiscordUrl);
@@ -155,6 +160,7 @@ public partial class SettingsSheet : Control
         soundSwitch.SetPressedNoSignal(values.Sound);
         musicSwitch.SetPressedNoSignal(values.Music);
         vibrationSwitch.SetPressedNoSignal(values.Vibration);
+        reducedMotionSwitch.SetPressedNoSignal(values.ReducedMotion);
         gapsSwitch.SetPressedNoSignal(values.BackgroundInGaps);
         // It changes nothing while the background is plain
         gapsSwitch.Disabled = !values.HasBackground;

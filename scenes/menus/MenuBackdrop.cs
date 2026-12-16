@@ -149,7 +149,9 @@ public partial class MenuBackdrop : Control
     private static void Show(MenuBoardView view, double alpha)
     {
         view.Visible = alpha > 0;
-        view.Moving = alpha > 0;
+        // Read every frame, so the switch stops or starts the board behind the settings sheet at once. A board that never
+        // moves never ends, so it never gives way to another
+        view.Moving = alpha > 0 && !Motion.Reduced;
         if (alpha > 0)
         {
             view.BuildsUnseen = false;

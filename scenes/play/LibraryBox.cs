@@ -27,7 +27,7 @@ public partial class LibraryBox : HBoxContainer
             CustomMinimumSize = new Vector2(1, 0),
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        like = new Button { FocusMode = FocusModeEnum.None, Visible = false, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        like = new RoomyButton { FocusMode = FocusModeEnum.None, Visible = false, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         like.Pressed += OnLikePressed;
         AddChild(line);
         AddChild(like);

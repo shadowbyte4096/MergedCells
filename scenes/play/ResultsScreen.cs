@@ -35,6 +35,8 @@ public partial class ResultsScreen : Control
     private long coins;
     private WinTimeline win;
     private IntroClock clock;
+    // Reduced motion when the card opened: shown finished, its sounds and vibrations still at their moments
+    private bool still;
     private int eventsRun;
     private Label[] bestValues = [];
 
@@ -97,7 +99,7 @@ public partial class ResultsScreen : Control
         makingBar = new MakingBar { Visible = false, Text = "Making…" };
         nextButton.AddChild(makingBar);
         makingBar.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        cancelButton = new Button { Visible = false, Text = "Cancel", ThemeTypeVariation = "CaptionButton", FocusMode = FocusModeEnum.None };
+        cancelButton = new RoomyButton { Visible = false, Text = "Cancel", ThemeTypeVariation = "CaptionButton", FocusMode = FocusModeEnum.None };
         nextButton.AddChild(cancelButton);
         cancelButton.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
         cancelButton.OffsetTop = 0;
@@ -178,7 +180,10 @@ public partial class ResultsScreen : Control
             Rest();
             return;
         }
-        Pose(t);
+        if (!still)
+        {
+            Pose(t);
+        }
     }
 
     // What the finish paid; 0 hides the line. Called before the Show method, whose celebration counts them up
@@ -260,9 +265,18 @@ public partial class ResultsScreen : Control
         win = new WinTimeline(earned, atPar, coins, bests.Length > 0, GameConfigFile.Current.Feedback);
         clock = new IntroClock();
         eventsRun = 0;
+        still = Motion.Reduced;
         // Its final width from the start, so the line doesn't shift as the number grows
         coinsLabel.CustomMinimumSize = new Vector2(coinsLabel.GetCombinedMinimumSize().X, 0);
-        Pose(0);
+        if (still)
+        {
+            Pose(win.Seconds);
+            stars.Pops = null;
+        }
+        else
+        {
+            Pose(0);
+        }
         SetProcess(true);
         Show();
         Feedback.Vibrate(GameConfigFile.Current.Feedback.Vibration.Win);

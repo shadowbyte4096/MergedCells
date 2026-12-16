@@ -3,7 +3,8 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// The Sound, Music and Vibration settings. Turning one on gives a sample, so the player knows it worked
+// The Sound, Music, Vibration and Reduce motion settings. Turning sound, music or vibration on gives a sample, so the
+// player knows it worked
 public partial class Main
 {
     private static void OnSoundChosen(bool on)
@@ -35,5 +36,14 @@ public partial class Main
         SaveGameFile.Save();
         GD.Print($"Setting: vibration {(on ? "on" : "off")}");
         Feedback.Vibrate(GameConfigFile.Current.Feedback.Vibration.Stop);
+    }
+
+    // Once chosen, the player's answer wins over the phone's "Remove animations" for good
+    private static void OnReducedMotionChosen(bool on)
+    {
+        SaveGameFile.Current.ReducedMotion = on;
+        SaveGameFile.Save();
+        GD.Print($"Setting: reduced motion {(on ? "on" : "off")}");
+        Motion.Refresh();
     }
 }

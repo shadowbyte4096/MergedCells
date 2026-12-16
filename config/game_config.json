@@ -1,6 +1,7 @@
 {
   "input": {
-    "swipeThreshold": 40
+    "swipeThreshold": 40,
+    "tapMinUnits": 84
   },
   "slide": {
     "squaresPerSecond": 15,

@@ -21,6 +21,8 @@ public partial class ChapterCard : CanvasLayer, IScreen
     private float[] below = [];
     private LineTimeline timeline;
     private IntroClock clock;
+    // Reduced motion when the card opened: every line in place from the first frame
+    private bool still;
 
     public event Action StartPressed;
 
@@ -79,7 +81,8 @@ public partial class ChapterCard : CanvasLayer, IScreen
         below = new float[lines.Length];
         timeline = new LineTimeline(lines.Length, GameConfigFile.Current.Feedback);
         clock = new IntroClock();
-        Pose(0);
+        still = Motion.Reduced;
+        Pose(still ? timeline.Seconds : 0);
         SetProcess(true);
         Feedback.Celebrate(Sounds.Chapter);
         GD.Print($"Screen: chapter card, {finished.Number} complete, {next.Number} ({next.Name}) next");
@@ -87,7 +90,7 @@ public partial class ChapterCard : CanvasLayer, IScreen
 
     public override void _Process(double delta)
     {
-        var t = clock.Tick(delta);
+        var t = still ? timeline.Seconds : clock.Tick(delta);
         Pose(t);
         if (t >= timeline.Seconds)
         {

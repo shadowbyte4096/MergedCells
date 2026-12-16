@@ -19,6 +19,9 @@ public sealed class HintGhost
 
     public double Cycle => fadeSeconds + timeline.Seconds + holdSeconds + fadeSeconds;
 
+    // The ghost on its stop at full strength: what reduced motion shows, still
+    public (MoveFrame Frame, double Alpha) Still => (timeline.At(timeline.Seconds), 1);
+
     public (MoveFrame Frame, double Alpha) At(double elapsed)
     {
         var time = elapsed % Cycle;

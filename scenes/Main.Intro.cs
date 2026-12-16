@@ -25,5 +25,9 @@ public partial class Main
         };
         AddChild(intro);
         GD.Print("Intro: started");
+        if (Motion.Reduced)
+        {
+            intro.Skip();
+        }
     }
 }

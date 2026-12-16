@@ -28,4 +28,13 @@ public sealed class PointerFade
 
     // For a new map: no fade out
     public void HideAtOnce() => Alpha = 0;
+
+    // Reduced motion: where the fade would end, at once. Returns whether the opacity changed, as Step does
+    public bool Snap(bool shown)
+    {
+        var next = shown ? 1f : 0f;
+        var changed = next != Alpha;
+        Alpha = next;
+        return changed;
+    }
 }

@@ -2,7 +2,8 @@ using Godot;
 
 namespace MergedCells;
 
-// One dot per open chapter on the level select, the current one solid. Sizes and colours come from the PageDots theme entries.
+// One dot per open chapter on the level select, the current one solid, the others rings (a shape as well as a colour, so
+// the current one stands out for anyone). Sizes and colours come from the PageDots theme entries.
 public partial class PageDots : Control
 {
     private const string ThemeType = "PageDots";
@@ -41,7 +42,15 @@ public partial class PageDots : Control
         for (var i = 0; i < count; i++)
         {
             var centre = new Vector2(left + i * (size + gap) + size / 2f, Size.Y / 2);
-            DrawCircle(centre, size / 2f, GetThemeColor(i == current ? "dot_on" : "dot_off", ThemeType), antialiased: true);
+            if (i == current)
+            {
+                DrawCircle(centre, size / 2f, GetThemeColor("dot_on", ThemeType), antialiased: true);
+            }
+            else
+            {
+                var ring = GetThemeConstant("ring_width", ThemeType);
+                DrawCircle(centre, (size - ring) / 2f, GetThemeColor("dot_off", ThemeType), filled: false, width: ring, antialiased: true);
+            }
         }
     }
 }

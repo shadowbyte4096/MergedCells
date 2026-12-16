@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/input/RoomyButton.cs" id="roomy_RoomyButton"]
 [ext_resource type="Script" path="res://scenes/menus/LibraryScreen.cs" id="1_screen"]
 [ext_resource type="Resource" path="res://themes/app_looks.tres" id="2_looks"]
 [ext_resource type="Theme" path="res://themes/light_ui_theme.tres" id="3_theme"]
@@ -45,6 +46,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Back" type="Button" parent="Root/Layout/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -63,6 +65,7 @@ clip_text = true
 text_overrun_behavior = 3
 
 [node name="Yours" type="Button" parent="Root/Layout/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -119,6 +122,7 @@ mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="Difficulty" type="Button" parent="Root/Layout/FilterRow/Filters"]
+script = ExtResource("roomy_RoomyButton")
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
@@ -127,6 +131,7 @@ text = "Any difficulty"
 clip_text = true
 
 [node name="Size" type="Button" parent="Root/Layout/FilterRow/Filters"]
+script = ExtResource("roomy_RoomyButton")
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
@@ -181,6 +186,7 @@ theme_type_variation = &"PillButton"
 text = "Load more"
 
 [node name="Unblock" type="Button" parent="Root/Layout/Scroll/Margin/Column"]
+script = ExtResource("roomy_RoomyButton")
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
@@ -189,6 +195,7 @@ theme_type_variation = &"CaptionButton"
 text = "Unblock everyone"
 
 [node name="Discord" type="Button" parent="Root/Layout/Scroll/Margin/Column"]
+script = ExtResource("roomy_RoomyButton")
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0

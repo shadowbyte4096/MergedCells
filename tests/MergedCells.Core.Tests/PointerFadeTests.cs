@@ -75,4 +75,18 @@ public class PointerFadeTests
     {
         Assert.Equal("camera.pointerFadeSeconds", Assert.Throws<ArgumentOutOfRangeException>(() => new PointerFade(seconds)).ParamName);
     }
+
+    // Reduced motion: shown or hidden at once, as the fade would end
+    [Theory]
+    [InlineData(true, 1f)]
+    [InlineData(false, 0f)]
+    public void Snap_shows_and_hides_at_once(bool shown, float alpha)
+    {
+        var fade = new PointerFade(0.2);
+        fade.Step(!shown, 0.2);
+
+        fade.Snap(shown);
+
+        Assert.Equal(alpha, fade.Alpha);
+    }
 }

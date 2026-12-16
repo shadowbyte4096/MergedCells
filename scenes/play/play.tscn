@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/input/RoomyButton.cs" id="roomy_RoomyButton"]
 [ext_resource type="Script" path="res://scenes/play/Play.cs" id="1_play"]
 [ext_resource type="Script" path="res://scenes/board/BoardCamera.cs" id="2_camera"]
 [ext_resource type="PackedScene" path="res://scenes/board/board.tscn" id="3_board"]
@@ -78,6 +79,8 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Back" type="Button" parent="Hud/Root/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
+Bounds = NodePath("../..")
 layout_mode = 2
 size_flags_vertical = 0
 focus_mode = 0
@@ -112,6 +115,8 @@ text = "Run 0 · streak 0"
 horizontal_alignment = 1
 
 [node name="SettingsButton" type="Button" parent="Hud/Root/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
+Bounds = NodePath("../..")
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 size_flags_vertical = 0
@@ -171,6 +176,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Caption" type="Button" parent="Hud/Root/BottomBar/Row/Undo"]
+script = ExtResource("roomy_RoomyButton")
+Bounds = NodePath("../../..")
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CaptionButton"
@@ -211,6 +218,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Caption" type="Button" parent="Hud/Root/BottomBar/Row/Hint"]
+script = ExtResource("roomy_RoomyButton")
+Bounds = NodePath("../../..")
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CaptionButton"
@@ -229,6 +238,8 @@ icon = ExtResource("20_new_map")
 icon_alignment = 1
 
 [node name="Caption" type="Button" parent="Hud/Root/BottomBar/Row/NewMap"]
+script = ExtResource("roomy_RoomyButton")
+Bounds = NodePath("../../..")
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CaptionButton"
@@ -246,6 +257,8 @@ icon = ExtResource("7_restart")
 icon_alignment = 1
 
 [node name="Caption" type="Button" parent="Hud/Root/BottomBar/Row/Restart"]
+script = ExtResource("roomy_RoomyButton")
+Bounds = NodePath("../../..")
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CaptionButton"

@@ -13,6 +13,13 @@ public readonly record struct SlideCue(SlideCueKind Kind, Cell Cell, double At);
 
 public static class SlideCues
 {
+    /// <summary>A slide that happens at once (reduced motion) sounds only how it ended: its stop or its trap.</summary>
+    public static IReadOnlyList<SlideCue> Outcome(IReadOnlyList<SlideCue> cues)
+    {
+        ArgumentNullException.ThrowIfNull(cues);
+        return cues.Where(cue => cue.Kind is SlideCueKind.Stop or SlideCueKind.Trap).ToArray();
+    }
+
     /// <summary>
     /// A move's cues in time order, given the camera waits set so far: in and out of each teleporter, then the trap or the
     /// stop. A wait set later moves the cues after it but never their number or order. The way out is as the player starts

@@ -16,6 +16,7 @@ public partial class Main
         sheet.SoundChosen += OnSoundChosen;
         sheet.MusicChosen += OnMusicChosen;
         sheet.VibrationChosen += OnVibrationChosen;
+        sheet.ReducedMotionChosen += OnReducedMotionChosen;
         sheet.ConsentChosen += (wording, on) => OnConsentChosen(sheet, wording, on);
         sheet.DeleteConfirmed += () => DeleteMyData(sheet);
     }
@@ -38,7 +39,8 @@ public partial class Main
             CosmeticsFile.Current.BackgroundFor(save.ChosenBackground) != CosmeticsFile.Current.DefaultBackground,
             save.Sound,
             save.Music,
-            save.Vibration);
+            save.Vibration,
+            Motion.Reduced);
     }
 
     // A save that can't be written can't keep the answer or the player ID, so nothing is recorded in that run

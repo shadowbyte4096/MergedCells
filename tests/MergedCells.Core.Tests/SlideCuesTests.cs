@@ -34,6 +34,21 @@ public class SlideCuesTests
         Assert.Equal(at, cue.At, Tolerance);
     }
 
+    // Reduced motion: a slide that happens at once sounds only how it ended
+    [Fact]
+    public void Outcome_of_a_teleporter_slide_is_its_stop()
+    {
+        var cue = Assert.Single(SlideCues.Outcome(SlideCues.Of(TwoJumps, Config)));
+
+        Assert.Equal((SlideCueKind.Stop, new Cell(4, 5)), (cue.Kind, cue.Cell));
+    }
+
+    [Fact]
+    public void Outcome_of_a_trapped_slide_is_its_trap()
+    {
+        Assert.Equal(SlideCueKind.Trap, Assert.Single(SlideCues.Outcome(SlideCues.Of(Trapped, Config))).Kind);
+    }
+
     [Fact]
     public void Plain_slide_has_one_cue_its_stop()
     {

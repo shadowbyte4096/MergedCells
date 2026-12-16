@@ -25,6 +25,15 @@ public sealed class RouteReplay
         this.holdSeconds = holdSeconds;
     }
 
+    private RouteReplay(double holdSeconds)
+    {
+        route = [];
+        this.holdSeconds = holdSeconds;
+    }
+
+    // Reduced motion: the route is drawn at once, then kept on screen for as long as playing it would have taken
+    public static RouteReplay Holding(double seconds) => new(seconds);
+
     public bool Finished => skipped || (next == route.Count && still >= holdSeconds);
 
     // The move to start now, if any: at most one a call, and never while one slides

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/input/RoomyButton.cs" id="roomy_RoomyButton"]
+[ext_resource type="Script" path="res://scenes/input/RoomyTextureButton.cs" id="roomy_RoomyTextureButton"]
 [ext_resource type="Script" path="res://scenes/menus/ModeSelect.cs" id="1_mode"]
 [ext_resource type="Resource" path="res://themes/app_looks.tres" id="2_looks"]
 [ext_resource type="Theme" path="res://themes/light_ui_theme.tres" id="3_theme"]
@@ -53,6 +55,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="SettingsButton" type="Button" parent="Root/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 size_flags_vertical = 0
@@ -166,6 +169,7 @@ mouse_filter = 2
 theme_type_variation = &"Bar"
 
 [node name="Credits" type="Button" parent="Root/BottomBar"]
+script = ExtResource("roomy_RoomyButton")
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
@@ -173,6 +177,7 @@ theme_type_variation = &"CaptionButton"
 text = "Credits"
 
 [node name="Discord" type="TextureButton" parent="Root/BottomBar"]
+script = ExtResource("roomy_RoomyTextureButton")
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 8

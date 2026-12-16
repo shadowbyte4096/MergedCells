@@ -113,7 +113,65 @@ public class SaveGameJsonTests
     internal static string Valid16 =>
         Valid15.Replace("\"version\":15", "\"version\":16").Replace("\"sound\":false", "\"sound\":false,\"music\":false");
 
+    // Version 17 (chunk 36) adds the reduced-motion choice, null until the player makes one
+    internal static string Valid17 =>
+        Valid16.Replace("\"version\":16", "\"version\":17").Replace("\"music\":false", "\"music\":false,\"reducedMotion\":null");
+
     private static Level Example4 => new(4, "Level 4", 1, TestMaps.Example(), 3);
+
+    [Fact]
+    public void Version_17_save_reads_a_null_reduced_motion()
+    {
+        Assert.Null(SaveGame.Parse(Valid17).ReducedMotion);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Version_17_save_reads_its_reduced_motion(bool reduced)
+    {
+        var text = Valid17.Replace("\"reducedMotion\":null", $"\"reducedMotion\":{(reduced ? "true" : "false")}");
+
+        Assert.Equal(reduced, SaveGame.Parse(text).ReducedMotion);
+    }
+
+    [Fact]
+    public void Version_16_save_has_no_reduced_motion_choice()
+    {
+        Assert.Null(SaveGame.Parse(Valid16).ReducedMotion);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Reduced_motion_survives_a_round_trip(bool? reduced)
+    {
+        Assert.Equal(reduced, SaveGame.Parse(new SaveGame { ReducedMotion = reduced }.ToJson()).ReducedMotion);
+    }
+
+    [Fact]
+    public void Version_17_save_without_reduced_motion_is_broken()
+    {
+        Assert.Throws<JsonException>(() => SaveGame.Parse(Valid17.Replace(",\"reducedMotion\":null", "")));
+    }
+
+    [Fact]
+    public void Version_16_save_with_reduced_motion_is_broken()
+    {
+        var text = Valid16.Replace("\"music\":false", "\"music\":false,\"reducedMotion\":true");
+
+        Assert.Throws<JsonException>(() => SaveGame.Parse(text));
+    }
+
+    // Every key is present in the versions that have it, so a never-made choice is written as null, not left out
+    [Fact]
+    public void Written_save_has_reduced_motion_even_when_null()
+    {
+        var settings = JsonDocument.Parse(new SaveGame().ToJson()).RootElement.GetProperty("settings");
+
+        Assert.Equal(JsonValueKind.Null, settings.GetProperty("reducedMotion").ValueKind);
+    }
 
     [Fact]
     public void Version_16_save_reads_its_music()
@@ -726,13 +784,13 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_16_without_the_version_3_keys()
+    public void Written_save_is_version_17_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
         var cosmetics = root.GetProperty("cosmetics");
 
         Assert.Equal(
-            (16, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
+            (17, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
                 JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
@@ -1096,8 +1154,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("17.0", 17)]
-    [InlineData("17e0", 17)]
+    [InlineData("18.0", 18)]
+    [InlineData("18e0", 18)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

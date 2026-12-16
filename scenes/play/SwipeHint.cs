@@ -12,6 +12,9 @@ public partial class SwipeHint : Control
     private bool fits;
     private double seconds;
 
+    // Reduced motion when it was set: the dot sits still at the track's end
+    private bool still;
+
     // Null hides it
     public Direction? Direction
     {
@@ -20,6 +23,7 @@ public partial class SwipeHint : Control
         {
             direction = value;
             seconds = 0;
+            still = Motion.Reduced;
             Visible = direction is not null && fits;
         }
     }
@@ -39,7 +43,7 @@ public partial class SwipeHint : Control
 
     public override void _Process(double delta)
     {
-        if (Visible)
+        if (Visible && !still)
         {
             seconds += delta;
             QueueRedraw();
@@ -81,6 +85,12 @@ public partial class SwipeHint : Control
         DrawPolygon(
             [start + side, end + side, end - side, start - side],
             [track with { A = 0 }, track, track, track with { A = 0 }]);
+
+        if (still)
+        {
+            DrawCircle(end - along * radius, radius, dot, antialiased: true);
+            return;
+        }
 
         // The loop's phases, as percentages of loop_ms: fade in, slide, fade out, then a pause
         var fadeInEnd = GetThemeConstant("fade_in_percent", nameof(SwipeHint)) / 100.0;

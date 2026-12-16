@@ -214,7 +214,7 @@ public partial class InfiniteSetup : CanvasLayer, IScreen, IMapWait
         bar = new MakingBar { Visible = false, Text = "Making map…" };
         play.AddChild(bar);
         bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        cancel = new Button { Visible = false, Text = "Cancel", ThemeTypeVariation = "CaptionButton", FocusMode = Control.FocusModeEnum.None };
+        cancel = new RoomyButton { Visible = false, Text = "Cancel", ThemeTypeVariation = "CaptionButton", FocusMode = Control.FocusModeEnum.None };
         play.AddChild(cancel);
         cancel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
         cancel.OffsetTop = 0;

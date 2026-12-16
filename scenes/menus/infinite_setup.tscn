@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/input/RoomyButton.cs" id="roomy_RoomyButton"]
 [ext_resource type="Script" path="res://scenes/menus/InfiniteSetup.cs" id="1_setup"]
 [ext_resource type="Resource" path="res://themes/app_looks.tres" id="2_looks"]
 [ext_resource type="Theme" path="res://themes/light_ui_theme.tres" id="3_theme"]
@@ -35,6 +36,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Back" type="Button" parent="Root/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -51,6 +53,7 @@ text = "Infinite"
 horizontal_alignment = 1
 
 [node name="SettingsButton" type="Button" parent="Root/TopBar/Row"]
+script = ExtResource("roomy_RoomyButton")
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 size_flags_vertical = 4

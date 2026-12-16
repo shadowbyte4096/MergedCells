@@ -261,6 +261,11 @@ public partial class LevelSelect : CanvasLayer, IScreen
         slideTarget = Math.Clamp(target, 0, pages.Count - 1);
         slide = new PageSlide(-index * width + offset, -slideTarget * width, config.PageSeconds);
         slideElapsed = 0;
+        // Reduced motion: straight to the page. A finger dragging the strip is the player's own motion and stays
+        if (Motion.Reduced)
+        {
+            FinishSlide();
+        }
     }
 
     private void FinishSlide()

@@ -150,14 +150,14 @@
       "light": {
         "background": "#f3f1ec", "ink": "#2e2a40", "card": "#ffffff", "muted": "#464255", "chart": "#4a4560",
         "placeholder": "#e6e5e8", "disabled": "#9a979f", "pressed": "#555262", "new": "#9a6a00",
-        "fills": ["#f9d3d1", "#f9e6b3", "#cfe8cf", "#cde0f5", "#e1d5f2"],
+        "fills": ["#ddb8b6", "#fdeab7", "#cae3ca", "#bed1e6", "#baaeca"],
         "outline": "#2e2a40", "end": "#2e2a40", "wall": "#2e2a40", "wallMiddle": "#bdb7c9",
         "trap": "#b3261e", "teleporter": "#2457a6", "player": "#2e2a40"
       },
       "dark": {
         "background": "#141320", "ink": "#ecebf6", "card": "#2a2935", "muted": "#b6b5c1", "chart": "#c9c6dc",
         "placeholder": "#41404c", "disabled": "#757480", "pressed": "#c1c0cb", "new": "#ffd77a",
-        "fills": ["#4b2a30", "#463b1c", "#223f2a", "#1f3755", "#372b50"],
+        "fills": ["#49282e", "#5b4f2f", "#2f4c36", "#253c5b", "#2d2145"],
         "outline": "#ecebf6", "end": "#ecebf6", "wall": "#ecebf6", "wallMiddle": "#5a5670",
         "trap": "#ff8a7a", "teleporter": "#8cc3ff", "player": "#ecebf6"
       }
@@ -168,7 +168,7 @@
       "light": {
         "background": "#fbf0e8", "ink": "#3b2230", "card": "#ffffff", "muted": "#5a3d4a", "chart": "#55374a",
         "placeholder": "#eee6e8", "disabled": "#a8959d", "pressed": "#5f4553", "new": "#b5462c",
-        "fills": ["#fbcfc4", "#fcdcbc", "#f8e7ad", "#f4cbd8", "#e2d3ee"],
+        "fills": ["#f1c5ba", "#f7d7b8", "#fcebb0", "#d0a9b6", "#cabcd6"],
         "outline": "#3b2230", "end": "#3b2230", "wall": "#3b2230", "wallMiddle": "#c9b2bb",
         "trap": "#a3261c", "teleporter": "#5a2a8a", "player": "#3b2230"
       },

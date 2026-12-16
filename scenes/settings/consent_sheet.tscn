@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/input/RoomyButton.cs" id="roomy_RoomyButton"]
 [ext_resource type="Script" path="res://scenes/settings/ConsentSheet.cs" id="1_ask"]
 
 [node name="ConsentSheet" type="Control"]
@@ -69,6 +70,7 @@ alignment = 1
 theme_override_constants/separation = 40
 
 [node name="Terms" type="Button" parent="Sheet/Column/Links"]
+script = ExtResource("roomy_RoomyButton")
 visible = false
 layout_mode = 2
 focus_mode = 0
@@ -76,6 +78,7 @@ theme_type_variation = &"CaptionButton"
 text = "Terms"
 
 [node name="Policy" type="Button" parent="Sheet/Column/Links"]
+script = ExtResource("roomy_RoomyButton")
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CaptionButton"

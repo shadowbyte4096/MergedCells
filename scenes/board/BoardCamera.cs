@@ -76,7 +76,7 @@ public partial class BoardCamera : Camera2D
         else
         {
             Begin(space.PlanOpening(ToCore(start)));
-            opening = true;
+            opening = glide != null;
             GD.Print($"Camera: opening zoom, {SquaresAcross(space.ReadableZoom):0} squares across");
         }
         Apply();
@@ -109,6 +109,19 @@ public partial class BoardCamera : Camera2D
         {
             Begin(plan);
         }
+    }
+
+    // Reduced motion's drawn par route: the whole map at once, so every stop and number is on screen for the hold
+    public void ShowWhole()
+    {
+        if (space == null)
+        {
+            return;
+        }
+        glide = null;
+        opening = false;
+        view = space.Whole;
+        Apply();
     }
 
     // The player has reached a teleporter whose partner, in board units, is about to be the player's square. Returns how
@@ -321,8 +334,16 @@ public partial class BoardCamera : Camera2D
         Apply();
     }
 
+    // Under reduced motion every glide jumps to its end, so Reveal finds nothing left to wait for
     private void Begin(CameraGlide plan)
     {
+        if (Motion.Reduced)
+        {
+            view = space.Clamp(plan.To);
+            glide = null;
+            Apply();
+            return;
+        }
         glide = plan;
         glideElapsed = 0;
     }

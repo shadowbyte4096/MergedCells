@@ -65,4 +65,14 @@ public class HintGhostTests
         var first = ghost.At(during);
         AssertAt(first.Frame, first.Alpha, ghost.At(during + ghost.Cycle));
     }
+
+    // Reduced motion: the ghost shown still, on its stop at full strength
+    [Theory]
+    [AutoData]
+    public void Still_is_the_ghost_on_its_stop_at_full_strength(double fade, double hold)
+    {
+        var ghost = new HintGhost(Timeline, fade, hold);
+
+        AssertAt(Timeline.At(Timeline.Seconds), 1, ghost.Still);
+    }
 }

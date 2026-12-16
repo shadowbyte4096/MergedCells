@@ -4,14 +4,19 @@ namespace MergedCells.Core;
 
 /// <summary>
 /// The default theme's readability rules, which every theme must meet: text at 4.5:1 on what it sits on (the card's coins
-/// line, bold at 34, counts as large text at 3:1), and board pieces at 3:1 on every fill, so a bought theme is never
-/// harder to read than Teal. Disabled colours have no rule (under 3:1 by chunk 6b's design).
+/// line, bold at 34, counts as large text at 3:1), board pieces at 3:1 on every fill, and fills that stay apart for
+/// colour-blind players, so a bought theme is never harder to read than Teal. Disabled colours have no rule (under 3:1 by
+/// chunk 6b's design).
 /// </summary>
 public static class PaletteContrast
 {
     private const double Text = 4.5;
 
     private const double Large = 3;
+
+    // CIEDE2000 between any two fills as a colour-blind player sees them: 90% of Teal's own closest pair (2.90, light Teal
+    // under protanopia), so fills told apart by lightness pass and fills told apart only by hue don't
+    private const double Fills = 2.6;
 
     public static IReadOnlyList<string> Problems(Palette palette)
     {
@@ -54,6 +59,23 @@ public static class PaletteContrast
                 if (palette.Fills[i] == palette.Fills[j])
                 {
                     problems.Add($"fills {i + 1} and {j + 1} are the same colour");
+                }
+            }
+        }
+        foreach (var kind in Enum.GetValues<ColourDeficiency>())
+        {
+            var seen = palette.Fills.Select(fill => ColourVision.Simulate(fill, kind)).ToArray();
+            for (var i = 0; i < seen.Length; i++)
+            {
+                for (var j = i + 1; j < seen.Length; j++)
+                {
+                    var apart = ColourDifference.Ciede2000(seen[i], seen[j]);
+                    if (apart < Fills)
+                    {
+                        problems.Add(string.Create(
+                            CultureInfo.InvariantCulture,
+                            $"fills {i + 1} and {j + 1} are {apart:0.00} apart for {kind.ToString().ToLowerInvariant()}, below {Fills:0.0}"));
+                    }
                 }
             }
         }

@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 16;
+    public const int CurrentVersion = 17;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -62,6 +62,9 @@ public sealed class SaveGame
     public bool Music { get; set; } = true;
 
     public bool Vibration { get; set; } = true;
+
+    /// <summary>The player's reduced-motion choice (since version 17), null until they make one, when the phone's setting counts.</summary>
+    public bool? ReducedMotion { get; set; }
 
     /// <summary>The player's coin balance (since version 8). <see cref="Wallet"/> is the one place it rises.</summary>
     public long Coins => coins;
@@ -552,6 +555,11 @@ public sealed class SaveGame
         {
             save.Music = file.Settings.Music ?? throw new JsonException("The save's \"music\" is null.");
         }
+        keys.Require(keys.Settings, "reducedMotion", 17);
+        if (keys.Number >= 17)
+        {
+            save.ReducedMotion = file.Settings.ReducedMotion;
+        }
         if (keys.Number >= 12)
         {
             save.BackgroundInGaps = file.Settings.BackgroundInGaps ?? throw new JsonException("The save's \"backgroundInGaps\" is null.");
@@ -862,7 +870,7 @@ public sealed class SaveGame
         var file = new SaveJson
         {
             Version = CurrentVersion,
-            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps, Sound = Sound, Vibration = Vibration, Music = Music },
+            Settings = new SettingsJson { Appearance = Appearance, BackgroundInGaps = BackgroundInGaps, Sound = Sound, Vibration = Vibration, Music = Music, ReducedMotion = ReducedMotion },
             Levels = levels.OrderBy(pair => pair.Key).ToDictionary(
                 pair => pair.Key,
                 pair => new LevelRecordJson { BestMoves = pair.Value.BestMoves, Layout = pair.Value.Layout, Hinted = pair.Value.Hinted }),
@@ -1194,6 +1202,10 @@ internal sealed record SettingsJson
     // Since version 16 (chunk 36)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Music { get; init; }
+
+    // Since version 17 (chunk 36). Written even when null: null is a choice not yet made, and the key is always present
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public bool? ReducedMotion { get; init; }
 }
 
 internal sealed record LevelRecordJson

@@ -17,6 +17,8 @@ public partial class BoardPreview : Control
     private SheetPreview shown;
     private double loopClock;
     private bool sliding;
+    // Reduced motion: the looped trail shown still, as the rows show a trail, until the switch goes off
+    private bool heldStill;
 
     // Set before the first ShowBoard
     internal PreviewTiles Tiles { get; set; }
@@ -62,6 +64,7 @@ public partial class BoardPreview : Control
         var view = board.GetNode<PlayerView>("Player");
         view.Look = preview.Look;
         view.Cell = preview.Player;
+        heldStill = false;
         loopClock = 0;
         sliding = false;
         SetProcess(IsVisibleInTree() && preview.LoopTrail);
@@ -89,6 +92,24 @@ public partial class BoardPreview : Control
         var trail = board.GetNode<TrailView>("Trail");
         var start = board.CellCentre(run.From);
         var end = board.CellCentre(run.To);
+        if (Motion.Reduced)
+        {
+            if (!heldStill)
+            {
+                heldStill = true;
+                sliding = false;
+                trail.Clear();
+                trail.ShowStill(start, end);
+                player.Position = end;
+            }
+            return;
+        }
+        if (heldStill)
+        {
+            heldStill = false;
+            trail.Clear();
+            loopClock = 0;
+        }
         if (loopClock < slideSeconds)
         {
             if (!sliding)

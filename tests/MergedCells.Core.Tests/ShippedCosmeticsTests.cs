@@ -78,6 +78,19 @@ public partial class ShippedCosmeticsTests
         Assert.Empty(colours.Where(colour => !roles.ContainsKey(colour)).Select(colour => colour.ToString()));
     }
 
+    // Marks that alone tell something (which pages exist) and placeholder text must read: muted, never disabled
+    [Theory]
+    [InlineData("PageDots/colors/dot_off", false)]
+    [InlineData("PageDots/colors/dot_off", true)]
+    [InlineData("NameField/colors/font_placeholder_color", false)]
+    [InlineData("NameField/colors/font_placeholder_color", true)]
+    public void Readable_marks_are_muted(string entry, bool dark)
+    {
+        var line = ThemeFile($"{Mode(dark)}_ui_theme.tres").Split('\n').Single(text => text.StartsWith(entry + " = ", StringComparison.Ordinal));
+
+        Assert.Equal(Shipped.DefaultTheme.For(dark).Muted, ToRgb(ColourPattern().Match(line)));
+    }
+
     // CosmeticLooks recolours colours, StyleBoxFlat and three baked icons; any other kind of resource in a UI theme file
     // would keep Teal's colours in every bought theme, so it has to be taught to CosmeticLooks first
     [Theory]
@@ -183,5 +196,18 @@ public partial class ShippedCosmeticsTests
         Assert.All(
             palette.Fills.Append(palette.WallMiddle),
             fill => Assert.True(Contrast.Ratio(palette.Ink, fill.Mix(palette.Background, strength)) >= 4.5));
+    }
+
+    // The level select's inactive page dots are muted rings on the moving board: they alone say how many chapters are open
+    [Theory]
+    [MemberData(nameof(EveryPalette))]
+    public void Muted_marks_read_on_every_faded_fill(string id, bool dark)
+    {
+        var palette = Shipped.ThemeFor(id).For(dark);
+        var strength = GameConfig.Parse(Read("game_config.json")).MenuBoard.StrengthPercent;
+
+        Assert.All(
+            palette.Fills.Append(palette.WallMiddle).Select(fill => fill.Mix(palette.Background, strength)).Append(palette.Background),
+            under => Assert.True(Contrast.Ratio(palette.Muted, under) >= 3));
     }
 }

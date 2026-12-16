@@ -14,6 +14,18 @@ public class PaletteContrastTests
         Assert.Empty(PaletteContrast.Problems(Palettes.TealDark));
     }
 
+    // Equal lightness, so only hue tells them apart; red and green are what deuteranopia confuses
+    [Fact]
+    public void Fills_differing_only_in_hue_fail_for_deuteranopia()
+    {
+        var palette = Palettes.TealLight with
+        {
+            Fills = new[] { "#e8c4c4", "#e5c9b0", "#d6d2a8", "#bfd6b8", "#b8d4d0" }.Select(Rgb.Parse).ToArray(),
+        };
+
+        Assert.Contains(PaletteContrast.Problems(palette), problem => problem.Contains("for deuteranopia", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Low_ink_on_background_is_named()
     {

@@ -77,4 +77,35 @@ public class RouteReplayTests
     {
         Assert.Throws<ArgumentException>(() => new RouteReplay([], pause, hold));
     }
+
+    // Reduced motion: the route drawn at once stays shown as long as its replay would have taken
+    [Theory]
+    [AutoData]
+    public void Holding_replay_finishes_after_its_seconds(double seconds)
+    {
+        var replay = RouteReplay.Holding(seconds);
+        replay.Tick(seconds / 2, false);
+        var halfway = replay.Finished;
+        replay.Tick(seconds / 2, false);
+
+        Assert.Equal((false, true), (halfway, replay.Finished));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Holding_replay_gives_no_moves(double seconds)
+    {
+        Assert.Null(RouteReplay.Holding(seconds).Tick(seconds * 2, false));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Holding_replay_can_be_skipped(double seconds)
+    {
+        var replay = RouteReplay.Holding(seconds);
+
+        replay.Skip();
+
+        Assert.True(replay.Finished);
+    }
 }

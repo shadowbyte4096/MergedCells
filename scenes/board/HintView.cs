@@ -15,6 +15,9 @@ public partial class HintView : Node2D
     private PlayerSlide slide;
     private double elapsed;
 
+    // Reduced motion when the hint was shown: the ghost sits still on its stop over the track
+    private bool still;
+
     [Export]
     public PlayerLook Look
     {
@@ -37,7 +40,8 @@ public partial class HintView : Node2D
         ghost = new HintGhost(new MoveTimeline(move, config.Slide), config.Hints.FadeSeconds, config.Hints.HoldSeconds);
         slide = move;
         elapsed = 0;
-        SetProcess(true);
+        still = Motion.Reduced;
+        SetProcess(!still);
         QueueRedraw();
     }
 
@@ -71,7 +75,7 @@ public partial class HintView : Node2D
         {
             DrawStyleBox(track, new Rect2(board.CellCentre(run.From), Vector2.Zero).Expand(board.CellCentre(run.To)).Grow(half));
         }
-        var (frame, alpha) = ghost.At(elapsed);
+        var (frame, alpha) = still ? ghost.Still : ghost.At(elapsed);
         if (frame.Scale <= 0)
         {
             return;

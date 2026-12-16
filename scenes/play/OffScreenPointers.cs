@@ -79,7 +79,8 @@ public partial class OffScreenPointers : Control
             badge.Position = new Vector2(placed.Centre.X, placed.Centre.Y);
             badge.Angle = placed.Angle;
         }
-        if (fade.Step(shown && mark is not null, delta))
+        var wanted = shown && mark is not null;
+        if (Motion.Reduced ? fade.Snap(wanted) : fade.Step(wanted, delta))
         {
             badge.Modulate = new Color(1, 1, 1, fade.Alpha);
         }

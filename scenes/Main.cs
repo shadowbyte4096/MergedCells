@@ -55,6 +55,8 @@ public partial class Main : Node
         if (what == NotificationApplicationFocusIn)
         {
             ApplyAppearance();
+            // The phone's "Remove animations" may have changed while the game was away
+            Motion.Refresh();
             // Back from the background, or online again: anything waiting goes
             WakeServer();
             // Back from paying, or from a payment finished elsewhere
@@ -90,6 +92,7 @@ public partial class Main : Node
         _ = GameConfigFile.Current;
         _ = SaveGameFile.Current;
         ApplyAppearance();
+        Motion.Refresh();
         // Not every platform reports theme changes, so focus changes re-check too
         DisplayServer.SetSystemThemeChangeCallback(Callable.From(ApplyAppearance));
 
