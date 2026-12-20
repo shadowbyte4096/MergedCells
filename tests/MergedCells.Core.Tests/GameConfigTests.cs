@@ -65,7 +65,7 @@ public class GameConfigTests
 
     private const string IntroGroup = """{"openSeconds":1,"titleSeconds":1,"holdSeconds":1,"handoffSeconds":1}""";
 
-    private const string CoinsGroup = """{"perStar":1,"daily":1,"perPar":1,"percentPerScore":1}""";
+    private const string CoinsGroup = """{"perStar":1,"daily":1,"perPar":1,"percentPerScore":1,"minPerMap":1}""";
 
     private const string ShopGroup = """{"prices":{"ember":1}}""";
 
@@ -664,13 +664,13 @@ public class GameConfigTests
 
     [Theory]
     [AutoData]
-    public void Parse_reads_the_coins_group(byte perStar, byte daily, byte perPar, byte percentPerScore)
+    public void Parse_reads_the_coins_group(byte perStar, byte daily, byte perPar, byte percentPerScore, byte minPerMap)
     {
         var config = GameConfig.Parse(ConfigText(
-            coins: $$"""{"perStar":{{perStar}},"daily":{{daily}},"perPar":{{perPar}},"percentPerScore":{{percentPerScore}}}"""));
+            coins: $$"""{"perStar":{{perStar}},"daily":{{daily}},"perPar":{{perPar}},"percentPerScore":{{percentPerScore}},"minPerMap":{{minPerMap}}}"""));
 
         Assert.Equal(
-            new CoinsConfig { PerStar = perStar, Daily = daily, PerPar = perPar, PercentPerScore = percentPerScore }, config.Coins);
+            new CoinsConfig { PerStar = perStar, Daily = daily, PerPar = perPar, PercentPerScore = percentPerScore, MinPerMap = minPerMap }, config.Coins);
     }
 
     [Theory]
@@ -1038,7 +1038,7 @@ public class GameConfigTests
         ConfigText(leaderboard: """{"columns":11}"""),
         ConfigText(library: """{"pageSize":0,"sizeSteps":[1]}"""),
         ConfigText(library: """{"pageSize":1,"sizeSteps":[4]}"""),
-        ConfigText(coins: """{"perStar":-1,"daily":1,"perPar":1,"percentPerScore":1}"""),
+        ConfigText(coins: """{"perStar":-1,"daily":1,"perPar":1,"percentPerScore":1,"minPerMap":1}"""),
         ConfigText(shop: """{"prices":{"ember":0}}"""),
         ConfigText(shop: """{"prices":{"ember":100001}}"""),
         ConfigText(coinPacks: """{"packs":[]}"""),

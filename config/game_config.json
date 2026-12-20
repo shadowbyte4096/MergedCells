@@ -237,7 +237,8 @@
     "perStar": 10,
     "daily": 20,
     "perPar": 1,
-    "percentPerScore": 5
+    "percentPerScore": 5,
+    "minPerMap": 2
   },
   "shop": {
     "prices": {

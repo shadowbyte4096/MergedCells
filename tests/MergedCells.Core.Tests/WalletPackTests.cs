@@ -4,7 +4,7 @@ namespace MergedCells.Core.Tests;
 
 public class WalletPackTests
 {
-    private static readonly CoinsConfig Config = new() { PerStar = 10, Daily = 20, PerPar = 1, PercentPerScore = 5 };
+    private static readonly CoinsConfig Config = new() { PerStar = 10, Daily = 20, PerPar = 1, PercentPerScore = 5, MinPerMap = 0 };
 
     private readonly SaveGame save = new();
 

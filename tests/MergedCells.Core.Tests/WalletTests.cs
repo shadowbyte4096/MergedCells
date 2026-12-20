@@ -4,7 +4,7 @@ namespace MergedCells.Core.Tests;
 
 public class WalletTests
 {
-    private static readonly CoinsConfig Config = new() { PerStar = 10, Daily = 20, PerPar = 1, PercentPerScore = 5 };
+    private static readonly CoinsConfig Config = new() { PerStar = 10, Daily = 20, PerPar = 1, PercentPerScore = 5, MinPerMap = 0 };
 
     private readonly SaveGame save = new();
 
@@ -43,6 +43,14 @@ public class WalletTests
     public void Better_retry_pays_the_difference()
     {
         Assert.Equal(18L - 14L, Wallet.PayMap(Score(6, 6, 8), 63));
+    }
+
+    [Fact]
+    public void Better_retry_of_a_map_at_the_minimum_pays_nothing_more()
+    {
+        var wallet = new Wallet(save, Config with { MinPerMap = 2 });
+
+        Assert.Equal((2L, 0L), (wallet.PayMap(Score(2, 4, null), 5), wallet.PayMap(Score(2, 2, 4), 5)));
     }
 
     [Fact]

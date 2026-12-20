@@ -31,7 +31,7 @@ public class PackStoreTests
     // A store over a real save and wallet, with every save write and request in one list, so their order shows
     private sealed class Rig
     {
-        private static readonly CoinsConfig Coins = new() { PerStar = 10, Daily = 20, PerPar = 1, PercentPerScore = 5 };
+        private static readonly CoinsConfig Coins = new() { PerStar = 10, Daily = 20, PerPar = 1, PercentPerScore = 5, MinPerMap = 0 };
 
         public Rig()
         {

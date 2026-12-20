@@ -2,8 +2,8 @@ namespace MergedCells.Core.Tests;
 
 public class CoinsConfigTests
 {
-    private static CoinsConfig Config(int perStar = 10, int daily = 20, int perPar = 1, int percentPerScore = 5) =>
-        new() { PerStar = perStar, Daily = daily, PerPar = perPar, PercentPerScore = percentPerScore };
+    private static CoinsConfig Config(int perStar = 10, int daily = 20, int perPar = 1, int percentPerScore = 5, int minPerMap = 0) =>
+        new() { PerStar = perStar, Daily = daily, PerPar = perPar, PercentPerScore = percentPerScore, MinPerMap = minPerMap };
 
     [Theory]
     [InlineData(0, 0)]
@@ -32,6 +32,15 @@ public class CoinsConfigTests
         Assert.Equal(expected, Config().ForMap(par, moves, score));
     }
 
+    [Theory]
+    [InlineData(2, 2, 5, 2)]
+    [InlineData(6, 6, 0, 2)]
+    [InlineData(6, 8, 63, 14)]
+    public void For_map_pays_at_least_the_minimum(int par, int moves, int score, long expected)
+    {
+        Assert.Equal(expected, Config(minPerMap: 2).ForMap(par, moves, score));
+    }
+
     [Fact]
     public void For_map_does_not_overflow_at_a_huge_par()
     {
@@ -51,7 +60,7 @@ public class CoinsConfigTests
     public static TheoryData<string, int> OutOfRangeValues()
     {
         var data = new TheoryData<string, int>();
-        foreach (var path in new[] { "coins.perStar", "coins.daily", "coins.perPar", "coins.percentPerScore" })
+        foreach (var path in new[] { "coins.perStar", "coins.daily", "coins.perPar", "coins.percentPerScore", "coins.minPerMap" })
         {
             data.Add(path, -1);
             data.Add(path, 1001);
@@ -67,7 +76,8 @@ public class CoinsConfigTests
             perStar: path == "coins.perStar" ? value : 0,
             daily: path == "coins.daily" ? value : 0,
             perPar: path == "coins.perPar" ? value : 0,
-            percentPerScore: path == "coins.percentPerScore" ? value : 0);
+            percentPerScore: path == "coins.percentPerScore" ? value : 0,
+            minPerMap: path == "coins.minPerMap" ? value : 0);
 
         Assert.Equal(path, Assert.Throws<ArgumentOutOfRangeException>(config.CheckRanges).ParamName);
     }
@@ -77,7 +87,7 @@ public class CoinsConfigTests
     [InlineData(1000)]
     public void Check_ranges_accepts_the_ends_of_the_range(int value)
     {
-        var config = Config(perStar: value, daily: value, perPar: value, percentPerScore: value);
+        var config = Config(perStar: value, daily: value, perPar: value, percentPerScore: value, minPerMap: value);
 
         config.CheckRanges();
     }
