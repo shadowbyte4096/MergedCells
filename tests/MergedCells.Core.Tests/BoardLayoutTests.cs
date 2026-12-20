@@ -113,6 +113,43 @@ public class BoardLayoutTests
         Assert.False(PieceWith(layout, new(1, 3)).FillsRoom);
     }
 
+    // Walls that meet only at a corner leave a gap there, which a filled floor would spill through into the other room
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    public void Rooms_of_two_sections_that_touch_at_a_corner_are_not_filled(int row, int column)
+    {
+        var layout = Layout(["AAB", "BBB", "BBZ"], [".#.", "#..", "..."], new(0, 0), new(2, 2));
+
+        Assert.False(PieceWith(layout, new(row, column)).FillsRoom);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    public void Rooms_of_one_section_that_touch_at_a_corner_are_filled(int row, int column)
+    {
+        var layout = Layout(["AAA", "AAA", "AAZ"], [".#.", "#..", "..."], new(0, 0), new(2, 2));
+
+        Assert.True(PieceWith(layout, new(row, column)).FillsRoom);
+    }
+
+    [Fact]
+    public void Room_that_touches_the_end_only_at_a_corner_is_not_filled()
+    {
+        var layout = Layout(["AAA", "AZA", "AAA"], [".#.", "#..", "..."], new(0, 0), new(1, 1));
+
+        Assert.False(PieceWith(layout, new(0, 0)).FillsRoom);
+    }
+
+    [Fact]
+    public void Room_round_walls_that_touch_at_a_corner_is_filled()
+    {
+        var layout = Layout(["AAAA", "AAAA", "AAAA", "AAAZ"], ["....", ".#..", "..#.", "...."], new(0, 0), new(3, 3));
+
+        Assert.True(PieceWith(layout, new(0, 0)).FillsRoom);
+    }
+
     [Fact]
     public void Filled_room_lists_the_border_walls_that_run_on_from_it()
     {

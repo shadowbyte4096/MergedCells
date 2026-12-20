@@ -22,7 +22,8 @@ public sealed record FloorPiece(
 /// <summary>
 /// How a map's floor and walls are drawn, worked out once per map. The region a wall square belongs to makes no
 /// difference in play, so it makes none here: walls are left out of the floor, and each room, a stretch of floor closed
-/// in by walls and the map's border, is drawn by how many sections it has.
+/// in by walls and the map's border, is drawn by how many sections it has. Rooms that touch at a corner count together, as
+/// the walls there leave a gap that one's floor would show through into the other.
 /// </summary>
 public sealed class BoardLayout
 {
@@ -65,6 +66,9 @@ public sealed class BoardLayout
         var pieces = new List<FloorPiece>();
         var placed = new bool[cutOut.Length];
         var filled = new Dictionary<Cell, bool>();
+        // Its gap and outline are drawn only over the room it's in, so a floor mustn't reach it from another
+        var endRoom = Flood([Map.End], cell => !IsWall(cell)).ToHashSet();
+        var endIsCornered = Corners(Map.End).Any(cell => !IsWall(cell) && !endRoom.Contains(cell));
         foreach (var first in Squares().Where(cell => !IsWall(cell)))
         {
             if (placed[IndexOf(first)])
@@ -73,8 +77,9 @@ public sealed class BoardLayout
             }
             if (!filled.ContainsKey(first))
             {
-                var found = Flood([first], cell => !IsWall(cell));
-                var isFilled = found.Where(cell => cell != Map.End).Select(Map.RegionAt).Distinct().Count() == 1;
+                var found = Flood([first], cell => !IsWall(cell), cell => Beside(cell).Concat(Corners(cell)));
+                var isFilled = found.Where(cell => cell != Map.End).Select(Map.RegionAt).Distinct().Count() == 1
+                    && !(endIsCornered && found.Contains(Map.End));
                 foreach (var cell in found)
                 {
                     filled[cell] = isFilled;
@@ -96,9 +101,11 @@ public sealed class BoardLayout
         return pieces.AsReadOnly();
     }
 
-    // The squares reached from the given ones by steps through squares that pass, the given ones included
-    private List<Cell> Flood(IEnumerable<Cell> from, Func<Cell, bool> passes)
+    // The squares reached from the given ones by steps (to the sides unless given) through squares that pass, the given ones
+    // included
+    private List<Cell> Flood(IEnumerable<Cell> from, Func<Cell, bool> passes, Func<Cell, IEnumerable<Cell>>? steps = null)
     {
+        steps ??= Beside;
         var found = new List<Cell>();
         var seen = new HashSet<Cell>();
         void Add(Cell cell)
@@ -114,7 +121,7 @@ public sealed class BoardLayout
         }
         for (var next = 0; next < found.Count; next++)
         {
-            foreach (var cell in Beside(found[next]).Where(passes))
+            foreach (var cell in steps(found[next]).Where(passes))
             {
                 Add(cell);
             }
@@ -123,6 +130,13 @@ public sealed class BoardLayout
     }
 
     private IEnumerable<Cell> Beside(Cell cell) => Directions.Select(cell.Step).Where(Map.Contains);
+
+    private IEnumerable<Cell> Corners(Cell cell) =>
+        from rows in new[] { Direction.Up, Direction.Down }
+        from columns in new[] { Direction.Left, Direction.Right }
+        let corner = cell.Step(rows).Step(columns)
+        where Map.Contains(corner)
+        select corner;
 
     private IEnumerable<Cell> Squares() =>
         from row in Enumerable.Range(0, Map.Rows)
