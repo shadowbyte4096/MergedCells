@@ -11,10 +11,15 @@ public sealed record StatTile(string Key, string Value, string Note, bool Strong
 /// <summary>
 /// The words on an infinite map's results card: the par line, the map's best line (null on its first finish), and the
 /// streak, run and window tiles, each with a note giving the best for the choice or saying a best has just been set, and the
-/// coins the finish paid (0 hides the line).
+/// coins the finish paid (0 hides the line). RouteNote goes under "Show par route", null when the map's best is at par and the
+/// button is hidden.
 /// </summary>
-public sealed record InfiniteCard(string ParLine, string? BestLine, StatTile Streak, StatTile Run, StatTile Efficiency, long Coins)
+public sealed record InfiniteCard(string ParLine, string? BestLine, StatTile Streak, StatTile Run, StatTile Efficiency, long Coins, string? RouteNote)
 {
+    public const string RouteLocksNote = "Seeing it locks this map's score";
+
+    public const string RouteLockedNote = "This map's score is locked";
+
     /// <param name="before">The choice's bests before this finish, null when none were saved.</param>
     /// <param name="after">The choice's bests after this finish was recorded.</param>
     public static InfiniteCard Of(
@@ -33,6 +38,7 @@ public sealed record InfiniteCard(string ParLine, string? BestLine, StatTile Str
         string? bestLine = score.PreviousMoves switch
         {
             null => null,
+            _ when score.Locked => $"Score locked · {Moves(score.KeptMoves)}",
             { } previous when score.Counted => $"Improved · was {Moves(previous)}",
             _ => $"Your best · {Moves(score.KeptMoves)}",
         };
@@ -45,7 +51,8 @@ public sealed record InfiniteCard(string ParLine, string? BestLine, StatTile Str
         var runTile = after.Run > was.Run
             ? new StatTile("Run", Number(run.Score), $"{points} · new best", true, true)
             : new StatTile("Run", Number(run.Score), $"{points} this map", false);
-        return new InfiniteCard(parLine, bestLine, streak, runTile, Window(run, was, after, scoring.EfficiencyWindow), coins);
+        var routeNote = score.KeptMoves <= score.Par ? null : score.Locked ? RouteLockedNote : RouteLocksNote;
+        return new InfiniteCard(parLine, bestLine, streak, runTile, Window(run, was, after, scoring.EfficiencyWindow), coins, routeNote);
     }
 
     /// <summary>The HUD's line during a map: the run's score and streak as they stand.</summary>

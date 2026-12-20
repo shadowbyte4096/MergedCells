@@ -153,6 +153,7 @@ public partial class Main
         infiniteRun ??= new InfiniteRun(config.Infinite.Scoring, config.Stars);
         infiniteRun.StartMap(map.Par);
         var run = infiniteRun;
+        var recording = InfiniteRecording(choice, map);
         play.Start(map.Map, map.Par, new PlaySetup($"Difficulty {choice.Difficulty}")
         {
             Detail = $"{choice.Side}×{choice.Side}",
@@ -161,7 +162,9 @@ public partial class Main
             Rules = PlayRules.Unlimited,
             NewMap = true,
             ParRoute = Solver.Solve(map.Map).Path,
-            Recording = InfiniteRecording(choice, map),
+            RouteSeen = run.LockMap,
+            // A Retry after the answer was shown says nothing about how hard the map is
+            Recording = () => run.MapLocked ? null : recording(),
             ScoreFinish = moves => ScoreInfinite(run, choice, map.Score, moves),
             RunLine = () => InfiniteCard.RunLine(run),
             SaveMap = SaveInfiniteMap(choice, map),

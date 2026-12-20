@@ -82,6 +82,24 @@ public partial class BoardCamera : Camera2D
         Apply();
     }
 
+    // A level opened again where the player left it: no opening zoom. at comes from View
+    public void Reopen(Rect2 bounds, CameraView at)
+    {
+        this.bounds = bounds;
+        glide = null;
+        opening = false;
+        Rebuild();
+        if (space == null)
+        {
+            return;
+        }
+        view = space.Clamp(at);
+        playerZoom = view.Zoom;
+        Apply();
+    }
+
+    public CameraView View => Heading;
+
     // A slide has started, between two square centres in board units, lasting slideSeconds. A gesture that has moved the
     // view holds the camera, so a move made during it (a key, or a remembered move starting) plans no glide
     public void Follow(Vector2 from, Vector2 to, double slideSeconds)
@@ -239,6 +257,7 @@ public partial class BoardCamera : Camera2D
         }
     }
 
+    // Where the view is, or is gliding to
     private CameraView Heading => glide == null ? view : space.Clamp(glide.To);
 
     private void HandleTouch(InputEventScreenTouch touch)

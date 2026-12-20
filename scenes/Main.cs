@@ -298,7 +298,8 @@ public partial class Main : Node
         back = ShowModeSelect;
     });
 
-    public void ShowEditor(EditSession session) => Swap(() =>
+    // view: the camera's, coming back from "Play it"
+    public void ShowEditor(EditSession session, CameraView? view = null) => Swap(() =>
     {
         var editor = Open<LevelEditor>(EditorScene);
         editor.Changed += custom =>
@@ -308,9 +309,13 @@ public partial class Main : Node
         };
         editor.ToolChosen += tool => editorTool = tool;
         // "Play it" is the author testing an unfinished level, so it isn't recorded
-        editor.PlayPressed += custom => PlayCustom(custom, () => ShowEditor(session), record: false);
+        editor.PlayPressed += custom =>
+        {
+            var left = editor.View;
+            PlayCustom(custom, () => ShowEditor(session, left), record: false);
+        };
         editor.BackPressed += LeaveEditor;
-        editor.Open(session, editorTool);
+        editor.Open(session, editorTool, view);
         editor.SaveProblem = CustomLevelFiles.Notice;
         back = LeaveEditor;
     });

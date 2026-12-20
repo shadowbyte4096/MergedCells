@@ -36,7 +36,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     private Button newMapCaption;
     private bool newMapArmed;
     private MakingRing makingRing;
-    // From the press that asks for the next map until it arrives (or Cancel): this map takes no input
+    // From the press that asks for the next map until it arrives (or Cancel), and while the card's par route plays: this map
+    // takes no input
     private bool waiting;
     private bool waitShowing;
     private bool waitFromResults;
@@ -158,6 +159,7 @@ public partial class Play : Node2D, IScreen, IMapWait
                 MenuPressed?.Invoke();
             }
         };
+        results.RoutePressed += ShowRouteFromCard;
         results.CancelPressed += () => WaitCancelled?.Invoke();
         GetNode<Button>("Hud/Root/TopBar/Row/Back").Pressed += () => MenuPressed?.Invoke();
         GetNode<Button>("Hud/Root/TopBar/Row/SettingsButton").Pressed += OpenSettings;
@@ -326,7 +328,8 @@ public partial class Play : Node2D, IScreen, IMapWait
             SetPlayerScale(1);
             var leftover = instant ? 0 : elapsed - timeline.Seconds;
             sliding = null;
-            // The map was given up for a new one: a remembered move mustn't start, or finish it. Only the par route moves now
+            // The map was given up for a new one, or is finished: a remembered move mustn't start, or finish it. Only the par
+            // route moves now
             if (waiting)
             {
                 if (replay is not null)

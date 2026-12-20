@@ -40,17 +40,23 @@ public partial class ShopSheet : EditorSheet
     {
         offer = shown;
         title.Text = shown.Name;
-        var shortBy = ShopOffers.ShortBy(shown, balance);
-        (line.Text, action.Text, action.Disabled) = shown.State switch
+        ShowBalance(balance);
+        Show();
+        preview.ShowBoard(board);
+    }
+
+    // Also when coins arrive while the sheet is open
+    public void ShowBalance(long balance)
+    {
+        var shortBy = ShopOffers.ShortBy(offer, balance);
+        (line.Text, action.Text, action.Disabled) = offer.State switch
         {
-            OfferState.ForSale when shortBy > 0 => (ShopWords.Short(shortBy), ShopWords.Buy(shown.Price ?? 0), true),
-            OfferState.ForSale => (ShopWords.Balance(balance), ShopWords.Buy(shown.Price ?? 0), false),
+            OfferState.ForSale when shortBy > 0 => (ShopWords.Short(shortBy), ShopWords.Buy(offer.Price ?? 0), true),
+            OfferState.ForSale => (ShopWords.Balance(balance), ShopWords.Buy(offer.Price ?? 0), false),
             OfferState.Owned => (ShopWords.Owned, ShopWords.Use, false),
             OfferState.Free => (ShopWords.Free, ShopWords.Use, false),
             _ => (ShopWords.InUse, ShopWords.InUse, true),
         };
-        Show();
-        preview.ShowBoard(board);
     }
 
     // A theme or appearance change while the sheet is open: the preview follows

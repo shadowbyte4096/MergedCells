@@ -54,6 +54,8 @@ public partial class LevelEditor : Node2D, IScreen
 
     [Export] public AppLooks Looks { get; set; }
 
+    public CameraView View => camera.View;
+
     // Why the level's last change wasn't saved, set by Main after each write, or null while saving works. Editing carries on
     // in memory, so the player should know before they leave
     public string SaveProblem
@@ -128,7 +130,8 @@ public partial class LevelEditor : Node2D, IScreen
         ApplySafeArea();
     }
 
-    public void Open(EditSession session, EditorTool tool)
+    // view: where the camera was when "Play it" was pressed, or null to open as a new level does
+    public void Open(EditSession session, EditorTool tool, CameraView? view = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         this.session = session;
@@ -139,6 +142,11 @@ public partial class LevelEditor : Node2D, IScreen
         overlay.Color = StrokeColor;
         BuildRouteCells(GameConfigFile.Current.Routes.EditorColumns);
         ShowLevel(reopenCamera: true);
+        if (view is { } kept)
+        {
+            camera.Reopen(board.EdgeBounds, kept);
+            board.UpdateView();
+        }
         GD.Print($"Screen: level editor ({session.Level.Name}, {session.Level.Map.Columns}×{session.Level.Map.Rows})");
     }
 
@@ -426,7 +434,8 @@ public partial class LevelEditor : Node2D, IScreen
         UpdateInsets();
     }
 
-    // Each cell a count over its move count, sharing the width; a placeholder count gives the strip its height from the start
+    // Each cell a move count over its number of routes, sharing the width; a placeholder count gives the strip its height
+    // from the start
     private void BuildRouteCells(int columns)
     {
         if (routeCells.Count == columns)
@@ -443,8 +452,8 @@ public partial class LevelEditor : Node2D, IScreen
             var cell = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore };
             var count = new Label { ThemeTypeVariation = "RouteCount", HorizontalAlignment = HorizontalAlignment.Center, Text = "0" };
             var moves = new Label { ThemeTypeVariation = "RouteMoves", HorizontalAlignment = HorizontalAlignment.Center, Text = "0" };
-            cell.AddChild(count);
             cell.AddChild(moves);
+            cell.AddChild(count);
             routes.AddChild(cell);
             routeCells.Add((count, moves));
         }

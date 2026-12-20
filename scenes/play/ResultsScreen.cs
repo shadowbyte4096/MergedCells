@@ -22,6 +22,9 @@ public partial class ResultsScreen : Control
     private TileLabels streakTile;
     private TileLabels runTile;
     private TileLabels efficiencyTile;
+    private Control route;
+    private Button routeButton;
+    private Label routeNote;
     private Control leaderboard;
     private BestMovesChart chart;
     private Control libraryPanel;
@@ -45,6 +48,9 @@ public partial class ResultsScreen : Control
     public event Action NextPressed;
 
     public event Action MenuPressed;
+
+    // "Show par route" on an infinite map finished over par
+    public event Action RoutePressed;
 
     // Cancel under Next map's bar while the next map is made
     public event Action CancelPressed;
@@ -76,6 +82,10 @@ public partial class ResultsScreen : Control
         streakTile = TileLabels.At(runPanel, "Tiles/Streak");
         runTile = TileLabels.At(runPanel, "Tiles/Run");
         efficiencyTile = TileLabels.At(runPanel, "Tiles/Efficiency");
+        route = GetNode<Control>("Sheet/Column/Route");
+        routeButton = GetNode<Button>("Sheet/Column/Route/Show");
+        routeButton.Pressed += () => RoutePressed?.Invoke();
+        routeNote = GetNode<Label>("Sheet/Column/Route/Note");
         leaderboard = GetNode<Control>("Sheet/Column/Leaderboard");
         chart = new BestMovesChart();
         leaderboard.AddChild(chart);
@@ -119,6 +129,7 @@ public partial class ResultsScreen : Control
             cancelButton.Visible = true;
             retryButton.Disabled = true;
             menuButton.Disabled = true;
+            routeButton.Disabled = true;
         }
         makingBar.Progress = progress;
     }
@@ -132,6 +143,7 @@ public partial class ResultsScreen : Control
         cancelButton.Visible = false;
         retryButton.Disabled = false;
         menuButton.Disabled = false;
+        routeButton.Disabled = false;
     }
 
     // Hides Next, for a level with no next one (a custom level), rather than greying it
@@ -201,6 +213,16 @@ public partial class ResultsScreen : Control
         chart.Watch(source);
     }
 
+    // Null hides "Show par route"
+    public string RouteNote
+    {
+        set
+        {
+            route.Visible = value is not null;
+            routeNote.Text = value ?? "";
+        }
+    }
+
     // A library level, while the library is given and the server is on for the run; null hides the box
     public void ShowLibrary(LibraryCardSource source)
     {
@@ -213,6 +235,7 @@ public partial class ResultsScreen : Control
     {
         stars.Visible = true;
         runPanel.Visible = false;
+        RouteNote = null;
         stars.Looks = StarLooks.For(earned, finish is null ? earned : finish.PreviousStars ?? 0);
         movesLabel.Text = Plural(moves);
         bestLabel.Visible = finish?.PreviousBest is not null;
@@ -235,6 +258,7 @@ public partial class ResultsScreen : Control
     {
         stars.Visible = false;
         runPanel.Visible = false;
+        RouteNote = null;
         movesLabel.Text = Plural(moves);
         bestLabel.Visible = false;
         parLabel.Text = $"Par {par}";
@@ -253,6 +277,7 @@ public partial class ResultsScreen : Control
         runTile.Fill(card.Run);
         efficiencyTile.Fill(card.Efficiency);
         runPanel.Visible = true;
+        RouteNote = card.RouteNote;
         Celebrate(null, moves <= par, Bests((streakTile, card.Streak), (runTile, card.Run), (efficiencyTile, card.Efficiency)));
     }
 

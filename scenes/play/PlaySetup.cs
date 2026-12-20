@@ -40,8 +40,12 @@ public sealed record PlaySetup(string Title)
     // Shows the New map button
     public bool NewMap { get; init; }
 
-    // Played after New map's second tap while the next map is made: the solver's path from the start; null plays nothing
+    // Played after New map's second tap while the next map is made, and from the results card: the solver's path from the
+    // start; null plays nothing
     public IReadOnlyList<Direction> ParRoute { get; init; }
+
+    // Called as the results card's "Show par route" is pressed, before any of it shows
+    public Action RouteSeen { get; init; }
 
     // The results card's "Everyone's best moves", asked as the card appears; null, or a null answer, hides it
     public Func<LeaderboardSource> Leaderboard { get; init; }

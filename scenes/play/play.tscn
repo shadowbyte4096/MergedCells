@@ -494,6 +494,22 @@ theme_type_variation = &"StatNote"
 text = "best 0%"
 horizontal_alignment = 1
 
+[node name="Route" type="VBoxContainer" parent="Hud/Root/Results/Sheet/Column"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Show" type="Button" parent="Hud/Root/Results/Sheet/Column/Route"]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PillButton"
+text = "Show par route"
+
+[node name="Note" type="Label" parent="Hud/Root/Results/Sheet/Column/Route"]
+layout_mode = 2
+theme_type_variation = &"StatNote"
+horizontal_alignment = 1
+
 [node name="Leaderboard" type="PanelContainer" parent="Hud/Root/Results/Sheet/Column"]
 custom_minimum_size = Vector2(520, 220)
 layout_mode = 2

@@ -89,6 +89,40 @@ public class InfiniteCardTests
         Assert.Equal("Your best · 1 move", InfiniteCard.Of(score, run, High, High, Scoring, 0).BestLine);
     }
 
+    [Fact]
+    public void Retry_of_a_locked_map_says_the_score_is_locked()
+    {
+        Assert.Equal("Score locked · 11 moves", LockedCard().BestLine);
+    }
+
+    [Fact]
+    public void Route_note_warns_before_the_route_is_seen()
+    {
+        Assert.Equal(InfiniteCard.RouteLocksNote, Card(Played(Scoring, [], 8), High).RouteNote);
+    }
+
+    [Fact]
+    public void Route_note_says_locked_after_it_is_seen()
+    {
+        Assert.Equal(InfiniteCard.RouteLockedNote, LockedCard().RouteNote);
+    }
+
+    [Theory]
+    [InlineData(6)]
+    [InlineData(6, 8)]
+    [InlineData(8, 6)]
+    public void Route_is_not_offered_once_par_is_found(params int[] finishes)
+    {
+        Assert.Null(Card(Played(Scoring, [], finishes), High).RouteNote);
+    }
+
+    private static InfiniteCard LockedCard()
+    {
+        var (run, _) = Played(Scoring, [], 11);
+        run.LockMap();
+        return Card((run, run.Finish(6)), High);
+    }
+
     // As the headline and the HUD's moves line write them
     [Fact]
     public void Move_counts_have_no_thousands_separator()

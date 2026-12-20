@@ -37,6 +37,9 @@ public partial class ShopScreen : CanvasLayer, IScreen
     private Control bottomPad;
     private ScrollContainer scroll;
     private VBoxContainer list;
+    private Control titleRow;
+    private Control titleSpacer;
+    private Control balanceBox;
     private Label title;
     private Label balanceLabel;
     private ShopSheet sheet;
@@ -105,6 +108,11 @@ public partial class ShopScreen : CanvasLayer, IScreen
         LevelRows.SetDeadzone(scroll);
         list = GetNode<VBoxContainer>("Root/Layout/Scroll/Margin/List");
         title = GetNode<Label>("Root/Layout/TopBar/Row/Title");
+        titleRow = GetNode<Control>("Root/Layout/TopBar/Row");
+        titleSpacer = GetNode<Control>("Root/Layout/TopBar/Row/Spacer");
+        balanceBox = GetNode<Control>("Root/Layout/TopBar/Row/Balance");
+        titleRow.Resized += CentreTitle;
+        balanceBox.Resized += CentreTitle;
         balanceLabel = GetNode<Label>("Root/Layout/TopBar/Row/Balance/BalanceLabel");
         sheet = GetNode<ShopSheet>("Root/Sheet");
         sheet.Tiles = new PreviewTiles(SheetTileSide);
@@ -159,6 +167,10 @@ public partial class ShopScreen : CanvasLayer, IScreen
         packShelf = shelf;
         balance = coins;
         balanceLabel.Text = CoinWords.Balance(coins);
+        if (sheet.IsOpen)
+        {
+            sheet.ShowBalance(coins);
+        }
         if (page == Page.Packs && !SellsPacks)
         {
             packSheet.Close();
@@ -280,6 +292,21 @@ public partial class ShopScreen : CanvasLayer, IScreen
                 break;
         }
         ApplyLook();
+        CentreTitle();
+    }
+
+    // The balance is wider than the back chevron, so the spacer makes up the difference, less whatever a long title needs
+    private void CentreTitle()
+    {
+        var gap = titleRow.GetThemeConstant("separation");
+        var back = GetNode<Control>("Root/Layout/TopBar/Row/Back").GetCombinedMinimumSize().X;
+        var balanceWidth = balanceBox.GetCombinedMinimumSize().X;
+        var titleWidth = title.GetThemeFont("font").GetStringSize(title.Text, fontSize: title.GetThemeFontSize("font_size")).X;
+        var spare = titleRow.Size.X - back - balanceWidth - 3 * gap - Mathf.Ceil(titleWidth);
+        var width = Mathf.Min(balanceWidth - back - gap, spare);
+        titleSpacer.CustomMinimumSize = new Vector2(Mathf.Max(0, width), 0);
+        // Hidden, it takes no gap either, so the longest title keeps its full room
+        titleSpacer.Visible = width > 0;
     }
 
     private void Down(Vector2 at)

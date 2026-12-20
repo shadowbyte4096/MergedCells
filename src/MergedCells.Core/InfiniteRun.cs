@@ -3,7 +3,8 @@ namespace MergedCells.Core;
 /// <summary>
 /// One finish of an infinite map. <see cref="Efficiency"/> is this finish's; <see cref="KeptMoves"/> and
 /// <see cref="KeptPoints"/> are the map's counted finish after it, which this one replaced only when <see cref="Counted"/>.
-/// <see cref="PreviousMoves"/> is the map's counted finish before it, null on its first.
+/// <see cref="PreviousMoves"/> is the map's counted finish before it, null on its first. <see cref="Locked"/> is a finish
+/// after the par route was shown, which never counts.
 /// </summary>
 public sealed record MapScore(
     int Par,
@@ -14,15 +15,16 @@ public sealed record MapScore(
     int? PreviousMoves,
     bool Counted,
     int KeptMoves,
-    long KeptPoints)
+    long KeptPoints,
+    bool Locked = false)
 {
     public bool OverLimit => Moves > StreakLimit;
 }
 
 /// <summary>
 /// One infinite run: every map from Play on the setup screen until play is left. Each map counts its best finish, so a Retry
-/// can only improve it, and is locked in when the next map starts. A give-up scores nothing, counts as 0% efficiency and
-/// breaks the streak. Main thread only.
+/// can only improve it (and not once the par route was shown), and is locked in when the next map starts. A give-up scores
+/// nothing, counts as 0% efficiency and breaks the streak. Main thread only.
 /// </summary>
 public sealed class InfiniteRun
 {
@@ -33,6 +35,7 @@ public sealed class InfiniteRun
     private int streakBefore;
     private int? par;
     private Outcome? current;
+    private bool locked;
 
     public InfiniteRun(InfiniteScoring scoring, StarsConfig stars)
     {
@@ -63,6 +66,8 @@ public sealed class InfiniteRun
     // Every map's so far, for before the window is full
     public int RunningAverage => Maps == 0 ? 0 : (int)(Efficiencies().Sum(value => (long)value) / Maps);
 
+    public bool MapLocked => locked;
+
     public InfiniteBest Best => new(Streak, Score, WindowAverage);
 
     /// <summary>Locks in the current map (one with no outcome counts as given up) and opens the next.</summary>
@@ -78,6 +83,7 @@ public sealed class InfiniteRun
         }
         this.par = par;
         current = null;
+        locked = false;
     }
 
     /// <summary>
@@ -90,12 +96,22 @@ public sealed class InfiniteRun
         var efficiency = scoring.Efficiency(mapPar, moves);
         var limit = Stars.TwoStarLimit(mapPar, stars);
         var previous = current?.Moves;
-        var counted = current is not { Moves: { } best } || moves < best;
+        var counted = !locked && (current is not { Moves: { } best } || moves < best);
         if (counted)
         {
             current = new Outcome(moves, scoring.Points(mapPar, moves, streakBefore), efficiency, moves <= limit ? streakBefore + 1 : 0);
         }
-        return new MapScore(mapPar, moves, efficiency, limit, streakBefore, previous, counted, current!.Moves!.Value, current.Points);
+        return new MapScore(mapPar, moves, efficiency, limit, streakBefore, previous, counted, current!.Moves!.Value, current.Points, locked);
+    }
+
+    /// <summary>The par route is being shown, so the map keeps its finish whatever a Retry does: the answer could be copied.</summary>
+    public void LockMap()
+    {
+        if (current?.Moves is null)
+        {
+            throw new InvalidOperationException("The map has no finish to keep.");
+        }
+        locked = true;
     }
 
     /// <summary>Gives the current map up, unless it already has a finish: a solved map keeps its result.</summary>

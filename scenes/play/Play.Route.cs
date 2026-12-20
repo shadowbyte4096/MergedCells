@@ -4,14 +4,17 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// After New map's second tap, while the next map is made: the map's par route played from the start through the normal
-// slide, with a trail that stays and each stop numbered. Main holds a map that's ready first until the route is done
+// The map's par route played from the start through the normal slide, with a trail that stays and each stop numbered: after
+// New map's second tap, while the next map is made (Main holds one that's ready first until the route is done), or from the
+// results card, which comes back afterwards
 public partial class Play
 {
     private TrailView routeTrail;
     private RouteNumbers routeNumbers;
     private RouteReplay replay;
     private bool mapReady;
+    // The won session behind the card, put back when a route shown from there ends; null for New map's route
+    private PlaySession wonSession;
 
     // Main holds the next map while this is true
     public bool ShowingRoute => replay is { Finished: false };
@@ -37,6 +40,36 @@ public partial class Play
         newMapCaption.Text = "Tap to skip";
         makingRing.Visible = true;
         makingRing.Progress = 1;
+    }
+
+    private void ShowRouteFromCard()
+    {
+        if (waiting || setup.ParRoute is not { Count: > 0 })
+        {
+            return;
+        }
+        setup.RouteSeen?.Invoke();
+        results.RouteNote = InfiniteCard.RouteLockedNote;
+        results.Hide();
+        wonSession = session;
+        waiting = true;
+        camera.InputEnabled = true;
+        StartRoute();
+        // Nothing to wait for, so it can be skipped from the start
+        MapReady();
+    }
+
+    private void ReturnToCard(PlaySession won)
+    {
+        StopSlide();
+        EndRoute();
+        session = won;
+        EndWait();
+        player.Cell = session.Position;
+        camera.Recentre(board.CellCentre(session.Position));
+        camera.InputEnabled = false;
+        RefreshMoves();
+        results.Show();
     }
 
     private void StartRoute()
@@ -93,6 +126,10 @@ public partial class Play
         {
             Begin(slide);
         }
+        if (wonSession is { } won && !ShowingRoute)
+        {
+            ReturnToCard(won);
+        }
     }
 
     // A route slide has ended: the move counts, and its stop gets its number
@@ -118,6 +155,7 @@ public partial class Play
     {
         replay = null;
         mapReady = false;
+        wonSession = null;
         routeTrail.Clear();
         routeNumbers.Clear();
     }

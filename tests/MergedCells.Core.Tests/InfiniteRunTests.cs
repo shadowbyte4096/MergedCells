@@ -185,6 +185,47 @@ public class InfiniteRunTests
     }
 
     [Fact]
+    public void Better_retry_of_a_locked_map_changes_nothing()
+    {
+        var run = RunOf(6, 10);
+        var before = (run.Score, run.Streak, run.RunningAverage);
+        run.LockMap();
+
+        var retry = run.Finish(6);
+
+        Assert.Equal((false, 10, before), (retry.Counted, retry.KeptMoves, (run.Score, run.Streak, run.RunningAverage)));
+    }
+
+    [Fact]
+    public void Finish_of_a_locked_map_says_so()
+    {
+        var run = RunOf(10);
+        run.LockMap();
+
+        Assert.True(run.Finish(6).Locked);
+    }
+
+    [Fact]
+    public void Next_map_is_not_locked()
+    {
+        var run = RunOf(10);
+        run.LockMap();
+        run.StartMap(6);
+        run.Finish(10);
+
+        Assert.True(run.Finish(6).Counted);
+    }
+
+    [Fact]
+    public void Locking_a_map_without_a_finish_throws()
+    {
+        var run = NewRun();
+        run.StartMap(6);
+
+        Assert.Throws<InvalidOperationException>(run.LockMap);
+    }
+
+    [Fact]
     public void Map_with_no_outcome_counts_as_given_up_at_the_next_start()
     {
         var run = RunOf(6, 6);
