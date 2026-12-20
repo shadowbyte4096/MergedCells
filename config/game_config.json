@@ -284,6 +284,7 @@
   "ads": {
     "app": "ca-app-pub-1906652198083065~4340388926",
     "hintUnit": "ca-app-pub-1906652198083065/5270327210",
+    "live": false,
     "contentRating": "PG",
     "waitSeconds": 20,
     "freshMinutes": 55

@@ -5,7 +5,7 @@ public class AdsConfigTests
     private const string App = "ca-app-pub-12345~67890";
     private const string Unit = "ca-app-pub-12345/67890";
 
-    private static readonly AdsConfig Config = new() { App = App, HintUnit = Unit, ContentRating = "PG", WaitSeconds = 20, FreshMinutes = 55 };
+    private static readonly AdsConfig Config = new() { App = App, HintUnit = Unit, Live = true, ContentRating = "PG", WaitSeconds = 20, FreshMinutes = 55 };
 
     private static string? RefusedBy(AdsConfig config) => Assert.Throws<ArgumentOutOfRangeException>(config.CheckRanges).ParamName;
 
@@ -73,6 +73,20 @@ public class AdsConfigTests
     public void Release_build_shows_the_config_s_ads(string build)
     {
         Assert.Equal(Unit, Config.UnitFor(isDebug: false, build));
+    }
+
+    [Fact]
+    public void Release_build_has_no_ads_while_live_ads_are_off()
+    {
+        Assert.Null((Config with { Live = false }).UnitFor(isDebug: false, "1.0"));
+    }
+
+    [Theory]
+    [InlineData(true, "1.0")]
+    [InlineData(false, "playtest-123")]
+    public void Test_ads_stay_on_while_live_ads_are_off(bool isDebug, string build)
+    {
+        Assert.Equal(AdsConfig.TestUnit, (Config with { Live = false }).UnitFor(isDebug, build));
     }
 
     // What the CI names its builds, which are release exports

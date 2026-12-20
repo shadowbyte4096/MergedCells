@@ -74,7 +74,7 @@ public class GameConfigTests
     private const string HintsGroup = """{"free":1,"perLevels":1,"coins":1,"fadeSeconds":1,"holdSeconds":1}""";
 
     private const string AdsGroup =
-        """{"app":"ca-app-pub-1~2","hintUnit":"ca-app-pub-1/2","contentRating":"G","waitSeconds":1,"freshMinutes":1}""";
+        """{"app":"ca-app-pub-1~2","hintUnit":"ca-app-pub-1/2","live":true,"contentRating":"G","waitSeconds":1,"freshMinutes":1}""";
 
     private const string RoutesGroup = """{"replayPauseSeconds":1,"replayHoldSeconds":1,"editorColumns":2}""";
 
@@ -337,6 +337,7 @@ public class GameConfigTests
         Valid.Replace(AdsGroup, "null"),
         Valid.Replace(AdsGroup, AdsGroup.Replace("}", ",\"extra\":1}")),
         Valid.Replace(AdsGroup, AdsGroup.Replace(",\"freshMinutes\":1", "")),
+        Valid.Replace(AdsGroup, AdsGroup.Replace(",\"live\":true", "")),
         Valid.Replace(AdsGroup, AdsGroup.Replace("\"ca-app-pub-1~2\"", "null")),
         Valid.Replace(AdsGroup, AdsGroup.Replace("\"ca-app-pub-1/2\"", "null")),
         Valid.Replace(AdsGroup, AdsGroup.Replace("\"G\"", "null")),
@@ -536,13 +537,13 @@ public class GameConfigTests
 
     [Theory]
     [AutoData]
-    public void Parse_reads_the_ads_group(string app, string unit, string rating, byte wait, int fresh)
+    public void Parse_reads_the_ads_group(string app, string unit, bool live, string rating, byte wait, int fresh)
     {
         var config = GameConfig.Parse(ConfigText(
-            ads: $$"""{"app":"{{app}}","hintUnit":"{{unit}}","contentRating":"{{rating}}","waitSeconds":{{wait}},"freshMinutes":{{fresh}}}"""));
+            ads: $$"""{"app":"{{app}}","hintUnit":"{{unit}}","live":{{(live ? "true" : "false")}},"contentRating":"{{rating}}","waitSeconds":{{wait}},"freshMinutes":{{fresh}}}"""));
 
         Assert.Equal(
-            new AdsConfig { App = app, HintUnit = unit, ContentRating = rating, WaitSeconds = wait, FreshMinutes = fresh }, config.Ads);
+            new AdsConfig { App = app, HintUnit = unit, Live = live, ContentRating = rating, WaitSeconds = wait, FreshMinutes = fresh }, config.Ads);
     }
 
     [Theory]

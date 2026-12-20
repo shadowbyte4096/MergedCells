@@ -13,6 +13,9 @@ public sealed partial record AdsConfig
 
     public required string HintUnit { get; init; }
 
+    // Off while AdMob hasn't approved the account: release builds then offer only coins for a hint
+    public required bool Live { get; init; }
+
     // The most grown-up ads allowed, in Google's letters
     public required string ContentRating { get; init; }
 
@@ -22,9 +25,9 @@ public sealed partial record AdsConfig
     // Google's ads expire after an hour
     public required int FreshMinutes { get; init; }
 
-    // The CI's playtest builds are release exports, so only their name gives them away
-    public string UnitFor(bool isDebug, string build) =>
-        isDebug || build.StartsWith("playtest", StringComparison.Ordinal) ? TestUnit : HintUnit;
+    // The CI's playtest builds are release exports, so only their name gives them away. Null: no ads
+    public string? UnitFor(bool isDebug, string build) =>
+        isDebug || build.StartsWith("playtest", StringComparison.Ordinal) ? TestUnit : Live ? HintUnit : null;
 
     public void CheckRanges()
     {

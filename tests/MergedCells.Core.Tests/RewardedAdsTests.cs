@@ -7,7 +7,7 @@ public class RewardedAdsTests
     private static readonly string Unit = new Fixture().Create<string>();
 
     private static readonly AdsConfig Config =
-        new() { App = "ca-app-pub-1~2", HintUnit = Unit, ContentRating = "PG", WaitSeconds = 20, FreshMinutes = 55 };
+        new() { App = "ca-app-pub-1~2", HintUnit = Unit, Live = true, ContentRating = "PG", WaitSeconds = 20, FreshMinutes = 55 };
 
     private readonly RewardedAds ads;
     private DateTimeOffset now = DateTimeOffset.UnixEpoch;

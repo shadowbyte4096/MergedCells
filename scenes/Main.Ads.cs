@@ -19,6 +19,11 @@ public partial class Main
         }
         var config = GameConfigFile.Current.Ads;
         var unit = config.UnitFor(OS.IsDebugBuild(), BuildName.Current);
+        if (unit is null)
+        {
+            GD.Print("Ads: off (live ads off in the config)");
+            return;
+        }
         ads = new RewardedAds(config, unit, () => DateTimeOffset.UtcNow, line => GD.Print($"Ads: {line}"));
         ads.Rewarded += OnHintEarned;
         var link = new AdLink { Name = "AdLink" };
