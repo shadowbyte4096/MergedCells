@@ -230,6 +230,14 @@ LevelCall 'library_finish' $b.Player $level $b.Token | Out-Null
 $reply = LevelCall 'library_finish' $b.Player $level $b.Token
 Check 'a finish counts once per player' ($reply.Status -eq 200 -and $reply.Json.listed -eq $true -and $reply.Json.finished -eq 1) "status $($reply.Status), finished $($reply.Json.finished)"
 
+# Nor may one sign-in finish a level again under a made-up ID, or its author's sign-in at all
+$madeUpFinisher = [guid]::NewGuid().ToString()
+$reply = LevelCall 'library_finish' $madeUpFinisher $level $b.Token
+Check 'a second finish from the same sign-in under a made-up ID doesn''t count' ($reply.Status -eq 200 -and $reply.Json.finished -eq 1) "status $($reply.Status), finished $($reply.Json.finished)"
+$reply = LevelCall 'library_finish' $madeUpFinisher $level $authorToken
+Check "nor one from the author's sign-in" ($reply.Status -eq 200 -and $reply.Json.finished -eq 1) "status $($reply.Status), finished $($reply.Json.finished)"
+Send 'rest/v1/rpc/delete_player' ('{"player":"' + $madeUpFinisher + '"}') | Out-Null
+
 $reply = LevelCall 'library_like' $b.Player $level $b.Token ',"liked":true'
 Check 'a like after a finish counts' ($reply.Status -eq 200 -and $reply.Json.likes -eq 1 -and $reply.Json.liked -eq $true) "status $($reply.Status)"
 
