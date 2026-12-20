@@ -58,7 +58,7 @@ Playtesters are welcome to send in levels. Make one in the level editor, copy it
 | `campaign/chapters.json` | The chapters and their level order |
 | `config/game_config.json` | Every tunable number (star thresholds, chapter gates, map sizes, difficulty bands) |
 | `themes/` | Colours, styles, fonts and icons |
-| `addons/` | Android plugins: the Godot team's Google Play billing, for coin packs, and Poing Studios' AdMob, for ads |
+| `addons/` | Android plugins: the Godot team's Google Play billing, for coin packs, and Poing Studios' AdMob, for ads (both switched off for now) |
 | `credits/` | The credits and the licence notices the game shows |
 | `supabase/` | The server: database migrations, the list of campaign levels and the report email's function |
 | `tools/` | Scripts that check the server and install a build on a phone |
