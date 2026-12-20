@@ -81,7 +81,7 @@ The game makes it the first time you say yes to any of the questions. It's rando
 - To keep strangers from writing to the database, the game signs in to it anonymously: no name, email or account, just a sign-in the server makes for your game. That sign-in keeps the IP address your game last connected from. It's deleted with your data, and one that holds nothing is deleted within 30 days.
 - Other players, if you share your scores: only how many players took each number of moves on a level, never your player ID.
 - Other players, if you use the level library: the levels you publish, with their names, and how many players have beaten and liked each one, never your player ID or who beat, liked, reported or blocked anything.
-- Resend, an email service in the United States, sends the developer's daily email about the library. For a reported level it holds the name, share code, ID and publish date, how many reports it has and when the last came in, and how many levels its author has in the library. For a newly published or changed level it holds only the name. It never holds your player ID, or who published or reported a level. Resend's terms include standard data protection clauses for data sent to the United States.
+- Resend, an email service in the United States, sends the developer's daily email about the library. For a reported level it holds the name, share code, ID and publish date, how many reports it has and when the last came in, and how many levels its author has in the library. For a newly published or changed level it holds only the name. It never holds your player ID, or who published or reported a level. Resend's terms include standard data protection clauses for data sent to the United States, with the changes Swiss law needs.
 - Proton, the developer's email service, holds any email you send the developer, on servers in Switzerland, Germany or Norway.
 - The National Crime Agency, only if a level contains child sexual abuse or exploitation. The law makes the developer report it, with what's known about whoever published it (their random player ID and IP address), and keep a copy for a year.
 - Everyone who plays the game, if a level you sent goes in it and you asked to be credited: the name you chose, in the credits.
@@ -109,6 +109,8 @@ You have the right to a copy of your data, to have it corrected or deleted, to r
 There are no accounts, so the developer can only find your data by your random player ID. In the game, "Delete my data" does it for you. Otherwise, put your player ID in your email (Settings → Privacy and data shows it, with a button to copy it). If you uninstall the game without deleting your data, the ID goes with it: what was sent can't be linked to you any more, and it's deleted once the ID has gone two years unused.
 
 If you're unhappy with how your data is handled, you can complain to the Information Commissioner's Office (ico.org.uk) in the UK, or to your local data protection authority.
+
+If you live in Switzerland, the Swiss Data Protection Act applies too. Your data goes to the UK, which Switzerland recognises as protecting it properly, and only the daily email goes to the United States, under the clauses above. You can complain to the Federal Data Protection and Information Commissioner (edoeb.admin.ch).
 
 ## Children
 
