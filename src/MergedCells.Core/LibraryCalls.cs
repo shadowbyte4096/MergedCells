@@ -34,6 +34,9 @@ public enum PublishOutcome
 
     // The player ID was deleted
     Deleted,
+
+    // Its name is too long, or looks like a link or contact details
+    Name,
 }
 
 /// <summary>
@@ -264,6 +267,7 @@ public static class LibraryCalls
             "stopped" => new PublishReply(PublishOutcome.Stopped),
             "full" => new PublishReply(PublishOutcome.Full),
             "deleted" => new PublishReply(PublishOutcome.Deleted),
+            "name" => new PublishReply(PublishOutcome.Name),
             _ => null,
         };
 

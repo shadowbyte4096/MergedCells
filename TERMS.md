@@ -1,6 +1,6 @@
 # Merged Cells level terms
 
-Last changed: 22 November 2026
+Last changed: 20 December 2026
 
 These terms cover the level library in every build of Merged Cells, and levels you send the developer for the game (see "Sending a level for the game"). They're separate from the [privacy policy](PRIVACY.md), which says what data the game keeps and for how long.
 
@@ -54,27 +54,38 @@ Don't publish a level whose name or picture (blocks, walls and traps can draw sh
 - sexual
 - violent or threatening, or encouraging anyone to harm themselves or others
 - anyone's personal details, such as a name, address, phone number or social media account
+- encouraging suicide, self-harm, eating disorders, dangerous challenges or taking harmful substances
 - illegal, or encouraging anything illegal
 - spam, advertising, or pretending to be someone else, including the developer
+
+The game checks level names automatically when you publish. It refuses ones that are too long, or that look like a link, a phone number or a social media account. If it refuses yours by mistake, email us at the address under "Contact".
 
 ## Reporting and blocking
 
 Every level in the library has Report and "Block this player" on its sheet.
 
-- **Report** sends the level and the reason you chose to the developer. A level that several players report is hidden from everyone until the developer has checked it.
+- **Report** sends the level and the reason you chose to the developer. To explain more, email the address under "Contact". A level that several players report is hidden from everyone until the developer has checked it.
 - **Block this player** hides every level by whoever published that one, for you only. They aren't told. "Unblock everyone" at the end of the library undoes it.
 
 ## What happens to levels that break these terms
 
-The developer checks reported levels and either puts them back or removes them for good. A removed level can't be published again under the same ID. A player who keeps breaking these terms can be stopped from publishing. Levels can also be removed without a report if they break these terms.
+The developer checks every report, and looks at the names of new levels each day. When the developer learns that a level may be illegal or harmful, they check it as soon as they can and remove it quickly if it is. Other reported levels are put back if they're fine, and removed for good if they break these terms. A removed level can't be published again under the same ID. A player who keeps breaking these terms can be stopped from publishing. Levels can also be removed without a report if they break these terms.
+
+- **Terrorism:** levels that support or promote terrorism or a banned organisation are removed, and whoever published them is stopped from publishing.
+- **Child sexual abuse or exploitation:** it's removed straight away, the publisher is stopped, and it's reported to the National Crime Agency.
+- **Anything else illegal,** such as hate, threats, fraud, selling drugs or weapons, or encouraging suicide or self-harm: it's removed, and the publisher may be stopped.
+
+**Protecting under-18s.** Pornography, and anything encouraging suicide, self-harm or eating disorders, isn't allowed for anyone. Nor is bullying, hateful or violent content, or anything encouraging dangerous challenges or harmful substances. These are removed in the same way.
 
 ## If you disagree with a decision
 
-If you think a level was removed, or you were stopped from publishing, by mistake, email definitely.not.zac@proton.me with the level's share code and why. The developer will look at it again and tell you the outcome. Complaints about how reports are handled go to the same address.
+If you think a level was removed, or you were stopped from publishing, by mistake, email definitely.not.zac@proton.me with the level's share code and why. The developer will look at it again and tell you the outcome within 7 days. If it was a mistake, they'll help you put the level back. Any other complaint about the library, such as how reports are handled, goes to the same address and is answered in the same time.
+
+If the developer removes your level, or stops you publishing, in a way that breaks these terms, you have the right to bring a claim for breach of contract.
 
 ## Taking your levels out
 
-"Remove from library" on your level's sheet takes it out of the library. "Delete my data" (Settings → Privacy and data) removes every level you published, with everything else the game has sent under your random ID. Copies other players already got stay on their phones, and neither takes back the permissions in "Your levels and what publishing allows".
+"Remove from library" on your level's sheet takes it out of the library. Turning off "Use the level library" (Settings → Privacy and data) takes out every level you published. "Delete my data" (Settings → Privacy and data) removes every level you published, with everything else the game has sent under your random ID. Copies other players already got stay on their phones, and neither takes back the permissions in "Your levels and what publishing allows".
 
 ## No promises
 

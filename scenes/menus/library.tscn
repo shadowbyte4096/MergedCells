@@ -377,7 +377,7 @@ text = "Something else"
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_type_variation = &"Muted"
-text = "Reports go to the developer with a random ID, never your name. A level several players report is hidden until it's checked."
+text = "Reports go to the developer with a random ID, never your name. A level several players report is hidden until it's checked. To tell us more, email definitely.not.zac@proton.me."
 autowrap_mode = 3
 
 [node name="Note" type="Label" parent="Root/ReportSheet/Sheet/Column"]

@@ -28,8 +28,13 @@ public partial class SettingsSheet : Control
     private CheckButton reducedMotionSwitch;
     private CheckButton playDataSwitch;
     private Label playDataNote;
+    private string playDataText;
     private CheckButton leaderboardsSwitch;
+    private Label leaderboardsNote;
     private CheckButton librarySwitch;
+    private Label libraryNote;
+    // The kind whose switch was tapped off once: the second tap does it, as it deletes what was sent
+    private ConsentKind? armedOff;
     private Label cantChange;
     private string cantChangeText;
     private Button delete;
@@ -89,9 +94,9 @@ public partial class SettingsSheet : Control
         playDataSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/PlayDataSwitch");
         playDataNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/PlayDataNote");
         leaderboardsSwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/LeaderboardsSwitch");
-        var leaderboardsNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/LeaderboardsNote");
+        leaderboardsNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/LeaderboardsNote");
         librarySwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/LibrarySwitch");
-        var libraryNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/LibraryNote");
+        libraryNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/LibraryNote");
         var terms = GetNode<Button>("Sheet/Privacy/Scroll/Body/Links/Terms");
         cantChange = GetNode<Label>("Sheet/Privacy/Scroll/Body/CantChange");
         cantChangeText = cantChange.Text;
@@ -186,7 +191,7 @@ public partial class SettingsSheet : Control
             1 => " 1 map is waiting to be sent.",
             _ => $" {values.Waiting} maps are waiting to be sent.",
         };
-        playDataNote.Text = ConsentWordings.PlayData.SwitchNote + waiting;
+        playDataText = ConsentWordings.PlayData.SwitchNote + waiting;
         // A save that can't be written at all, or the last write that failed: an answer or deletion then isn't kept
         cantChange.Text = values.CanChange ? values.SaveProblem : cantChangeText;
         cantChange.Visible = !values.CanChange || values.SaveProblem != null;
@@ -314,6 +319,10 @@ public partial class SettingsSheet : Control
     {
         deleteArmed = false;
         delete.Text = deleteText;
+        armedOff = null;
+        playDataNote.Text = playDataText;
+        leaderboardsNote.Text = ConsentWordings.Leaderboards.SwitchNote;
+        libraryNote.Text = ConsentWordings.Library.SwitchNote;
     }
 
     // On release rather than press: closing on the press would let the same touch's drag reach the board as a move
@@ -337,7 +346,21 @@ public partial class SettingsSheet : Control
 
     private void Choose(ConsentWording wording, bool on)
     {
+        var confirmed = armedOff == wording.Kind;
         Disarm();
+        if (!on && !confirmed)
+        {
+            armedOff = wording.Kind;
+            var (toggle, note) = wording.Kind switch
+            {
+                ConsentKind.PlayData => (playDataSwitch, playDataNote),
+                ConsentKind.Leaderboards => (leaderboardsSwitch, leaderboardsNote),
+                _ => (librarySwitch, libraryNote),
+            };
+            toggle.SetPressedNoSignal(true);
+            note.Text = wording.OffWarning;
+            return;
+        }
         ConsentChosen?.Invoke(wording, on);
     }
 }

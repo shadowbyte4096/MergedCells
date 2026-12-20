@@ -228,6 +228,7 @@ public class LibraryCallsTests
     [InlineData("stopped", PublishOutcome.Stopped)]
     [InlineData("full", PublishOutcome.Full)]
     [InlineData("deleted", PublishOutcome.Deleted)]
+    [InlineData("name", PublishOutcome.Name)]
     public void Publish_reads_its_outcome(string word, PublishOutcome outcome)
     {
         Assert.Equal(new PublishReply(outcome), Read(LibraryCalls.Publish(Level(), 4, 30), $$"""{"outcome":"{{word}}"}"""));

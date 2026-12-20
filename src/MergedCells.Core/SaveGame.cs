@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 17;
+    public const int CurrentVersion = 18;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -25,6 +25,7 @@ public sealed class SaveGame
     private InfiniteChoice? infinite;
 
     private readonly HashSet<Guid> pendingDeletions = new();
+    private readonly HashSet<ConsentKind> pendingWithdrawals = new();
 
     private string? sessionToken;
 
@@ -366,6 +367,13 @@ public sealed class SaveGame
 
     public bool RemovePendingDeletion(Guid id) => pendingDeletions.Remove(id);
 
+    /// <summary>Kinds whose yes was taken back, for the server to delete what this player sent under them (since version 18).</summary>
+    public IReadOnlySet<ConsentKind> PendingWithdrawals => pendingWithdrawals;
+
+    public bool AddPendingWithdrawal(ConsentKind kind) => pendingWithdrawals.Add(kind);
+
+    public bool RemovePendingWithdrawal(ConsentKind kind) => pendingWithdrawals.Remove(kind);
+
     /// <summary>
     /// How far into the play records file, in bytes, every line has been uploaded or will never be eligible (since
     /// version 5). "Delete my data" puts it back to 0 with the file.
@@ -604,7 +612,7 @@ public sealed class SaveGame
         }
         if (keys.Number >= 5)
         {
-            ReadServer(save, file.Server ?? throw new JsonException("The save's \"server\" is null."));
+            ReadServer(save, file.Server ?? throw new JsonException("The save's \"server\" is null."), keys);
         }
         if (keys.Number >= 6)
         {
@@ -788,8 +796,21 @@ public sealed class SaveGame
         }
     }
 
-    private static void ReadServer(SaveGame save, ServerJson server)
+    private static void ReadServer(SaveGame save, ServerJson server, SaveKeys keys)
     {
+        if (server.PendingWithdrawals is null == keys.Number >= 18)
+        {
+            throw new JsonException(keys.Number >= 18
+                ? "The save has no \"pendingWithdrawals\"."
+                : $"The save is version {keys.Number}, which has no \"pendingWithdrawals\".");
+        }
+        foreach (var pending in server.PendingWithdrawals ?? [])
+        {
+            if (KindOf(pending) is not { } kind || !save.pendingWithdrawals.Add(kind))
+            {
+                throw new JsonException($"The save's pending withdrawal \"{pending}\" isn't a kind of data, or is listed twice.");
+            }
+        }
         if (server.Session is { Length: 0 })
         {
             throw new JsonException("The save's \"session\" is empty.");
@@ -811,6 +832,26 @@ public sealed class SaveGame
             throw new JsonException($"The save's \"recordsSent\" is {server.RecordsSent}; it must be 0 or more.");
         }
         save.recordsSent = server.RecordsSent;
+    }
+
+    // As the save and the server name them
+    internal static string NameOf(ConsentKind kind) => kind switch
+    {
+        ConsentKind.PlayData => "playData",
+        ConsentKind.Leaderboards => "leaderboards",
+        _ => "library",
+    };
+
+    private static ConsentKind? KindOf(string? name)
+    {
+        foreach (var kind in Enum.GetValues<ConsentKind>())
+        {
+            if (NameOf(kind) == name)
+            {
+                return kind;
+            }
+        }
+        return null;
     }
 
     private static Consent? ReadConsent(ConsentJson? answer, string key)
@@ -898,6 +939,7 @@ public sealed class SaveGame
                 Session = sessionToken,
                 PendingDeletions = pendingDeletions.Select(id => id.ToString("D")).Order(StringComparer.Ordinal).ToArray(),
                 RecordsSent = recordsSent,
+                PendingWithdrawals = pendingWithdrawals.Order().Select(NameOf).ToArray(),
             },
             Library = new LibraryJson
             {
@@ -1145,6 +1187,9 @@ internal sealed record ServerJson
     public required string[]? PendingDeletions { get; init; }
 
     public required long RecordsSent { get; init; }
+
+    // Since version 18 (chunk 36)
+    public string?[]? PendingWithdrawals { get; init; }
 }
 
 internal sealed record ConsentsJson

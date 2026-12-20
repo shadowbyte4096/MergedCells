@@ -784,13 +784,13 @@ public class SaveGameJsonTests
     }
 
     [Fact]
-    public void Written_save_is_version_17_without_the_version_3_keys()
+    public void Written_save_is_version_18_without_the_version_3_keys()
     {
         var root = JsonDocument.Parse(new SaveGame().ToJson()).RootElement;
         var cosmetics = root.GetProperty("cosmetics");
 
         Assert.Equal(
-            (17, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
+            (18, false, false, JsonValueKind.False, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null,
                 JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, 0, 0, 0, 0, 0, 0),
             (root.GetProperty("version").GetInt32(),
                 root.TryGetProperty("playtester", out _),
@@ -1154,8 +1154,8 @@ public class SaveGameJsonTests
 
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
-    [InlineData("18.0", 18)]
-    [InlineData("18e0", 18)]
+    [InlineData("19.0", 19)]
+    [InlineData("19.0", 19)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {

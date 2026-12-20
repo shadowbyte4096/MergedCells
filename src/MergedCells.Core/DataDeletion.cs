@@ -31,6 +31,7 @@ public static class DataDeletion
         var session = save.SessionToken;
         var sent = save.RecordsSent;
         var published = save.Published.ToArray();
+        var withdrawals = save.PendingWithdrawals.ToArray();
         // Only a device that signed in since the last deletion can have sent anything under this ID
         var serverPending = player is { } id && session is not null && save.AddPendingDeletion(id);
         save.Player = null;
@@ -41,8 +42,17 @@ public static class DataDeletion
         {
             save.RemovePublished(level);
         }
+        // They were this player's, whom the server now deletes whole
+        foreach (var kind in withdrawals)
+        {
+            save.RemovePendingWithdrawal(kind);
+        }
         if (!writeSave())
         {
+            foreach (var kind in withdrawals)
+            {
+                save.AddPendingWithdrawal(kind);
+            }
             save.Player = player;
             save.SessionToken = session;
             save.RecordsSent = sent;

@@ -62,7 +62,7 @@ begin
   perform pg_temp.check('a new report gives an email',
     mail ? 'id' and mail ? 'subject' and mail ? 'html' and mail ? 'text');
   perform pg_temp.check('the subject counts levels and hidden ones',
-    mail ->> 'subject' ~ '^Merged Cells: \d+ reported levels? \(\d+ hidden\)$');
+    mail ->> 'subject' ~ '^Merged Cells: \d+ reported levels? \(\d+ hidden\)(, \d+ new or changed)?$');
   perform pg_temp.check('hidden levels come first',
     position('&lt;b&gt;&amp;&quot;x&#39;' in mail ->> 'html') between 1 and position('Report check A' in mail ->> 'html') - 1);
   perform pg_temp.check('a level name is escaped',

@@ -25,7 +25,8 @@ public sealed record Consent
 
 /// <summary>
 /// What the player is told and asked about one kind of data, and the version of that wording. Changed is the ask shown
-/// to a player whose yes was to another version; the switch's label and note are on the "Privacy and data" page. A yes to
+/// to a player whose yes was to another version; the switch's label and note are on the "Privacy and data" page, with the
+/// off warning in the note's place until a second tap. A yes to
 /// a wording with <paramref name="Terms"/> also accepts the terms at <see cref="ConsentWordings.TermsUrl"/>, which the ask
 /// links to.
 /// </summary>
@@ -44,6 +45,7 @@ public sealed record ConsentWording(
     string ChangedYes,
     string SwitchLabel,
     string SwitchNote,
+    string OffWarning,
     bool Terms = false);
 
 public static class ConsentWordings
@@ -73,7 +75,8 @@ public static class ConsentWordings
         ChangedYes: "Keep recording",
         SwitchLabel: "Record play data",
         SwitchNote: "The map, your moves, times, undos and hints, with a random ID and never your name, for tuning difficulty. Sent "
-            + "to the developer's server automatically, then deleted from this device.");
+            + "to the developer's server automatically, then deleted from this device. Off deletes what was sent.",
+        OffWarning: "Turning this off deletes every record of your play from the server. Tap the switch again to do it.");
 
     // Its Version is raised the same way
     public static readonly ConsentWording Leaderboards = new(
@@ -93,12 +96,14 @@ public static class ConsentWordings
         ChangedYes: "Stay in",
         SwitchLabel: "Share my scores",
         SwitchNote: "Your best moves on each level, with a random ID and never your name, for the leaderboards and for tuning "
-            + "difficulty. Off hides leaderboards.");
+            + "difficulty. Off hides leaderboards and deletes the scores you sent.",
+        OffWarning: "Turning this off deletes your scores from the leaderboards. Your stars and bests on this device stay. Tap the switch "
+            + "again to do it.");
 
     // Its Version is raised the same way, and also whenever TERMS.md changes what players agree to
     public static readonly ConsentWording Library = new(
         ConsentKind.Library,
-        Version: 2,
+        Version: 3,
         Offered: true,
         AskTitle: "Join the level library?",
         Body: "Play levels other players made, and publish your own. Levels you publish are shown to everyone with their "
@@ -114,8 +119,10 @@ public static class ConsentWordings
         ChangedYes: "Stay in",
         SwitchLabel: "Use the level library",
         SwitchNote: "Publish levels, and play, like and report other players' levels, with a random ID and never your name. "
-            + "Turning it on accepts the library's terms. Off hides the library. Levels you published stay until you remove "
-            + "them or delete your data.",
+            + "Turning it on accepts the library's terms. Off hides the library and deletes what you sent, published levels "
+            + "included.",
+        OffWarning: "Turning this off takes your published levels out of the library, and deletes your likes, reports and blocks. "
+            + "Levels on this device stay. Tap the switch again to do it.",
         Terms: true);
 
     // The kinds the mode select asks about, in order. The library is asked when the player taps Library or Publish

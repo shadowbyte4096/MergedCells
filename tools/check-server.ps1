@@ -208,6 +208,9 @@ Check "a shipped level's layout is a campaign level" ($reply.Status -eq 200 -and
 $reply = Publish $author ([guid]::NewGuid().ToString()) (RandomLayout) $authorToken 'not a code'
 Check 'a code out of shape is refused' ($reply.Status -ge 400 -and $reply.Status -lt 500) "status $($reply.Status)"
 
+$reply = Publish $author ([guid]::NewGuid().ToString()) (RandomLayout) $authorToken -Name 'bit.ly/a1'
+Check 'a name like a link is refused' ($reply.Status -eq 200 -and $reply.Json.outcome -eq 'name') "status $($reply.Status), $($reply.Json.outcome)"
+
 $reply = Publish $author ([guid]::NewGuid().ToString()) (RandomLayout) $null
 Check 'library_publish without a session is refused' ($reply.Status -ge 400 -and $reply.Status -lt 500) "status $($reply.Status)"
 
@@ -246,6 +249,10 @@ Check 'Most liked shows the like' ($row -and $row.likes -eq 1) 'not listed'
 
 $reply = LevelCall 'library_like' $b.Player $level $b.Token ',"liked":false'
 Check 'an unlike takes it back' ($reply.Status -eq 200 -and $reply.Json.likes -eq 0 -and $reply.Json.liked -eq $false) "status $($reply.Status)"
+
+$reply = Send 'rest/v1/rpc/withdraw' ('{"player":"' + $b.Player + '","kind":"library"}')
+$row = Listed (Levels $readers[1].Player 'newest' $readers[1].Token) $level
+Check 'withdraw without a session deletes a player''s finishes' ($reply.Status -eq 200 -and $reply.Json.deleted -eq $true -and $row -and $row.finished -eq 0) "status $($reply.Status), finished $($row.finished)"
 
 $reply = LevelCall 'library_finish' $b.Player ([guid]::NewGuid().ToString()) $b.Token
 Check 'a level the library lacks is not listed' ($reply.Status -eq 200 -and $reply.Json.listed -eq $false) "status $($reply.Status)"

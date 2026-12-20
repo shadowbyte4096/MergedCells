@@ -10,7 +10,8 @@ public static class LibraryEntries
 {
     /// <summary>
     /// The row as the phone can trust it, or null when it must be dropped. The server never reads inside a code, so the
-    /// code must read, and its ID, name, size, par and layout must be what the row says; the level must be one Import would
+    /// code must read, and its ID, name, size, par and layout must be what the row says; its name must be one the
+    /// library takes (<see cref="LibraryNames"/>), and the level one Import would
     /// take (no side over the maximum, no looping slide, a way to the end). The publisher's score isn't checked: it only
     /// filters, and the entry's band is the phone's own.
     /// </summary>
@@ -28,7 +29,7 @@ public static class LibraryEntries
             return null;
         }
         var map = level.Map;
-        if (level.Id != row.Id || level.Name != row.Name || map.Rows != row.Rows || map.Columns != row.Columns
+        if (!LibraryNames.Allows(level.Name, config.MaxNameLength) || level.Id != row.Id || level.Name != row.Name || map.Rows != row.Rows || map.Columns != row.Columns
             || map.Rows > config.MaxSide || map.Columns > config.MaxSide)
         {
             return null;

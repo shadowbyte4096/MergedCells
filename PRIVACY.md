@@ -6,7 +6,7 @@ This policy covers every build of Merged Cells: the playtest builds on this repo
 
 ## Who's responsible
 
-Merged Cells is made by DefinitelyNotZac, who decides how the data described here is used (the "data controller"). For questions, or to see or delete your data, email definitely.not.zac@proton.me.
+Merged Cells is made by Zac Spooner (DefinitelyNotZac), who decides how the data described here is used (the "data controller"). For questions, or to see or delete your data, email definitely.not.zac@proton.me.
 
 ## In short
 
@@ -36,13 +36,13 @@ It never includes your name, any level's name, your device's hardware or adverti
 
 **How it reaches the developer:** the game sends records over the internet to the game's server (see "Who else sees it"), whenever it's online, and only while your answer is yes. If you turn it off and later back on, the records made in between were never recorded, and the ones waiting are sent then. Like any server, it sees your device's IP address when it receives them. Records wait on your device only until they're sent: once the server has all of them, the game deletes them from your device.
 
-**Legal basis:** your consent. Say no, or turn the switch off later, and nothing more is recorded or sent. Turning it off doesn't delete what's already on your device; "Delete my data" does.
+**Legal basis:** your consent. Say no, or turn the switch off later, and nothing more is recorded or sent. Turning it off also deletes the records already sent, and any waiting on your device.
 
 ## Leaderboards (optional)
 
 If you say yes to "Join the leaderboards?", your best number of moves on each campaign level is sent to the game's server with your random player ID, so the game can show you where you sit among other players. Other players see only how many players took each number of moves on a level, never your player ID. Each score holds the level's number, a code for its layout (so a level that changes gets a fresh leaderboard), your best number of moves, your random player ID, and when it was sent. The spread of everyone's moves also helps tune how hard levels are.
 
-**Legal basis:** your consent. Say no and leaderboards stay hidden: nothing is sent, and the game doesn't fetch them. Turning "Share my scores" off sends nothing more, but the scores already sent stay in the counts until you delete your data.
+**Legal basis:** your consent. Say no and leaderboards stay hidden: nothing is sent, and the game doesn't fetch them. Turning "Share my scores" off sends nothing more and deletes the scores already sent.
 
 ## Level library (optional)
 
@@ -57,9 +57,9 @@ If you say yes to "Join the level library?" (which also accepts the [library's t
 
 Browsing the library sends your random player ID too, so the server can leave out levels by players you've blocked.
 
-**Who sees it:** everyone who uses the library sees the levels you publish, with their names, and how many players have beaten and liked each level. Nobody else sees who published, beat, liked, reported or blocked anything. The developer sees reports, and the levels they're about, in a daily email, to decide whether a level breaks the terms. The developer may also use the levels you publish anywhere, as the terms allow (in the game itself, for example), but never with your player ID.
+**Who sees it:** everyone who uses the library sees the levels you publish, with their names, and how many players have beaten and liked each level. Nobody else sees who published, beat, liked, reported or blocked anything. The developer sees reports, the levels they're about, and the names of newly published or changed levels in a daily email, to decide whether a level breaks the terms. The developer may also use the levels you publish anywhere, as the terms allow (in the game itself, for example), but never with your player ID.
 
-**Legal basis:** your consent. Say no and the library stays hidden: nothing is sent. Turning "Use the level library" off sends nothing more, but levels you published stay in the library until you remove them ("Remove from library" on a level, which is sent even while the library is off) or delete your data.
+**Legal basis:** your consent. Say no and the library stays hidden: nothing is sent. Turning "Use the level library" off sends nothing more, takes out the levels you published and deletes your finishes, likes, reports and blocks. A level that was hidden for checking leaves the placeholder described above, and if you've been stopped from publishing, that's remembered until you delete your data, to keep the library safe. You can also take out a single level ("Remove from library").
 
 ## Sending a level for the game
 
@@ -81,7 +81,7 @@ The game makes it the first time you say yes to any of the questions. It's rando
 - To keep strangers from writing to the database, the game signs in to it anonymously: no name, email or account, just a sign-in the server makes for your game. That sign-in keeps the IP address your game last connected from. It's deleted with your data, and one that holds nothing is deleted within 30 days.
 - Other players, if you share your scores: only how many players took each number of moves on a level, never your player ID.
 - Other players, if you use the level library: the levels you publish, with their names, and how many players have beaten and liked each one, never your player ID or who beat, liked, reported or blocked anything.
-- Resend, an email service in the United States, when a level is reported: the developer's daily email of reported levels holds each level's name, share code, ID and publish date, how many reports it has and when the last came in, and how many levels its author has in the library, never your player ID or who published or reported it. Resend's terms include standard data protection clauses for data sent to the United States.
+- Resend, an email service in the United States, sends the developer's daily email about the library. For a reported level it holds the name, share code, ID and publish date, how many reports it has and when the last came in, and how many levels its author has in the library. For a newly published or changed level it holds only the name. It never holds your player ID, or who published or reported a level. Resend's terms include standard data protection clauses for data sent to the United States.
 - Proton, the developer's email service in Switzerland, holds any email you send the developer.
 - Everyone who plays the game, if a level you sent goes in it and you asked to be credited: the name you chose, in the credits.
 - Nobody else. Your data is never sold, and nothing the game sends the developer is used for advertising.
@@ -89,7 +89,7 @@ The game makes it the first time you say yes to any of the questions. It's rando
 ## How long it's kept
 
 - **On your device:** play records until the server has them, and your random player ID; "Delete my data" deletes both at once. Everything else (your progress, settings, levels, coins and extra hints) stays until you uninstall the game, though you can delete a level you made or imported at any time.
-- **With the developer:** each play record is deleted two years after it was recorded. A published level is kept until you remove it, apart from the placeholder described under "Level library". Everything else under your player ID (leaderboard scores, finishes, likes, blocks and the moderation details) is kept until you delete your data, or until the ID has gone two years unused, which deletes everything under it, published levels and placeholders included. Turning a switch off in Settings doesn't delete any of it. A report is deleted once the developer has checked the level, and after 90 days at most. After "Delete my data", the server keeps a scrambled form of the deleted ID (a hash) for 7 days, so anything still on its way under the old ID is refused. An email you send with an exported file is deleted once the file has been saved with the other records. A message you send with a level for the game is kept while the developer is deciding whether to use the level, and while the level, or one based on it, is in the game; if it isn't used, ask and the message is deleted.
+- **With the developer:** each play record is deleted two years after it was recorded. A published level is kept until you remove it, apart from the placeholder described under "Level library". Everything else under your player ID (leaderboard scores, finishes, likes, blocks and the moderation details) is kept until you delete your data, or until the ID has gone two years unused, which deletes everything under it, published levels and placeholders included. Turning a switch off in Settings deletes what was sent for it, as each part above says. If your device is offline, it's deleted the next time the game reaches the server. A report is deleted once the developer has checked the level, and after 90 days at most. After "Delete my data", the server keeps a scrambled form of the deleted ID (a hash) for 7 days, so anything still on its way under the old ID is refused. An email you send with an exported file is deleted once the file has been saved with the other records. A message you send with a level for the game is kept while the developer is deciding whether to use the level, and while the level, or one based on it, is in the game; if it isn't used, ask and the message is deleted.
 - **The server's own logs,** which hold IP addresses and the game engine's version and operating system that each request carries, are kept only for the hosting service's log period.
 - **Report emails** are kept by Resend only for its own log period.
 
@@ -97,7 +97,7 @@ Anything is deleted sooner if you ask.
 
 ## Deleting your data
 
-Settings → Privacy and data → Delete my data deletes the records on your device and your random player ID, and asks the server to delete everything sent under that ID (including the levels you published and your finishes, likes, reports and blocks in the library), with the anonymous sign-in that sent it. A copy of a level that the developer already has under the library's terms isn't deleted, but nothing links it to you. If your device is offline, it asks again each time the game starts until the server has done it. Your answers stay as they are: if recording is still on, new records start under a new ID, and if "Share my scores" is still on, your best moves are shared again under the new ID. Turn them off first to stop that. Your coins and the receipt codes for packs you've bought stay too: they were never sent, and without the codes a pack could be added twice. Uninstalling the game deletes them, and your coins with them.
+Settings → Privacy and data → Delete my data deletes the records on your device and your random player ID, and asks the server to delete everything sent under that ID (including the levels you published and your finishes, likes, reports and blocks in the library), with the anonymous sign-in that sent it. A copy of a level that the developer already has under the library's terms isn't deleted, but nothing links it to you. If your device is offline, it asks again each time the game starts until the server has done it. Your answers stay as they are: if recording is still on, new records start under a new ID, and if "Share my scores" is still on, your best moves are shared again under the new ID. Turn them off first to stop that. Your coins stay too, as they were never sent. Uninstalling the game deletes them.
 
 Earlier playtest builds could export play data to a file. The button can't reach a file you exported and sent: email definitely.not.zac@proton.me from the address you sent it from, or say which file, and it'll be deleted within one month.
 

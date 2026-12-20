@@ -4,7 +4,7 @@ namespace MergedCells.Core;
 
 /// <summary>
 /// Everything the game sends to the server, one request at a time: each round sends the pending deletions, then the
-/// calls a screen is waiting on (<see cref="Send{T}"/>), then the campaign bests, then a results card's spread fetch, then
+/// withdrawals, then the calls a screen is waiting on (<see cref="Send{T}"/>), then the campaign bests, then a results card's spread fetch, then
 /// the play records, each only while its kind is given at the moment of sending. The caller sends what <see cref="Next"/>
 /// returns and passes the answer to <see cref="Reply"/>. A failed round stops, and other chances to send are ignored for
 /// <see cref="ServerConfig.RetrySeconds"/> unless forced. Main thread only.
@@ -14,6 +14,7 @@ public sealed class ServerQueue
     private enum Kind
     {
         Delete,
+        Withdraw,
         SignIn,
         Refresh,
         Scores,
@@ -111,6 +112,7 @@ public sealed class ServerQueue
 
     private Kind? outstanding;
     private Guid outstandingPlayer;
+    private ConsentKind outstandingKind;
     private string? outstandingRefresh;
     private IReadOnlyList<LevelScore> outstandingScores = [];
     private long outstandingEnd;
@@ -252,6 +254,13 @@ public sealed class ServerQueue
             outstandingPlayer = id;
             return Send(Kind.Delete, ServerCalls.DeletePlayer(id));
         }
+        // Before anything else of this player's, so a yes given again can't have its new data deleted
+        if (save.PendingWithdrawals.Count > 0 && save.Player is { } withdrawing)
+        {
+            outstandingPlayer = withdrawing;
+            outstandingKind = save.PendingWithdrawals.Order().First();
+            return Send(Kind.Withdraw, ServerCalls.Withdraw(withdrawing, outstandingKind));
+        }
         var call = NextCall();
         if (stopped)
         {
@@ -328,6 +337,9 @@ public sealed class ServerQueue
         {
             case Kind.Delete:
                 Deleted(reply);
+                break;
+            case Kind.Withdraw:
+                Withdrawn(reply);
                 break;
             case Kind.SignIn:
             case Kind.Refresh:
@@ -412,7 +424,8 @@ public sealed class ServerQueue
     {
         var call = outstandingCall!;
         outstandingCall = null;
-        var samePlayer = save.Player == outstandingPlayer;
+        // Taking back the kind's yes while it was asked counts the same: its answer must leave nothing in the save
+        var samePlayer = save.Player == outstandingPlayer && !(call.Needs is { } needs && save.PendingWithdrawals.Contains(needs));
         if (call.TryRead(reply))
         {
             if (!samePlayer)
@@ -614,6 +627,28 @@ public sealed class ServerQueue
         DeletionConfirmed?.Invoke(outstandingPlayer);
     }
 
+    private void Withdrawn(ServerReply reply)
+    {
+        if (save.Player != outstandingPlayer)
+        {
+            log("withdraw: the player ID was deleted while it was asked");
+            return;
+        }
+        if (ServerCalls.ReadDeleted(reply) is null)
+        {
+            Fail("withdraw", reply);
+            return;
+        }
+        save.RemovePendingWithdrawal(outstandingKind);
+        if (outstandingKind == ConsentKind.Leaderboards)
+        {
+            // So a yes given again sends every best again
+            confirmed.Clear();
+        }
+        writeSave();
+        log($"deleted what was sent for {outstandingKind}");
+    }
+
     private void SessionReply(Kind kind, ServerReply reply)
     {
         // "Delete my data" dropped the session the request was for: keeping this one would tie the old ID to the next
@@ -716,6 +751,12 @@ public sealed class ServerQueue
         if (save.Player != outstandingPlayer)
         {
             log("records: the player ID was deleted while they were sent");
+            return;
+        }
+        // The file they came from has gone, so its position means nothing now
+        if (save.PendingWithdrawals.Contains(ConsentKind.PlayData))
+        {
+            log("records: recording was turned off while they were sent");
             return;
         }
         if (Unauthorised(reply))

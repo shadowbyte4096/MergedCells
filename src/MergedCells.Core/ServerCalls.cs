@@ -67,6 +67,14 @@ public static class ServerCalls
     public static ServerRequest DeletePlayer(Guid player) =>
         new("rest/v1/rpc/delete_player", Json(writer => writer.WriteString("player", player.ToString("D"))), null);
 
+    // Without a session, like DeletePlayer: the random ID is the bearer
+    public static ServerRequest Withdraw(Guid player, ConsentKind kind) =>
+        new("rest/v1/rpc/withdraw", Json(writer =>
+        {
+            writer.WriteString("player", player.ToString("D"));
+            writer.WriteString("kind", SaveGame.NameOf(kind));
+        }), null);
+
     public static ServerRequest BestMovesSpread(int level, string layout, string bearer) =>
         new("rest/v1/rpc/best_moves_spread", Json(writer =>
         {

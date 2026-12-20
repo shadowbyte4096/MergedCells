@@ -18,6 +18,7 @@ public static class LibraryLines
             PublishOutcome.Campaign => "This is a campaign level. Change it to publish it.",
             PublishOutcome.Removed => "This level was removed from the library.",
             PublishOutcome.Stopped => "You can't publish levels any more.",
+            PublishOutcome.Name => "The library doesn't take names that are too long, or that look like a link, a phone number or a social media account. Rename it to publish it.",
             PublishOutcome.Full => "You've published as many levels as the library takes. Remove one first.",
             _ => Unreachable,
         },

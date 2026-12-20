@@ -61,23 +61,34 @@ public partial class Main
 
     private static void OnConsentChosen(SettingsSheet sheet, ConsentWording wording, bool on)
     {
-        if (SaveGameFile.CanWrite)
-        {
-            Answer(wording, on);
-        }
+        var deleting = SaveGameFile.CanWrite && Answer(wording, on);
         sheet.Refresh();
+        if (deleting)
+        {
+            sheet.ShowDeleteResult("Turned off. What was sent will be deleted as soon as the game reaches the server.");
+        }
     }
 
-    // A yes sends what's waiting at once, as the wording says
-    private static void Answer(ConsentWording wording, bool yes)
+    // A yes sends what's waiting at once, as the wording says. A no after a yes deletes what was sent under it: returns
+    // whether the server has any of it
+    private static bool Answer(ConsentWording wording, bool yes)
     {
-        Consents.Answer(SaveGameFile.Current, wording, yes, Guid.NewGuid);
-        SaveGameFile.Save();
-        GD.Print($"Consent: {wording.Kind} {(yes ? "yes" : "no")} (wording {wording.Version})");
+        var deleting = false;
         if (yes)
+        {
+            Consents.Answer(SaveGameFile.Current, wording, true, Guid.NewGuid);
+            SaveGameFile.Save();
+        }
+        else
+        {
+            deleting = Withdrawal.Run(SaveGameFile.Current, wording, SaveGameFile.Save, PlayRecordFiles.Delete);
+        }
+        GD.Print($"Consent: {wording.Kind} {(yes ? "yes" : "no")} (wording {wording.Version}){(deleting ? ", deleting what was sent" : "")}");
+        if (yes || deleting)
         {
             WakeServer(force: true);
         }
+        return deleting;
     }
 
     // The player ID and the records on this phone; every answer stays, so a yes still standing records and shares under a
