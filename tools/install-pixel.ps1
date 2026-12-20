@@ -77,7 +77,7 @@ for ($attempt = 1; ; $attempt++) {
     if ($LASTEXITCODE -eq 0) {
         break
     }
-    # The Play version on the phone fails as a downgrade first (its version code is higher; this build's is 1)
+    # The Play version on the phone fails as a downgrade first (when its version code is higher)
     if ($output -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE|INSTALL_FAILED_VERSION_DOWNGRADE') {
         Stop-WithError ("The phone has a copy from a newer build or signed with a different key (the Play version?), " +
             "maybe in another of its users. Uninstall it for every user first (`"$adb`" -s $serial uninstall $package), " +

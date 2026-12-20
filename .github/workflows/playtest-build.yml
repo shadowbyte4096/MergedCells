@@ -132,7 +132,7 @@ jobs:
             export_presets.cfg
           grep -E '^(architectures|version)/|^package/unique_name=' export_presets.cfg
           # Play records name the build they came from
-          sed -i "s|^config/name=\"Merged Cells\"\$|&\nconfig/version=\"playtest-${BUILD}\"|" project.godot
+          sed -i "s|^config/version=.*|config/version=\"playtest-${BUILD}\"|" project.godot
           grep '^config/version=' project.godot
 
       - name: Import the project

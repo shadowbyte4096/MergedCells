@@ -2,8 +2,8 @@ using Godot;
 
 namespace MergedCells;
 
-// The build's name on play records: the CI sets application/config/version to "playtest-<run>", and a store build sets its
-// own; a build from the editor has none
+// The build's name on play records: the version in project.godot, which the CI makes "playtest-<run>", or "dev" for the editor
+// and debug exports
 public static class BuildName
 {
     public static string Current
@@ -11,7 +11,7 @@ public static class BuildName
         get
         {
             var version = ProjectSettings.GetSetting("application/config/version").AsString();
-            return string.IsNullOrEmpty(version) ? "dev" : version;
+            return OS.IsDebugBuild() || string.IsNullOrEmpty(version) ? "dev" : version;
         }
     }
 }
