@@ -10,7 +10,7 @@ namespace MergedCells.Core;
 /// </summary>
 public sealed class SaveGame
 {
-    public const int CurrentVersion = 18;
+    public const int CurrentVersion = 19;
 
     private readonly Dictionary<int, LevelRecord> levels = new();
 
@@ -388,6 +388,9 @@ public sealed class SaveGame
         }
     }
 
+    /// <summary>Whether this device has the online features (since version 19), null until <see cref="OnlineFeatures"/> settles it.</summary>
+    public bool? Online { get; set; }
+
     /// <summary>The player's answer about one kind of data, or null when they've never been asked (since version 4).</summary>
     public Consent? ConsentTo(ConsentKind kind) => consents.GetValueOrDefault(kind);
 
@@ -585,6 +588,7 @@ public sealed class SaveGame
         keys.Require(keys.Root, "hints", 11);
         keys.Require(keys.Root, "purchases", 13);
         keys.Require(keys.Root, "extraHints", 14);
+        keys.Require(keys.Root, "online", 19);
         if (keys.Number >= 4)
         {
             keys.Require(keys.Consents, "library", 6);
@@ -656,6 +660,7 @@ public sealed class SaveGame
             }
             save.ExtraHints = extra;
         }
+        save.Online = file.Online;
         return save;
     }
 
@@ -987,6 +992,7 @@ public sealed class SaveGame
             Hints = hints.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value),
             Purchases = new PurchasesJson { Delivered = deliveredPacks.Order(StringComparer.Ordinal).ToArray() },
             ExtraHints = ExtraHints,
+            Online = Online,
         };
         return JsonSerializer.Serialize(file, SaveJsonContext.Default.SaveJson) + "\n";
     }
@@ -1121,6 +1127,9 @@ internal sealed record SaveJson
     public PurchasesJson? Purchases { get; init; }
 
     public int? ExtraHints { get; init; }
+
+    // Since version 19; null until the region is settled
+    public bool? Online { get; init; }
 }
 
 internal sealed record PurchasesJson

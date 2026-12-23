@@ -218,7 +218,9 @@
     "recordMaxBytes": 65536
   },
   "privacy": {
-    "askGuardSeconds": 0.5
+    "askGuardSeconds": 0.5,
+    "onlineTimeZones": ["Europe/London", "Europe/Zurich"],
+    "onlineCountries": ["GB", "CH"]
   },
   "leaderboard": {
     "columns": 6

@@ -18,7 +18,7 @@ public partial class Main
 
     private static bool LibraryGiven => Consents.IsGiven(SaveGameFile.Current.ConsentTo(ConsentKind.Library), ConsentWordings.Library);
 
-    private static bool ServerOn => server is not null && !server.IsStopped;
+    private static bool ServerOn => online && server is not null && !server.IsStopped;
 
     private sealed class QueueSender : ICallSender
     {
@@ -40,6 +40,7 @@ public partial class Main
             }
         };
         list.Consent.Dismissed += () => libraryThen = null;
+        list.LibraryOffered = online;
         list.LibraryPressed += () => WithLibrary(list, ShowLibrary);
         list.PublishPressed += (custom, status) => WithLibrary(list, () => Publish(list, custom, status));
         list.RemovePressed += custom =>
@@ -68,7 +69,7 @@ public partial class Main
     }
 
     private static PublishState? PublishStateOf(CustomLevel custom, LevelStatus status) =>
-        LibraryPublishing.StateOf(custom, status, SaveGameFile.Current, ServerOn);
+        !online ? null : LibraryPublishing.StateOf(custom, status, SaveGameFile.Current, ServerOn);
 
     private static void Publish(CustomLevelsScreen list, CustomLevel custom, LevelStatus status)
     {

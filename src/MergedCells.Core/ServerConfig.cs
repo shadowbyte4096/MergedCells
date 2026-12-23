@@ -89,6 +89,11 @@ public sealed record PrivacyConfig
     // Presses on a consent ask this soon after it appears are ignored, so a double tap can't answer the next ask unread
     public required double AskGuardSeconds { get; init; }
 
+    // Where the online features are offered: Android reads the time zone, Windows the country (ISO 3166, two letters)
+    public required IReadOnlyList<string> OnlineTimeZones { get; init; }
+
+    public required IReadOnlyList<string> OnlineCountries { get; init; }
+
     public void CheckRanges()
     {
         if (!double.IsFinite(AskGuardSeconds) || AskGuardSeconds < 0)

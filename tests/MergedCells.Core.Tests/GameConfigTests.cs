@@ -57,7 +57,7 @@ public class GameConfigTests
     private const string ServerGroup =
         """{"url":"https://example.test","publishableKey":"k","timeoutSeconds":1,"retrySeconds":1,"refreshMarginSeconds":1,"scoresPerRequest":1,"recordsPerRequest":1,"recordBytesPerRequest":1024,"recordMaxBytes":1024}""";
 
-    private const string PrivacyGroup = """{"askGuardSeconds":0}""";
+    private const string PrivacyGroup = """{"askGuardSeconds":0,"onlineTimeZones":[],"onlineCountries":[]}""";
 
     private const string LeaderboardGroup = """{"columns":2}""";
 
@@ -170,7 +170,7 @@ public class GameConfigTests
             $$"""{"url":"{{url}}","publishableKey":"{{key}}","timeoutSeconds":{{timeout}},"retrySeconds":{{retry}},"refreshMarginSeconds":{{margin}},"scoresPerRequest":{{scores}},"recordsPerRequest":{{records}},"recordBytesPerRequest":{{bytes}},"recordMaxBytes":{{maxBytes}}}""");
 
     private static string Privacy(double guard) =>
-        string.Create(CultureInfo.InvariantCulture, $$"""{"askGuardSeconds":{{guard}}}""");
+        string.Create(CultureInfo.InvariantCulture, $$"""{"askGuardSeconds":{{guard}},"onlineTimeZones":[],"onlineCountries":[]}""");
 
     // A full set of five weights, each 1 unless given
     private static string Weights(int awayMoves = 1, int greedyGap = 1, int decoys = 1, int nearOptimalRoutes = 1, int bruteForceExtraMoves = 1) =>
@@ -368,6 +368,8 @@ public class GameConfigTests
     {
         Valid.Replace(ServerGroup, "null"),
         Valid.Replace(PrivacyGroup, "null"),
+        Valid.Replace("\"onlineTimeZones\":[]", "\"onlineTimeZones\":null"),
+        Valid.Replace("\"onlineCountries\":[]", "\"onlineCountries\":null"),
         Valid.Replace(LeaderboardGroup, "null"),
         Valid.Replace(LibraryGroup, "null"),
         Valid.Replace(IntroGroup, "null"),

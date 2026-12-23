@@ -229,6 +229,21 @@ layout_mode = 2
 theme_type_variation = &"Muted"
 autowrap_mode = 3
 
+[node name="Offline" type="Label" parent="Sheet/Privacy/Scroll/Body"]
+visible = false
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"Muted"
+text = "Leaderboards, the level library and play data aren't available in your region, so the game sends nothing about how you play."
+autowrap_mode = 3
+
+[node name="CheckRegion" type="Button" parent="Sheet/Privacy/Scroll/Body"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PillButton"
+text = "Check again"
+
 [node name="Rule" type="HSeparator" parent="Sheet/Privacy/Scroll/Body"]
 layout_mode = 2
 mouse_filter = 2

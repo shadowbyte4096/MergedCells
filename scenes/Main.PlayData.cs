@@ -19,6 +19,7 @@ public partial class Main
         sheet.ReducedMotionChosen += OnReducedMotionChosen;
         sheet.ConsentChosen += (wording, on) => OnConsentChosen(sheet, wording, on);
         sheet.DeleteConfirmed += () => DeleteMyData(sheet);
+        sheet.CheckRegionPressed += () => CheckOnlineAgain(sheet);
     }
 
     private static SheetValues SheetNow()
@@ -40,11 +41,12 @@ public partial class Main
             save.Sound,
             save.Music,
             save.Vibration,
-            Motion.Reduced);
+            Motion.Reduced,
+            online);
     }
 
     // A save that can't be written can't keep the answer or the player ID, so nothing is recorded in that run
-    private static bool Recording => SaveGameFile.CanWrite && Consents.MayRecord(SaveGameFile.Current);
+    private static bool Recording => online && SaveGameFile.CanWrite && Consents.MayRecord(SaveGameFile.Current);
 
     private static Func<PlayRecorder> CampaignRecording(Level level)
     {

@@ -1,12 +1,14 @@
 # Merged Cells level terms
 
-Last changed: 20 December 2026
+Last changed: 23 December 2026
 
 These terms cover the level library in every build of Merged Cells, and levels you send the developer for the game (see "Sending a level for the game"). They're separate from the [privacy policy](PRIVACY.md), which says what data the game keeps and for how long.
 
 ## What the library is
 
 The level library is where players share the levels they make in Merged Cells. You can play other players' levels, like them, and publish your own. Joining the library ("Join the level library?" in the game, or "Use the level library" in Settings → Privacy and data) means you accept these terms. If you don't, the library stays hidden and you can still make and play your own levels, and share them as codes.
+
+The library is offered only in the UK and Switzerland. The [privacy policy](PRIVACY.md) says how the game checks.
 
 The game is for people aged 13 and over. If you're under 16, check with a parent before you join.
 

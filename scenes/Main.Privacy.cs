@@ -45,7 +45,7 @@ public partial class Main
     private void AskNext(ModeSelect menu)
     {
         // A save that can't be written couldn't keep the answer, so the ask would come back every run
-        if (askDismissed || !SaveGameFile.CanWrite)
+        if (!online || askDismissed || !SaveGameFile.CanWrite)
         {
             return;
         }

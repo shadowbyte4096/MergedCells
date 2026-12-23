@@ -74,6 +74,12 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
 
     [Export] public AppLooks Looks { get; set; }
 
+    // False hides the way in; Publish hides with a null PublishState
+    public bool LibraryOffered
+    {
+        set => GetNode<Control>("Root/Layout/LibraryRow").Visible = value;
+    }
+
     // The library's question, asked here when the player taps Library or Publish
     public ConsentSheet Consent => consent;
 

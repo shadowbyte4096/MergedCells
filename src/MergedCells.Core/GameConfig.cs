@@ -317,6 +317,10 @@ public sealed record GameConfig
         {
             throw new JsonException("The config's \"privacy\" group is null.");
         }
+        if (privacy.OnlineTimeZones is null || privacy.OnlineCountries is null)
+        {
+            throw new JsonException("The config's \"onlineTimeZones\" or \"onlineCountries\" is null.");
+        }
     }
 
     private static void CheckInfinite(InfiniteConfig? infinite)

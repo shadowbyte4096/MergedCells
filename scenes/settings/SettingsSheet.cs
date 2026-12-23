@@ -33,6 +33,10 @@ public partial class SettingsSheet : Control
     private Label leaderboardsNote;
     private CheckButton librarySwitch;
     private Label libraryNote;
+    private Button terms;
+    private Label offline;
+    private string offlineText;
+    private Button checkRegion;
     // The kind whose switch was tapped off once: the second tap does it, as it deletes what was sent
     private ConsentKind? armedOff;
     private Label cantChange;
@@ -61,6 +65,8 @@ public partial class SettingsSheet : Control
     public event Action<bool> ReducedMotionChosen;
 
     public event Action<ConsentWording, bool> ConsentChosen;
+
+    public event Action CheckRegionPressed;
 
     // After the second press: the first only asks
     public event Action DeleteConfirmed;
@@ -97,7 +103,11 @@ public partial class SettingsSheet : Control
         leaderboardsNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/LeaderboardsNote");
         librarySwitch = GetNode<CheckButton>("Sheet/Privacy/Scroll/Body/LibrarySwitch");
         libraryNote = GetNode<Label>("Sheet/Privacy/Scroll/Body/LibraryNote");
-        var terms = GetNode<Button>("Sheet/Privacy/Scroll/Body/Links/Terms");
+        terms = GetNode<Button>("Sheet/Privacy/Scroll/Body/Links/Terms");
+        offline = GetNode<Label>("Sheet/Privacy/Scroll/Body/Offline");
+        offlineText = offline.Text;
+        checkRegion = GetNode<Button>("Sheet/Privacy/Scroll/Body/CheckRegion");
+        checkRegion.Pressed += () => CheckRegionPressed?.Invoke();
         cantChange = GetNode<Label>("Sheet/Privacy/Scroll/Body/CantChange");
         cantChangeText = cantChange.Text;
         delete = GetNode<Button>("Sheet/Privacy/Scroll/Body/Delete");
@@ -113,14 +123,8 @@ public partial class SettingsSheet : Control
         playDataSwitch.Text = ConsentWordings.PlayData.SwitchLabel;
         leaderboardsSwitch.Text = ConsentWordings.Leaderboards.SwitchLabel;
         leaderboardsNote.Text = ConsentWordings.Leaderboards.SwitchNote;
-        leaderboardsSwitch.Visible = ConsentWordings.Leaderboards.Offered;
-        leaderboardsNote.Visible = ConsentWordings.Leaderboards.Offered;
         librarySwitch.Text = ConsentWordings.Library.SwitchLabel;
         libraryNote.Text = ConsentWordings.Library.SwitchNote;
-        librarySwitch.Visible = ConsentWordings.Library.Offered;
-        libraryNote.Visible = ConsentWordings.Library.Offered;
-        // Turning the library on accepts its terms, so they sit on the page too
-        terms.Visible = ConsentWordings.Library.Offered;
 
         system.Pressed += () => Choose(Appearance.System);
         light.Pressed += () => Choose(Appearance.Light);
@@ -179,6 +183,15 @@ public partial class SettingsSheet : Control
         gapsSwitch.SetPressedNoSignal(values.BackgroundInGaps);
         // It changes nothing while the background is plain
         gapsSwitch.Disabled = !values.HasBackground;
+        ShowKind(playDataSwitch, playDataNote, values.Online && ConsentWordings.PlayData.Offered);
+        ShowKind(leaderboardsSwitch, leaderboardsNote, values.Online && ConsentWordings.Leaderboards.Offered);
+        ShowKind(librarySwitch, libraryNote, values.Online && ConsentWordings.Library.Offered);
+        // Turning the library on accepts its terms, so they sit on the page too
+        terms.Visible = values.Online && ConsentWordings.Library.Offered;
+        offline.Text = offlineText;
+        offline.Visible = !values.Online;
+        checkRegion.Visible = !values.Online;
+        checkRegion.Disabled = !values.CanChange;
         playDataSwitch.SetPressedNoSignal(values.PlayData);
         leaderboardsSwitch.SetPressedNoSignal(values.Leaderboards);
         librarySwitch.SetPressedNoSignal(values.Library);
@@ -205,6 +218,8 @@ public partial class SettingsSheet : Control
         copyId.Text = CopyIdText;
         Disarm();
     }
+
+    public void ShowStillOffline() => offline.Text = "Online features still aren't available in your region.";
 
     public void ShowDeleteResult(string sentence)
     {
@@ -291,6 +306,12 @@ public partial class SettingsSheet : Control
         {
             privacyScroll.CustomMinimumSize = new Vector2(0, height);
         }
+    }
+
+    private static void ShowKind(CheckButton toggle, Label note, bool shown)
+    {
+        toggle.Visible = shown;
+        note.Visible = shown;
     }
 
     private void OnDeletePressed()

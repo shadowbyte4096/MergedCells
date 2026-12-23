@@ -1,6 +1,6 @@
 # Merged Cells privacy policy
 
-Last changed: 20 December 2026
+Last changed: 23 December 2026
 
 This policy covers every build of Merged Cells: the playtest builds on this repository's releases and the builds on Google Play.
 
@@ -12,12 +12,19 @@ Merged Cells is made by Zac Spooner (DefinitelyNotZac), who decides how the data
 
 - No accounts and no names.
 - The game sends the developer nothing about how you play unless you say yes to it.
+- Play data, leaderboards and the level library are only for players in the UK and Switzerland. Anywhere else, the game sends the developer nothing.
 - There are no ads, and nothing is sold for real money.
 - You can change your answers, and delete what's been recorded, at any time in Settings → Privacy and data.
 
 ## What stays on your device
 
 Your progress (your best number of moves on each level, how many hints you used on each, and any extra hint you've paid for and not used), your settings, your answers to the questions below, the last infinite-mode setup you played, the levels you make or import, which of your levels you published to the level library, and the coins you've earned and what you've bought with them. None of it is sent anywhere, except a level you publish (see "Level library"). A level's share code goes only where you paste it.
+
+## Where the online features are available
+
+Play data, leaderboards and the level library are offered only in the UK and Switzerland. The first time it runs, the game reads your device's time zone (on Windows, the country chosen in Windows' settings) to see whether you're in one of them. That check happens on your device. Only its answer, yes or no, is saved there, and nothing about it is sent.
+
+Anywhere else, the game doesn't ask you the questions below, hides those features and doesn't contact the game's server. If you used them before this check was added, the game deletes what you sent, which is the only thing it then contacts the server for. If you've moved, or the game got it wrong, Settings → Privacy and data → Check again reads the setting again.
 
 ## Play data (optional)
 

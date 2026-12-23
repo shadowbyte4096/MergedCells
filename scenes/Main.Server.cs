@@ -11,14 +11,44 @@ public partial class Main
 {
     private static ServerQueue server;
 
+    // For the run: a save that couldn't keep the answer has none
+    private static bool online;
+
     // The "Privacy and data" page whose delete line waits to hear from the server, and what it says then
     private static SettingsSheet deletionSheet;
     private static Guid deletionPlayer;
     private static string deletionConfirmedLine;
     private static string deletionOfflineLine;
 
+    private static void SettleOnline()
+    {
+        online = OnlineFeatures.Settle(SaveGameFile.Current, Region.OffersOnline(), SaveGameFile.Save, PlayRecordFiles.Delete);
+        GD.Print($"Online features: {(online ? "on" : "off")}");
+    }
+
+    // The settings page's "Check again"
+    private void CheckOnlineAgain(SettingsSheet sheet)
+    {
+        online = SaveGameFile.CanWrite && OnlineFeatures.CheckAgain(SaveGameFile.Current, Region.OffersOnline(), SaveGameFile.Save);
+        GD.Print($"Online features: {(online ? "on" : "off")} (checked again)");
+        if (online)
+        {
+            StartServer();
+        }
+        sheet.Refresh();
+        if (!online)
+        {
+            sheet.ShowStillOffline();
+        }
+    }
+
     private void StartServer()
     {
+        // Offline, only a deletion still owed may contact the server
+        if (server is not null || (!online && SaveGameFile.Current.PendingDeletions.Count == 0))
+        {
+            return;
+        }
         var config = GameConfigFile.Current.Server;
         if (!config.IsOn)
         {
@@ -54,7 +84,7 @@ public partial class Main
     // otherwise nothing could ever load. The save's best is already this finish's, as RecordFinish runs first
     private static LeaderboardSource LeaderboardFor(Level level)
     {
-        if (server is null || server.IsStopped
+        if (!online || server is null || server.IsStopped
             || !Consents.IsGiven(SaveGameFile.Current.ConsentTo(ConsentKind.Leaderboards), ConsentWordings.Leaderboards)
             || SaveGameFile.Current.BestMoves(level) is null)
         {

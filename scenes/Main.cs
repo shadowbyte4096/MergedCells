@@ -91,6 +91,7 @@ public partial class Main : Node
         // The config first, so a bad file stops the game before anything appears
         _ = GameConfigFile.Current;
         _ = SaveGameFile.Current;
+        SettleOnline();
         ApplyAppearance();
         Motion.Refresh();
         // Not every platform reports theme changes, so focus changes re-check too
