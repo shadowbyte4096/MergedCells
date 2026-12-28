@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace MergedCells.Core;
 
 /// <summary>
@@ -125,4 +127,23 @@ public sealed class CampaignProgress
         var following = campaign.Chapters[chapter.Number];
         return IsOpen(following) ? following.Levels[0] : null;
     }
+
+    // The locked chapter that stops Next after this level, or null when nothing locked does
+    public ChapterInTheWay? InTheWay(Level level)
+    {
+        var chapter = campaign.ChapterOf(level);
+        if (campaign.NumberInChapter(level) < chapter.Levels.Count || chapter.Number == campaign.Chapters.Count)
+        {
+            return null;
+        }
+        var following = campaign.Chapters[chapter.Number];
+        return IsOpen(following) ? null : new ChapterInTheWay(following, Gate(following) - TotalStars);
+    }
+}
+
+// Stars: how many more open it
+public sealed record ChapterInTheWay(Chapter Chapter, int Stars)
+{
+    public string Describe() => string.Create(
+        CultureInfo.InvariantCulture, $"{Stars} more {(Stars == 1 ? "star opens" : "stars open")} chapter {Chapter.Number}");
 }

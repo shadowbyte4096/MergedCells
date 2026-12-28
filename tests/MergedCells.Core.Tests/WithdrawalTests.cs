@@ -97,4 +97,44 @@ public class WithdrawalTests
 
         Assert.Empty(save.PendingWithdrawals);
     }
+
+    private static bool LeftoversDeleted(SaveGame save)
+    {
+        var deleted = false;
+        Withdrawal.DeleteLeftovers(save, () =>
+        {
+            deleted = true;
+            return null;
+        });
+        return deleted;
+    }
+
+    // A file that was in use when the switch went off
+    [Theory]
+    [AutoData]
+    public void Leftover_records_go_once_play_data_is_off(Guid player)
+    {
+        var save = Given(ConsentWordings.PlayData, player);
+        Withdrawal.Run(save, ConsentWordings.PlayData, () => true, () => "The file is in use.");
+
+        Assert.True(LeftoversDeleted(save));
+    }
+
+    [Theory]
+    [AutoData]
+    public void Records_waiting_under_a_yes_are_not_leftovers(Guid player)
+    {
+        Assert.False(LeftoversDeleted(Given(ConsentWordings.PlayData, player)));
+    }
+
+    // Its records wait for the player to be asked again
+    [Theory]
+    [AutoData]
+    public void Records_waiting_under_a_yes_to_older_wording_are_not_leftovers(Guid player)
+    {
+        var save = Given(ConsentWordings.PlayData, player);
+        save.SetConsent(ConsentKind.PlayData, new Consent(true, ConsentWordings.PlayData.Version - 1));
+
+        Assert.False(LeftoversDeleted(save));
+    }
 }

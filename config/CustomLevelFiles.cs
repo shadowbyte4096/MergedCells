@@ -40,11 +40,14 @@ public static class CustomLevelFiles
         }
     }
 
-    public static void Delete(Guid id)
+    // False when the file is still there
+    public static bool Delete(Guid id)
     {
-        if (Store.Delete(id) is { } problem)
+        if (Store.Delete(id) is not { } problem)
         {
-            GD.PushError($"Custom levels: can't delete {id:D}.json ({problem})");
+            return true;
         }
+        GD.PushError($"Custom levels: can't delete {id:D}.json ({problem})");
+        return false;
     }
 }

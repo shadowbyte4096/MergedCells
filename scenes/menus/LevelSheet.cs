@@ -7,7 +7,7 @@ namespace MergedCells;
 // One custom level's actions: Play and Share code (only when it can be played), for the player's own level Publish to
 // library (or Publish update) and Remove from library, Edit (Edit a copy for an imported level), Edit a copy as well for
 // the player's own level, and Delete, which asks "Tap again to delete" first
-public partial class LevelSheet : EditorSheet
+public partial class LevelSheet : CallSheet
 {
     private Label title;
     private Label line;
@@ -20,12 +20,9 @@ public partial class LevelSheet : EditorSheet
     private Button edit;
     private Button editCopy;
     private Button delete;
-    private bool deleteArmed;
-    private bool removeArmed;
+    private readonly SecondTap deleteTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
+    private readonly SecondTap removeTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
     private bool published;
-
-    // A call the sheet is waiting on: null while it waits, then the sentence that says how it went
-    private Func<string> waiting;
 
     public event Action PlayPressed;
 
@@ -62,7 +59,7 @@ public partial class LevelSheet : EditorSheet
         share.Pressed += () => SharePressed?.Invoke();
         publish.Pressed += () =>
         {
-            if (waiting is not null)
+            if (IsWaiting)
             {
                 return;
             }
@@ -86,7 +83,6 @@ public partial class LevelSheet : EditorSheet
         note.Hide();
         edit.Text = imported ? "Edit a copy" : "Edit";
         editCopy.Visible = !imported;
-        waiting = null;
         SetPublish(publish, published);
         Show();
     }
@@ -120,23 +116,18 @@ public partial class LevelSheet : EditorSheet
 
     public void ShowCopied() => ShowNote("Code copied. Paste it to a friend.");
 
-    // Shows the sentence for a call under way and polls line each frame until it gives the outcome's; the publish row
+    // Shows the sentence for a call under way and polls outcome each frame until it gives the outcome's; the publish row
     // ignores presses meanwhile, so a double tap sends one call
     public void Watch(string pending, Func<string> outcome)
     {
         ShowNote(pending);
-        waiting = outcome;
+        Wait(outcome);
         publish.Disabled = true;
         remove.Disabled = true;
     }
 
-    public override void _Process(double delta)
+    protected override void OnAnswered(string sentence)
     {
-        if (waiting?.Invoke() is not { } sentence)
-        {
-            return;
-        }
-        waiting = null;
         ShowNote(sentence);
         Settled?.Invoke();
     }
@@ -149,13 +140,12 @@ public partial class LevelSheet : EditorSheet
 
     private void OnRemovePressed()
     {
-        if (waiting is not null)
+        if (IsWaiting)
         {
             return;
         }
-        if (!removeArmed)
+        if (removeTap.Press() != TapResult.Confirmed)
         {
-            removeArmed = true;
             remove.Text = "Tap again to remove";
             return;
         }
@@ -165,9 +155,8 @@ public partial class LevelSheet : EditorSheet
 
     private void OnDeletePressed()
     {
-        if (!deleteArmed)
+        if (deleteTap.Press() != TapResult.Confirmed)
         {
-            deleteArmed = true;
             delete.Text = published ? "Tap again to delete. It stays in the library." : "Tap again to delete";
             return;
         }
@@ -176,9 +165,9 @@ public partial class LevelSheet : EditorSheet
 
     private void Disarm()
     {
-        deleteArmed = false;
+        deleteTap.Disarm();
         delete.Text = "Delete";
-        removeArmed = false;
+        removeTap.Disarm();
         remove.Text = "Remove from library";
     }
 }

@@ -49,7 +49,7 @@ public partial class Main
             var call = SendCall(LibraryCalls.Remove(custom.Id));
             list.Watch("Removing…", () => LibraryLines.Remove(call));
         };
-        list.LibraryChanged += ShowCustomLevels;
+        list.LibraryChanged += notice => ShowCustomLevels(null, notice);
     }
 
     // Goes on at once when the library is given or the server is off for the run (the library then says it isn't

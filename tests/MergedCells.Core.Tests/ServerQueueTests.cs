@@ -215,6 +215,21 @@ public class ServerQueueTests
         Assert.Equal((0, old, 1), (rig.Save.PendingDeletions.Count, rig.Confirmed.Single(), rig.Writes));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(500)]
+    public void Failed_deletion_is_kept_for_later(int status)
+    {
+        var rig = new Rig();
+        var old = Fixture.Create<Guid>();
+        rig.Save.AddPendingDeletion(old);
+        rig.Start();
+
+        rig.Answer(status, "");
+
+        Assert.Equal([old], rig.Save.PendingDeletions);
+    }
+
     [Fact]
     public void Scores_need_a_session_first_and_sign_in_without_one()
     {
@@ -679,6 +694,33 @@ public class ServerQueueTests
         Assert.Equal((1, 0L), (rig.Lines.Count, rig.Save.RecordsSent));
     }
 
+    [Fact]
+    public void File_that_cannot_be_emptied_waits_for_the_next_round()
+    {
+        var rig = new Rig();
+        rig.PlayData();
+        rig.AddRecord();
+        rig.Start();
+        rig.SignedIn();
+        rig.Deletable = false;
+
+        Assert.Null(rig.Answer(200, Stored(1)));
+    }
+
+    // On its own thread, as a queue that keeps trying never comes back
+    [Fact]
+    public async Task Ineligible_lines_in_a_file_that_cannot_be_emptied_end_the_round()
+    {
+        var rig = new Rig { Deletable = false };
+        rig.PlayData();
+        rig.AddRecord(player: Fixture.Create<Guid>());
+        rig.Queue.Wake();
+
+        var next = await Task.Run(rig.Queue.Next).WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Null(next);
+    }
+
     // A reply after "Delete my data" belongs to the deleted ID
     [Fact]
     public void Reply_for_a_deleted_player_changes_nothing()
@@ -693,7 +735,8 @@ public class ServerQueueTests
 
         var next = rig.Answer(200, Stored(1));
 
-        Assert.Equal((0L, "rest/v1/rpc/delete_player", old.ToString("D")), (rig.Save.RecordsSent, next!.Path, Body(next).GetProperty("player").GetString()));
+        Assert.Equal(("rest/v1/rpc/delete_player", old.ToString("D")), (next!.Path, Body(next).GetProperty("player").GetString()));
+        Assert.Equal((1, 0L), (rig.Lines.Count, rig.Save.RecordsSent));
     }
 
     [Fact]
@@ -1020,6 +1063,32 @@ public class ServerQueueTests
         var next = rig.Answer(200, Accepted(1));
 
         Assert.Equal("rest/v1/rpc/best_moves_spread", next?.Path);
+    }
+
+    private static Rig FailedThenClockSetBack()
+    {
+        var rig = new Rig();
+        rig.Leaderboards();
+        rig.Best(1, 4);
+        rig.Start();
+        rig.Answer(503, "");
+        rig.Now = rig.Now.AddHours(-1);
+        return rig;
+    }
+
+    [Fact]
+    public void Wake_after_the_clock_was_set_back_is_sent()
+    {
+        var rig = FailedThenClockSetBack();
+        rig.Queue.Wake();
+
+        Assert.NotNull(rig.Queue.Next());
+    }
+
+    [Fact]
+    public void Fetch_after_the_clock_was_set_back_waits_to_be_sent()
+    {
+        Assert.Equal(SpreadFetchState.Waiting, FailedThenClockSetBack().Queue.Fetch(1, Layout).State);
     }
 
     [Fact]

@@ -35,6 +35,7 @@ public partial class LibraryScreen : CanvasLayer, IScreen
     private Button retry;
     private Button more;
     private Button unblock;
+    private Label notice;
     private LibrarySheet levelSheet;
     private ReportSheet reportSheet;
     private ChoiceSheet choiceSheet;
@@ -56,7 +57,6 @@ public partial class LibraryScreen : CanvasLayer, IScreen
     private bool fullPage;
     private bool footerDue;
     private int blocked;
-    private bool unblockArmed;
     private readonly Queue<LibraryRow> toCheck = new();
     private readonly HashSet<Guid> shown = new();
     private readonly List<LibraryEntry> entries = new();
@@ -66,6 +66,8 @@ public partial class LibraryScreen : CanvasLayer, IScreen
     private Vector2 pressedAt;
     private bool dragged;
     private bool dark;
+    private readonly SecondTap unblockTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
+    private readonly UnseenCalls unseen = new();
 
     public event Action BackPressed;
 
@@ -102,10 +104,11 @@ public partial class LibraryScreen : CanvasLayer, IScreen
         size = GetNode<Button>("Root/Layout/FilterRow/Filters/Size");
         LevelRows.SetDeadzone(GetNode<ScrollContainer>("Root/Layout/Scroll"));
         list = GetNode<VBoxContainer>("Root/Layout/Scroll/Margin/Column/List");
-        state =GetNode<Label>("Root/Layout/Scroll/Margin/Column/State");
+        state = GetNode<Label>("Root/Layout/Scroll/Margin/Column/State");
         retry = GetNode<Button>("Root/Layout/Scroll/Margin/Column/Retry");
         more = GetNode<Button>("Root/Layout/Scroll/Margin/Column/More");
         unblock = GetNode<Button>("Root/Layout/Scroll/Margin/Column/Unblock");
+        notice = GetNode<Label>("Root/Layout/Notice");
         levelSheet = GetNode<LibrarySheet>("Root/LevelSheet");
         reportSheet = GetNode<ReportSheet>("Root/ReportSheet");
         choiceSheet = GetNode<ChoiceSheet>("Root/ChoiceSheet");
@@ -134,7 +137,7 @@ public partial class LibraryScreen : CanvasLayer, IScreen
             int? chosen = index == 0 ? null : index - 1;
             SetQuery(choosingSize ? query with { SizeStep = chosen } : query with { Band = chosen });
         };
-        retry.Pressed += () => LoadPage(more: false);
+        retry.Pressed += OnRetryPressed;
         more.Pressed += () => LoadPage(more: true);
         unblock.Pressed += OnUnblockPressed;
         GetNode<Button>("Root/Layout/Scroll/Margin/Column/Discord").Pressed += () => OS.ShellOpen(Community.DiscordUrl);
@@ -157,6 +160,8 @@ public partial class LibraryScreen : CanvasLayer, IScreen
         };
         // A block hides more than this row, and a remove changes "Yours": the list loads again under the sheet
         levelSheet.Settled += () => LoadPage(more: false);
+        levelSheet.Closed += () => TakeUnseen(levelSheet, () => LoadPage(more: false));
+        reportSheet.Closed += () => TakeUnseen(reportSheet, null);
         reportSheet.Chosen += reason =>
         {
             var call = sender.Send(LibraryCalls.Report(selected.Id, reason));
@@ -268,10 +273,14 @@ public partial class LibraryScreen : CanvasLayer, IScreen
             page = null;
             OnPage(answered);
         }
-        if (unblocking is { State: not CallState.Waiting })
+        if (unseen.Poll() is { } line)
+        {
+            ShowNotice(line);
+        }
+        if (unblocking is { State: not CallState.Waiting } unblocked)
         {
             unblocking = null;
-            LoadPage(more: false);
+            OnUnblocked(unblocked.State == CallState.Answered);
         }
         var clock = Stopwatch.StartNew();
         while (toCheck.Count > 0 && clock.Elapsed.TotalMilliseconds < RowBudgetMs)
@@ -287,7 +296,7 @@ public partial class LibraryScreen : CanvasLayer, IScreen
             footerDue = false;
             ShowFooter();
         }
-        if (page is null && unblocking is null && toCheck.Count == 0)
+        if (page is null && unblocking is null && toCheck.Count == 0 && !unseen.Any)
         {
             SetProcess(false);
         }
@@ -324,6 +333,7 @@ public partial class LibraryScreen : CanvasLayer, IScreen
             toCheck.Clear();
             ClearRows();
         }
+        notice.Hide();
         this.more.Hide();
         retry.Hide();
         unblock.Hide();
@@ -367,7 +377,7 @@ public partial class LibraryScreen : CanvasLayer, IScreen
             ShowState(mine ? "You haven't published any levels yet." : "No levels here yet.");
         }
         more.Visible = fullPage;
-        unblockArmed = false;
+        unblockTap.Disarm();
         unblock.Text = string.Create(CultureInfo.InvariantCulture, $"Unblock everyone ({blocked})");
         unblock.Visible = !mine && blocked > 0;
         unblock.Disabled = false;
@@ -390,16 +400,53 @@ public partial class LibraryScreen : CanvasLayer, IScreen
 
     private void OnUnblockPressed()
     {
-        if (!unblockArmed)
+        if (unblockTap.Press() != TapResult.Confirmed)
         {
-            unblockArmed = true;
             unblock.Text = "Tap again to unblock everyone";
             return;
         }
-        unblockArmed = false;
         unblock.Disabled = true;
         unblocking = sender.Send(LibraryCalls.Unblock());
         SetProcess(true);
+    }
+
+    private void OnUnblocked(bool worked)
+    {
+        if (worked)
+        {
+            LoadPage(more: false);
+            return;
+        }
+        // The list is as it was, unless the player has loaded another since
+        if (page is null && !retry.Visible)
+        {
+            footerDue = true;
+        }
+        ShowNotice(LibraryLines.Unreachable);
+    }
+
+    // The page that failed, so rows already loaded stay when it was a later one
+    private void OnRetryPressed()
+    {
+        if (pageIndex == 0)
+        {
+            LoadPage(more: false);
+            return;
+        }
+        pageIndex--;
+        LoadPage(more: true);
+    }
+
+    private void TakeUnseen(CallSheet sheet, Action answered)
+    {
+        unseen.Take(sheet, selected.Level?.Name ?? "This level", answered);
+        SetProcess(true);
+    }
+
+    private void ShowNotice(string sentence)
+    {
+        notice.Text = sentence;
+        notice.Show();
     }
 
     private void UpdateControls()

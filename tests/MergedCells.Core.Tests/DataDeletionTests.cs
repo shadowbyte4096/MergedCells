@@ -166,6 +166,18 @@ public class DataDeletionTests
         Assert.Equal([level], save.Published.Keys);
     }
 
+    [Theory]
+    [AutoData]
+    public void Withdrawals_are_back_when_the_save_cannot_be_written(Guid player, ConsentKind kind)
+    {
+        var save = new SaveGame { Player = player };
+        save.AddPendingWithdrawal(kind);
+
+        DataDeletion.Run(save, () => false, () => null);
+
+        Assert.Equal([kind], save.PendingWithdrawals);
+    }
+
     [Fact]
     public void Answers_stay()
     {

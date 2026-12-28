@@ -312,6 +312,10 @@ $madeUpLink = '?t=' + [guid]::NewGuid().ToString('N')
 $reply = ReportFunction 'Get' $madeUpLink @{}
 $noLongerWorks = "This link no longer works: it was used, a newer email replaced it, or it's over 14 days old."
 Check 'a made-up link does nothing' ($reply.Status -eq 200 -and $reply.Content -eq $noLongerWorks) "status $($reply.Status), $($reply.Content)"
+$reply = ReportFunction 'Get' ($madeUpLink + '&yes') @{}
+Check 'nor with &yes added' ($reply.Status -eq 200 -and $reply.Content -eq $noLongerWorks) "status $($reply.Status), $($reply.Content)"
+$reply = Send 'rest/v1/rpc/server_health' '{}'
+Check 'server_health answers without a session' ($reply.Status -eq 200 -and $reply.Json.emailsOnTime -is [bool] -and $reply.Json.recordsFit -eq $true) "status $($reply.Status)"
 $reply = ReportFunction 'Get' '' @{}
 Check 'a link without a code is not found' ($reply.Status -eq 404 -and $reply.Content -eq 'This link is missing its code.') "status $($reply.Status), $($reply.Content)"
 $reply = ReportFunction 'Head' $madeUpLink @{}

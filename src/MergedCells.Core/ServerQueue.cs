@@ -106,6 +106,9 @@ public sealed class ServerQueue
     private DateTimeOffset? failedAt;
     private bool retriedUnauthorised;
 
+    // For the rest of the round: trying at once again would never end while another program holds the file
+    private bool recordsStuck;
+
     // Set when the save couldn't keep a new session or player ID: anything sent after that would sit on the server under
     // an ID or sign-in the next run doesn't know, so "Delete my data" could never reach it
     private bool stopped;
@@ -158,6 +161,10 @@ public sealed class ServerQueue
     /// <summary>A round ended: true when it sent everything due, false when it failed.</summary>
     public event Action<bool>? RoundEnded;
 
+    // A clock set back makes the time meaningless, so the gap counts as over
+    private bool InRetryGap =>
+        failedAt is { } at && now() - at is var passed && passed >= TimeSpan.Zero && passed < TimeSpan.FromSeconds(config.RetrySeconds);
+
     /// <summary>
     /// Asks for a round. Within the retry gap after a failed round it's ignored unless forced. A round already running
     /// picks up new work itself; a forced wake during one that then fails starts another.
@@ -169,7 +176,7 @@ public sealed class ServerQueue
             forcedDuringRound |= force;
             return;
         }
-        if (!force && failedAt is { } at && now() < at.AddSeconds(config.RetrySeconds))
+        if (!force && InRetryGap)
         {
             return;
         }
@@ -192,7 +199,7 @@ public sealed class ServerQueue
             fetch.Fail(off: true);
             return fetch;
         }
-        if (!active && failedAt is { } at && now() < at.AddSeconds(config.RetrySeconds))
+        if (!active && InRetryGap)
         {
             fetch.Fail();
             return fetch;
@@ -217,7 +224,7 @@ public sealed class ServerQueue
             handle.Fail(off: true);
             return handle;
         }
-        if (!call.Forced && !active && failedAt is { } at && now() < at.AddSeconds(config.RetrySeconds))
+        if (!call.Forced && !active && InRetryGap)
         {
             handle.Fail();
             return handle;
@@ -247,6 +254,7 @@ public sealed class ServerQueue
             requested = false;
             active = true;
             retriedUnauthorised = false;
+            recordsStuck = false;
         }
         if (save.PendingDeletions.Count > 0)
         {
@@ -527,7 +535,7 @@ public sealed class ServerQueue
         {
             return null;
         }
-        while (true)
+        while (!recordsStuck)
         {
             var from = save.RecordsSent;
             var lines = readRecords(from, config.RecordsPerRequest);
@@ -571,6 +579,7 @@ public sealed class ServerQueue
             writeSave();
             EmptyRecordsWhenAllSent();
         }
+        return null;
     }
 
     // Once the sent position reaches the end of the file, the file is emptied, so the device keeps only records waiting to
@@ -590,9 +599,13 @@ public sealed class ServerQueue
             save.RecordsSent = sent;
             return;
         }
-        log(deleteRecords() is { } problem
-            ? $"records: all sent, but the file couldn't be emptied ({problem}), so its records go again"
-            : "records: all sent, so the file was emptied");
+        if (deleteRecords() is { } problem)
+        {
+            recordsStuck = true;
+            log($"records: all sent, but the file couldn't be emptied ({problem}), so its records go again");
+            return;
+        }
+        log("records: all sent, so the file was emptied");
     }
 
     // The access token when it has long enough left and still belongs to the save's session, else null

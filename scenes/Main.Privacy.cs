@@ -130,12 +130,19 @@ public partial class Main
             sheet.ShowDeleteResult(Done("") + again);
             return;
         }
+        var offline = Done(" on this phone") + " The server's copy will be deleted the next time you're online."
+            + (published ? " So will the levels you published to the library." : "") + again;
+        // With no queue for the run, or one that has stopped, no answer would ever replace "Asking the server"
+        if (server is null || server.IsStopped)
+        {
+            sheet.ShowDeleteResult(offline);
+            return;
+        }
         sheet.ShowDeleteResult(Done(" on this phone") + " Asking the server to delete what was sent…" + again);
         AwaitServerDeletion(
             sheet,
             player!.Value,
             Done(", here and on the server") + (published ? " Levels you published are removed from the library." : "") + again,
-            Done(" on this phone") + " The server's copy will be deleted the next time you're online."
-                + (published ? " So will the levels you published to the library." : "") + again);
+            offline);
     }
 }

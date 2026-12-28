@@ -4,8 +4,8 @@ using MergedCells.Core;
 
 namespace MergedCells;
 
-// A tutorial level's landing squares: the player's shape, as faint as a hint's ghost, on each square a swipe would end on.
-// Under the start marker, trail and player
+// The player's shape as a ghost, as a hint draws it, on squares that need marking: a tutorial level's landing squares, each
+// where a swipe would end, or with reduced motion, larger, the trap that caught the player. Under the start marker, trail and player
 public partial class LandingView : Node2D
 {
     private PlayerLook look;
@@ -13,6 +13,10 @@ public partial class LandingView : Node2D
     private Cell from;
     private IReadOnlyList<Cell> squares = [];
     private readonly StyleBoxFlat box = new();
+
+    // Around a trap, clear of its own mark
+    private const float AroundScale = 1.25f;
+    private float scale = 1;
 
     [Export]
     public PlayerLook Look
@@ -38,6 +42,15 @@ public partial class LandingView : Node2D
         QueueRedraw();
     }
 
+    public void ShowAround(Cell square)
+    {
+        scale = AroundScale;
+        map = null;
+        squares = [square];
+        QueueRedraw();
+        Show();
+    }
+
     public override void _Draw()
     {
         if (look == null)
@@ -47,7 +60,7 @@ public partial class LandingView : Node2D
         var board = GetParent<BoardView>();
         foreach (var square in squares)
         {
-            PlayerShape.Draw(this, look, board.CellCentre(square), BoardView.CellSize, board.Gap == 0, look.HintAlpha, box);
+            PlayerShape.DrawGhost(this, look, board.CellCentre(square), BoardView.CellSize * scale, board.Gap == 0, look.HintAlpha, 1, box);
         }
     }
 }

@@ -1178,13 +1178,25 @@ public class SaveGameJsonTests
     // No build writes these, so whatever did is newer: the file must be left alone, not set aside as broken
     [Theory]
     [InlineData("20.0", 20)]
-    [InlineData("20.0", 20)]
+    [InlineData("2e1", 20)]
     [InlineData("99999999999", int.MaxValue)]
     public void A_newer_version_in_an_odd_form_is_still_newer(string version, int expected)
     {
         var exception = Assert.Throws<NewerSaveException>(() => SaveGame.Parse(Valid.Replace("\"version\":1", $"\"version\":{version}")));
 
         Assert.Equal(expected, exception.Version);
+    }
+
+    [Theory]
+    [InlineData(ConsentKind.PlayData)]
+    [InlineData(ConsentKind.Leaderboards)]
+    [InlineData(ConsentKind.Library)]
+    public void Round_trip_keeps_a_pending_withdrawal(ConsentKind kind)
+    {
+        var save = new SaveGame();
+        save.AddPendingWithdrawal(kind);
+
+        Assert.Equal([kind], SaveGame.Parse(save.ToJson()).PendingWithdrawals);
     }
 
     // Bests for levels this build doesn't have, or whose layout has since changed, must outlive a write by this build

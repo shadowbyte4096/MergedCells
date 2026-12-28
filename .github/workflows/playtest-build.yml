@@ -138,6 +138,22 @@ jobs:
       - name: Import the project
         run: '"$GODOT" --headless --path . --import'
 
+      # Godot exits with 0 even when Main throws, so the log decides. No server, and an empty user folder. This runs the
+      # net8.0 desktop code only: Android's net9.0 build still needs a device
+      - name: Start the game
+        run: |
+          dotnet build MergedCells.csproj
+          cp config/game_config.json "$RUNNER_TEMP/game_config.json"
+          jq '.server.url = "" | .server.publishableKey = ""' "$RUNNER_TEMP/game_config.json" > config/game_config.json
+          log="$RUNNER_TEMP/start.log"
+          XDG_DATA_HOME="$RUNNER_TEMP/start-user" timeout 120 "$GODOT" --headless --path . --quit-after 900 2>&1 | tee "$log"
+          # The exports pack this file, so the real one goes back
+          cp "$RUNNER_TEMP/game_config.json" config/game_config.json
+          if ! grep -q 'Screen: mode select' "$log" || grep -qE 'Exception|SCRIPT ERROR|backtrace' "$log"; then
+            echo "::error::The game didn't start cleanly"
+            exit 1
+          fi
+
       - name: Export Android and Windows
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/playtest.keystore

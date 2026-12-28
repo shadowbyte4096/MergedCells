@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace MergedCells.Core;
@@ -9,7 +10,17 @@ namespace MergedCells.Core;
 /// couldn't be listed, so any ID's file may be there.
 /// </summary>
 public sealed record CustomLevelLoad(
-    IReadOnlyList<CustomLevel> Levels, IReadOnlyList<string> Skipped, IReadOnlySet<Guid>? Unreadable = null, bool Listed = true);
+    IReadOnlyList<CustomLevel> Levels, IReadOnlyList<string> Skipped, IReadOnlySet<Guid>? Unreadable = null, bool Listed = true)
+{
+    // The list's notice, or null when every level loaded
+    public string? Problem => !Listed ? "Your levels can't be read right now."
+        : Skipped.Count switch
+        {
+            0 => null,
+            1 => "1 level couldn't be read, so it isn't shown.",
+            var count => string.Create(CultureInfo.InvariantCulture, $"{count} levels couldn't be read, so they aren't shown."),
+        };
+}
 
 /// <summary>
 /// One file per custom level, <c>&lt;id&gt;.json</c>, in one folder. Plain .NET file code, main thread only. Nothing here

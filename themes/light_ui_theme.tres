@@ -1038,6 +1038,7 @@ RoundButtonArmed/styles/hover = SubResource("StyleBoxFlat_round_armed")
 RoundButtonArmed/styles/normal = SubResource("StyleBoxFlat_round_armed")
 RoundButtonArmed/styles/pressed = SubResource("StyleBoxFlat_round_armed")
 RecordSwitch/base_type = &"CheckButton"
+RecordSwitch/colors/font_disabled_color = Color(0.55294118, 0.68627451, 0.6627451, 1)
 RecordSwitch/colors/font_color = Color(0.1372549, 0.36862745, 0.3372549, 1)
 RecordSwitch/colors/font_focus_color = Color(0.1372549, 0.36862745, 0.3372549, 1)
 RecordSwitch/colors/font_hover_color = Color(0.1372549, 0.36862745, 0.3372549, 1)

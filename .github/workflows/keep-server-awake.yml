@@ -30,3 +30,14 @@ jobs:
             -d "{\"player\":\"$none\",\"level\":\"$none\"}" "$url/rest/v1/rpc/library_remove")
           echo "$reply"
           jq -e '.removed == false' <<< "$reply"
+
+      # False when the daily moderation email hasn't gone out, or play records have nearly filled their space
+      # (server_health in supabase/migrations)
+      - name: Check the daily email and the space left
+        run: |
+          url=$(jq -er .server.url config/game_config.json)
+          key=$(jq -er .server.publishableKey config/game_config.json)
+          reply=$(curl -sS --fail-with-body --max-time 30 --retry 3 --retry-delay 30 --retry-all-errors \
+            -H "apikey: $key" -H 'Content-Type: application/json' -d '{}' "$url/rest/v1/rpc/server_health")
+          echo "$reply"
+          jq -e '.emailsOnTime and .recordsFit' <<< "$reply"

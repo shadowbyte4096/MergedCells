@@ -7,7 +7,7 @@ namespace MergedCells;
 // One library level: its picture, name, size, par and band, and how many have beaten and liked it. Browsing another
 // player's level: Get level, then Report and Block this player as separate buttons (Google Play asks for both, clearly
 // labelled). The player's own: Remove from library. Block and Remove ask for a second tap
-public partial class LibrarySheet : EditorSheet
+public partial class LibrarySheet : CallSheet
 {
     private Container pictureSlot;
     private Label title;
@@ -20,9 +20,8 @@ public partial class LibrarySheet : EditorSheet
     private Button block;
     private Button remove;
     private Label note;
-    private bool blockArmed;
-    private bool removeArmed;
-    private Func<string> waiting;
+    private readonly SecondTap blockTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
+    private readonly SecondTap removeTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
 
     public event Action GetPressed;
 
@@ -91,7 +90,6 @@ public partial class LibrarySheet : EditorSheet
         block.Disabled = false;
         remove.Disabled = false;
         note.Hide();
-        waiting = null;
         Disarm();
         Show();
     }
@@ -102,31 +100,25 @@ public partial class LibrarySheet : EditorSheet
     {
         note.Text = pending;
         note.Show();
-        waiting = outcome;
+        Wait(outcome);
         block.Disabled = true;
         remove.Disabled = true;
     }
 
-    public override void _Process(double delta)
+    protected override void OnAnswered(string sentence)
     {
-        if (waiting?.Invoke() is not { } sentence)
-        {
-            return;
-        }
-        waiting = null;
         note.Text = sentence;
         Settled?.Invoke();
     }
 
     private void OnBlockPressed()
     {
-        if (waiting is not null)
+        if (IsWaiting)
         {
             return;
         }
-        if (!blockArmed)
+        if (blockTap.Press() != TapResult.Confirmed)
         {
-            blockArmed = true;
             block.Text = "Tap again to block";
             block.ThemeTypeVariation = "PillPrimary";
             return;
@@ -137,13 +129,12 @@ public partial class LibrarySheet : EditorSheet
 
     private void OnRemovePressed()
     {
-        if (waiting is not null)
+        if (IsWaiting)
         {
             return;
         }
-        if (!removeArmed)
+        if (removeTap.Press() != TapResult.Confirmed)
         {
-            removeArmed = true;
             remove.Text = "Tap again to remove";
             return;
         }
@@ -153,10 +144,10 @@ public partial class LibrarySheet : EditorSheet
 
     private void Disarm()
     {
-        blockArmed = false;
+        blockTap.Disarm();
         block.Text = "Block this player";
         block.ThemeTypeVariation = "PillButton";
-        removeArmed = false;
+        removeTap.Disarm();
         remove.Text = "Remove from library";
     }
 }

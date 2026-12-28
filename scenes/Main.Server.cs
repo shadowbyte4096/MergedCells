@@ -24,6 +24,11 @@ public partial class Main
     {
         online = OnlineFeatures.Settle(SaveGameFile.Current, Region.OffersOnline(), SaveGameFile.Save, PlayRecordFiles.Delete);
         GD.Print($"Online features: {(online ? "on" : "off")}");
+        // A save that can't be written may only be out of reach for now, with a yes in it
+        if (SaveGameFile.CanWrite && PlayRecordFiles.Exists)
+        {
+            Withdrawal.DeleteLeftovers(SaveGameFile.Current, PlayRecordFiles.Delete);
+        }
     }
 
     // The settings page's "Check again"

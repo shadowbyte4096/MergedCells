@@ -279,4 +279,36 @@ public sealed class PlayRecordStoreTests : IDisposable
     {
         Assert.Empty(new PlayRecordStore(FilePath).ReadFrom(0, 10));
     }
+
+    // Windows only: elsewhere a file in use can still be deleted
+    [Fact]
+    public void Records_that_could_not_be_deleted_are_never_read_again()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to delete a file in use.");
+        var store = new PlayRecordStore(FilePath);
+        store.Append(NewRecord());
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            store.Delete();
+        }
+
+        Assert.Empty(store.ReadFrom(0, 10));
+    }
+
+    [Fact]
+    public void Append_after_a_failed_delete_keeps_only_the_new_record()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to delete a file in use.");
+        var store = new PlayRecordStore(FilePath);
+        store.Append(NewRecord());
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            store.Delete();
+        }
+        var added = NewRecord();
+
+        store.Append(added);
+
+        Assert.Equal([added.Start.Id], Ids(store.Load()));
+    }
 }

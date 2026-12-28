@@ -1,6 +1,6 @@
 # Merged Cells privacy policy
 
-Last changed: 23 December 2026
+Last changed: 28 December 2026
 
 This policy covers every build of Merged Cells: the playtest builds on this repository's releases and the builds on Google Play.
 
@@ -41,7 +41,7 @@ It never includes your name, any level's name, your device's hardware or adverti
 
 **Why:** to tune how hard the game's maps are, by seeing how players actually do on them.
 
-**How it reaches the developer:** the game sends records over the internet to the game's server (see "Who else sees it"), whenever it's online, and only while your answer is yes. If you turn it off and later back on, the records made in between were never recorded, and the ones waiting are sent then. Like any server, it sees your device's IP address when it receives them. Records wait on your device only until they're sent: once the server has all of them, the game deletes them from your device.
+**How it reaches the developer:** the game sends records over the internet to the game's server (see "Who else sees it"), whenever it's online, and only while your answer is yes. If you turn it off and later back on, the maps you played in between were never recorded, and records still waiting when you turned it off were deleted. Like any server, it sees your device's IP address when it receives them. Records wait on your device only until they're sent: once the server has all of them, the game deletes them from your device.
 
 **Legal basis:** your consent. Say no, or turn the switch off later, and nothing more is recorded or sent. Turning it off also deletes the records already sent, and any waiting on your device.
 

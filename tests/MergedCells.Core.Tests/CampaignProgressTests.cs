@@ -259,6 +259,38 @@ public class CampaignProgressTests
         Assert.Null(CampaignProgress.Of(campaign, new SaveGame(), Config()).Next(Level(campaign, 2)));
     }
 
+    // The example config's 55% of chapter 1's 6 stars is a gate of 4
+    [Theory]
+    [InlineData(5, 2)]
+    [InlineData(8, 4)]
+    public void Chapter_in_the_way_says_how_many_stars_it_still_needs(int moves, int stars)
+    {
+        var campaign = Campaign();
+
+        var inTheWay = CampaignProgress.Of(campaign, Finished(campaign, (1, moves)), Config()).InTheWay(Level(campaign, 2));
+
+        Assert.Equal((2, stars), (inTheWay?.Chapter.Number, inTheWay?.Stars));
+    }
+
+    [Theory]
+    [InlineData(1, 55)]
+    [InlineData(2, 0)]
+    [InlineData(5, 0)]
+    public void No_chapter_is_in_the_way_of_an_open_level_or_after_the_last(int id, int gatePercent)
+    {
+        var campaign = Campaign();
+
+        Assert.Null(CampaignProgress.Of(campaign, new SaveGame(), Config(gatePercent)).InTheWay(Level(campaign, id)));
+    }
+
+    [Theory]
+    [InlineData(1, "1 more star opens chapter 2")]
+    [InlineData(12, "12 more stars open chapter 2")]
+    public void Chapter_in_the_way_reads_as_a_sentence(int stars, string expected)
+    {
+        Assert.Equal(expected, new ChapterInTheWay(Campaign().Chapters[1], stars).Describe());
+    }
+
     [Fact]
     public void Next_is_null_after_the_last_level()
     {

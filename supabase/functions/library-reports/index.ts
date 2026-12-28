@@ -1,6 +1,7 @@
 // The library's report email ("Moderation" in docs/systems/server.md). A POST from the library-report-email cron job sends
-// the email through Resend; a GET from one of its links decides that level. Every decision is made in the database
-// (supabase/migrations/20261121201047_library_report_emails.sql), reached as postgres because the game schema is private.
+// the email through Resend; a GET from one of its links says what it would do, and decides only with &yes added, because
+// some inboxes open every link. Every decision is made in the database (game.report_email_ask and game.report_email_decide
+// in supabase/migrations), reached as postgres because the game schema is private.
 // Email links carry no sign-in, so verify_jwt is off (supabase/config.toml) and a POST needs the key from Vault instead.
 import postgres from 'postgres'
 
@@ -12,11 +13,14 @@ function text(status: number, body: string): Response {
 }
 
 async function decide(req: Request): Promise<Response> {
-  const code = new URL(req.url).searchParams.get('t')
+  const params = new URL(req.url).searchParams
+  const code = params.get('t')
   if (!code) {
     return text(404, 'This link is missing its code.')
   }
-  const [row] = await sql`select game.report_email_decide(${code}) as reply`
+  const [row] = params.has('yes')
+    ? await sql`select game.report_email_decide(${code}) as reply`
+    : await sql`select game.report_email_ask(${code}) as reply`
   return text(200, row.reply)
 }
 

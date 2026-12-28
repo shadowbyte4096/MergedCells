@@ -240,8 +240,13 @@ public partial class LevelEditor : Node2D, IScreen
 
     private void CancelTeleporter()
     {
+        if (pendingTeleporter is null)
+        {
+            return;
+        }
         pendingTeleporter = null;
         overlay.Pending = null;
+        ShowStatus();
     }
 
     // A refusal shows in the status line until the next stroke; a change is written and redrawn, and logged with the time

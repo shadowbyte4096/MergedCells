@@ -11,7 +11,7 @@ public static class BakedIcons
         """<svg xmlns="http://www.w3.org/2000/svg" width="88" height="52" viewBox="0 0 88 52"><rect x="3" y="3" width="82" height="46" rx="23" fill="{ink}" stroke="{ink}" stroke-width="5"/><circle cx="62" cy="26" r="15" fill="{card}"/></svg>""";
 
     private const string SwitchOff =
-        """<svg xmlns="http://www.w3.org/2000/svg" width="88" height="52" viewBox="0 0 88 52"><rect x="3" y="3" width="82" height="46" rx="23" fill="{placeholder}" stroke="{disabled}" stroke-width="5"/><circle cx="26" cy="26" r="15" fill="{disabled}"/></svg>""";
+        """<svg xmlns="http://www.w3.org/2000/svg" width="88" height="52" viewBox="0 0 88 52"><rect x="3" y="3" width="82" height="46" rx="23" fill="{placeholder}" stroke="{muted}" stroke-width="5"/><circle cx="26" cy="26" r="15" fill="{muted}"/></svg>""";
 
     private const string SliderKnob =
         """<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="{card}" stroke="{ink}" stroke-width="6"/></svg>""";
@@ -29,6 +29,6 @@ public static class BakedIcons
             .Replace("{ink}", palette.Ink.ToString(), StringComparison.Ordinal)
             .Replace("{card}", palette.Card.ToString(), StringComparison.Ordinal)
             .Replace("{placeholder}", palette.Placeholder.ToString(), StringComparison.Ordinal)
-            .Replace("{disabled}", palette.Disabled.ToString(), StringComparison.Ordinal);
+            .Replace("{muted}", palette.Muted.ToString(), StringComparison.Ordinal);
     }
 }

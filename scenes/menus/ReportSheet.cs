@@ -6,7 +6,7 @@ namespace MergedCells;
 
 // Reporting a library level: three reasons, and a tap on one sends the report. A level several players report is hidden
 // until the developer checks it
-public partial class ReportSheet : EditorSheet
+public partial class ReportSheet : CallSheet
 {
     private Label title;
     private Button name;
@@ -14,7 +14,6 @@ public partial class ReportSheet : EditorSheet
     private Button other;
     private Button done;
     private Label note;
-    private Func<string> waiting;
 
     public event Action<ReportReason> Chosen;
 
@@ -39,7 +38,6 @@ public partial class ReportSheet : EditorSheet
         SetReasons(enabled: true);
         done.Text = "Cancel";
         note.Hide();
-        waiting = null;
         Show();
     }
 
@@ -48,16 +46,11 @@ public partial class ReportSheet : EditorSheet
     {
         note.Text = "Sending…";
         note.Show();
-        waiting = outcome;
+        Wait(outcome);
     }
 
-    public override void _Process(double delta)
+    protected override void OnAnswered(string sentence)
     {
-        if (waiting?.Invoke() is not { } sentence)
-        {
-            return;
-        }
-        waiting = null;
         note.Text = sentence;
         done.Text = "Done";
     }

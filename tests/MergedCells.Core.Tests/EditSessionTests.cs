@@ -102,4 +102,15 @@ public class EditSessionTests
 
         Assert.Equal(clock.AddMilliseconds(-500), level?.Edited);
     }
+
+    // The library and share codes tell a newer version by its stamp
+    [Fact]
+    public void Edit_after_the_clock_was_set_back_is_still_newer()
+    {
+        var session = Session();
+        var before = session.Level.Edited;
+        clock = clock.AddHours(-1);
+
+        Assert.True(session.Rename(fixture.Create<string>())?.Edited > before);
+    }
 }

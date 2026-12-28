@@ -23,6 +23,11 @@ visible = false
 script = ExtResource("9_landings")
 Look = ExtResource("4_look")
 
+[node name="Caught" type="Node2D" parent="."]
+visible = false
+script = ExtResource("9_landings")
+Look = ExtResource("4_look")
+
 [node name="StartMarker" type="Node2D" parent="."]
 script = ExtResource("3_start")
 Look = ExtResource("4_look")

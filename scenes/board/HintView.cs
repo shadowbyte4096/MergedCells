@@ -81,6 +81,6 @@ public partial class HintView : Node2D
             return;
         }
         var centre = board.CellCentre(frame.From).Lerp(board.CellCentre(frame.To), (float)frame.Progress);
-        PlayerShape.Draw(this, look, centre, BoardView.CellSize * (float)frame.Scale, board.Gap == 0, look.HintAlpha * (float)alpha, ghostBox);
+        PlayerShape.DrawGhost(this, look, centre, BoardView.CellSize * (float)frame.Scale, board.Gap == 0, look.HintAlpha, (float)alpha, ghostBox);
     }
 }

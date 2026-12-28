@@ -34,7 +34,7 @@ public partial class Play : Node2D, IScreen, IMapWait
     private Control newMap;
     private Button newMapButton;
     private Button newMapCaption;
-    private bool newMapArmed;
+    private readonly SecondTap newMapTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
     private MakingRing makingRing;
     // From the press that asks for the next map until it arrives (or Cancel), and while the card's par route plays: this map
     // takes no input
@@ -46,6 +46,8 @@ public partial class Play : Node2D, IScreen, IMapWait
     private Label tutorialDetail;
     private SwipeHint swipeHint;
     private LandingView landings;
+    // The trap that caught the player, with reduced motion: the catch then shows no movement, so this stays until the next move
+    private LandingView caught;
     private ResultsScreen results;
     private SettingsSheet settings;
 
@@ -126,6 +128,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         tutorialDetail = GetNode<Label>("Hud/Root/Tutorial/Lines/Detail");
         swipeHint = GetNode<SwipeHint>("Hud/Root/SwipeHint");
         landings = board.GetNode<LandingView>("Landings");
+        caught = board.GetNode<LandingView>("Caught");
         ReadyHints();
         ReadyRoute();
 
@@ -183,6 +186,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         board.GetNode<StartMarker>("StartMarker").Look = look;
         hintView.Look = look;
         landings.Look = look;
+        caught.Look = look;
         routeTrail.Look = Looks.RouteLook(dark);
         routeNumbers.Look = look;
         routeNumbers.Board = board.Theme;
@@ -435,6 +439,10 @@ public partial class Play : Node2D, IScreen, IMapWait
         ActiveTrail?.Stretch(board.CellCentre(slide.Reached));
         ActiveTrail?.Release();
         camera.Recentre(board.CellCentre(slide.To));
+        if (instant)
+        {
+            caught.ShowAround(slide.Reached);
+        }
     }
 
     // Hidden at 0: a node scaled to exactly 0 has a singular transform
@@ -486,9 +494,8 @@ public partial class Play : Node2D, IScreen, IMapWait
         {
             return;
         }
-        if (!newMapArmed)
+        if (newMapTap.Press() != TapResult.Confirmed)
         {
-            newMapArmed = true;
             newMapButton.ThemeTypeVariation = "RoundButtonArmed";
             newMapCaption.Text = "Tap again";
             GD.Print("New map: armed");
@@ -505,7 +512,7 @@ public partial class Play : Node2D, IScreen, IMapWait
 
     private void DisarmNewMap()
     {
-        newMapArmed = false;
+        newMapTap.Disarm();
         newMapButton.ThemeTypeVariation = "";
         newMapCaption.Text = "New map";
     }
@@ -683,6 +690,7 @@ public partial class Play : Node2D, IScreen, IMapWait
             DisarmNewMap();
         }
         hintView.Clear();
+        caught.Hide();
         recorder?.Move(slide.Direction, ActiveMs);
         ActiveTrail?.Begin(board.CellCentre(slide.From));
         camera.Follow(board.CellCentre(slide.From), board.CellCentre(slide.Runs[0].To), timeline.RunEnd(0));
@@ -702,6 +710,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         sliding = null;
         elapsed = 0;
         SetPlayerScale(1);
+        caught.Hide();
         trail.Clear();
     }
 
@@ -725,6 +734,7 @@ public partial class Play : Node2D, IScreen, IMapWait
         {
             results.HasNext = setup.HasNext();
         }
+        results.NextNote = setup.NextNote?.Invoke();
         results.ShowCoins(coins);
         var earnedNote = coins > 0 ? $", {CoinWords.Earned(coins)}" : "";
         if (card is not null)

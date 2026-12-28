@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using Godot;
 using MergedCells.Core;
 
@@ -36,6 +37,8 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
     private CustomLevel selected;
     private LevelStatus selectedStatus;
     private bool libraryChanged;
+    private string unseenLines;
+    private readonly UnseenCalls unseen = new();
     private CustomLevel imported;
     private Vector2 pressedAt;
     private bool dragged;
@@ -69,8 +72,9 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
 
     public event Action<CustomLevel> RemovePressed;
 
-    // A publish or remove was answered and its sheet has closed, so the rows' library lines may be out of date
-    public event Action LibraryChanged;
+    // A publish or remove was answered and its sheet has closed, so the rows' library lines may be out of date. The lines the
+    // sheet closed too early to show, or null
+    public event Action<string> LibraryChanged;
 
     [Export] public AppLooks Looks { get; set; }
 
@@ -120,14 +124,7 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
             libraryChanged = true;
             levelSheet.SetPublish(PublishStateOf(selected, selectedStatus), IsPublished(selected));
         };
-        levelSheet.Closed += () =>
-        {
-            if (libraryChanged)
-            {
-                libraryChanged = false;
-                LibraryChanged?.Invoke();
-            }
-        };
+        levelSheet.Closed += () => unseen.Take(levelSheet, selected.Name, () => libraryChanged = true);
         newSheet.ResizePressed += (rows, columns) =>
         {
             newSheet.Close();
@@ -164,9 +161,8 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
         {
             AddRow(level, LevelCheck.Of(level.Map, rater, config));
         }
-        empty.Visible = load.Levels.Count == 0;
-        this.notice.Text = notice ?? "";
-        this.notice.Visible = notice != null;
+        empty.Visible = load.Levels.Count == 0 && load.Problem is null;
+        ShowNotice(string.Join("\n", new[] { notice, load.Problem }.Where(line => line is not null)));
         var count = load.Levels.Count == 1 ? "1 level" : $"{load.Levels.Count} levels";
         GD.Print($"Screen: custom levels ({count} checked in {clock.ElapsedMilliseconds} ms)");
         if (shown is not null)
@@ -183,6 +179,29 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
 
     // A publish or remove under way on the open level's sheet: pending shows now, outcome is polled until it has a sentence
     public void Watch(string pending, Func<string> outcome) => levelSheet.Watch(pending, outcome);
+
+    // Reloads once every call is answered, as the new list couldn't hear a call this one still waits on, and never under a sheet
+    public override void _Process(double delta)
+    {
+        if (unseen.Poll() is { } line)
+        {
+            unseenLines = unseenLines is null ? line : $"{unseenLines}\n{line}";
+            ShowNotice(unseenLines);
+        }
+        if (libraryChanged && !unseen.Any && !OverlayOpen)
+        {
+            libraryChanged = false;
+            LibraryChanged?.Invoke(unseenLines);
+        }
+    }
+
+    private bool OverlayOpen => consent.IsOpen || newSheet.IsOpen || levelSheet.IsOpen || importSheet.IsOpen || copySheet.IsOpen;
+
+    private void ShowNotice(string text)
+    {
+        notice.Text = text;
+        notice.Visible = text.Length > 0;
+    }
 
     private PublishState? PublishStateOf(CustomLevel level, LevelStatus status) => level.IsImported ? null : publishStateOf(level, status);
 
@@ -227,7 +246,7 @@ public partial class CustomLevelsScreen : CanvasLayer, IScreen
             consent.Close();
             return true;
         }
-        var open = newSheet.IsOpen || levelSheet.IsOpen || importSheet.IsOpen || copySheet.IsOpen;
+        var open = OverlayOpen;
         newSheet.Close();
         levelSheet.Close();
         importSheet.Close();

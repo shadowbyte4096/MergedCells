@@ -16,6 +16,9 @@ public sealed record PlaySetup(string Title)
     // Asked when the results card appears; null hides Next
     public Func<bool> HasNext { get; init; }
 
+    // Why there is no next one yet, asked with HasNext; null, or a null answer, says nothing
+    public Func<string> NextNote { get; init; }
+
     public string NextText { get; init; } = "Next";
 
     // Called with the move count on a win, returning how it compares with the saved best; null records nothing

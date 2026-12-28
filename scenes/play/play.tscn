@@ -522,6 +522,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Placeholder"
 
+[node name="NextNote" type="Label" parent="Hud/Root/Results/Sheet/Column"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Buttons" type="HBoxContainer" parent="Hud/Root/Results/Sheet/Column"]
 layout_mode = 2
 mouse_filter = 2

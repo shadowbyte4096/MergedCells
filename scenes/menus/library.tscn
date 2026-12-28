@@ -202,6 +202,13 @@ focus_mode = 0
 theme_type_variation = &"CaptionButton"
 text = "Talk about levels on Discord"
 
+[node name="Notice" type="Label" parent="Root/Layout"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Muted"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="BottomPad" type="Control" parent="Root/Layout"]
 layout_mode = 2
 mouse_filter = 2

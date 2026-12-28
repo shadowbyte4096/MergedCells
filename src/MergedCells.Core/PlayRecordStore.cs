@@ -25,6 +25,9 @@ public sealed class PlayRecordStore
 {
     private int? count;
 
+    // A delete that failed is tried again before the file is next read or added to, so what was to go is never sent
+    private bool deleteOwed;
+
     public PlayRecordStore(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
@@ -95,6 +98,10 @@ public sealed class PlayRecordStore
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxLines, 1);
+        if (deleteOwed && Delete() is not null)
+        {
+            return [];
+        }
         var lines = new List<RecordLine>();
         try
         {
@@ -143,6 +150,10 @@ public sealed class PlayRecordStore
     /// <summary>Adds the record as a line of its own. Returns the problem when it can't be written; never throws over I/O.</summary>
     public string? Append(PlayRecord record)
     {
+        if (deleteOwed && Delete() is { } problem)
+        {
+            return problem;
+        }
         var line = PlayRecordFile.Write(record) + "\n";
         try
         {
@@ -174,9 +185,11 @@ public sealed class PlayRecordStore
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            deleteOwed = true;
             return exception.Message;
         }
         count = 0;
+        deleteOwed = false;
         return null;
     }
 

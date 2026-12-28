@@ -8,15 +8,18 @@ A grid puzzle game for Android and desktop. The grid is split into regions, most
 
 In development, with playtest builds for Android and Windows. What's in the game now:
 
-- **Campaign:** 75 levels in five chapters: plain sliding, irregular regions, walls, traps and teleporters. Par is worked out by the solver, stars come from how close you get to it, and chapters open as you collect stars.
+- **Campaign:** 117 levels in six chapters: plain sliding, irregular regions, walls, traps, teleporters, and a mix of them all. Par is worked out by the solver, stars come from how close you get to it, and chapters open as you collect stars.
 - **Infinite mode:** generated maps at the difficulty and size you pick, with whichever twists you switch on.
 - **Custom levels:** a level editor for making your own, share codes to swap them with friends, and an online level library to publish them and play, like and report other players' levels.
 - **Leaderboards:** on each campaign level, how your best compares with everyone else's.
+- **Hints:** a few free ones in each chapter, then more for coins.
+- **Coins and a shop:** coins earned by playing buy themes, player shapes, trails, walls and backgrounds. Nothing is sold for real money.
+- **Sound and music**, vibration on phones, and a reduced-motion setting.
 - Undo and redo, restart, zooming and panning on big maps, light and dark themes, and a credits screen.
 
 Every online part (play data for tuning difficulty, leaderboards and the library) is opt-in, asked about separately.
 
-Planned: three chapters that combine the twists (about 120 campaign levels in all), a daily puzzle, a timed mode, a versus mode against a bot, coins to spend on cosmetics, and a Google Play release.
+Planned: a Google Play release, then a daily puzzle, a timed mode and a versus mode against a bot.
 
 ## Controls
 

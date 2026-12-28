@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Godot;
+using MergedCells.Core;
 
 namespace MergedCells;
 
@@ -15,7 +16,7 @@ public partial class BoardSheet : EditorSheet
     private Button heightLess;
     private Button heightMore;
     private Button clear;
-    private bool clearArmed;
+    private readonly SecondTap clearTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
     private int rows;
     private int columns;
     private int minSide;
@@ -51,7 +52,7 @@ public partial class BoardSheet : EditorSheet
         this.columns = columns;
         this.minSide = minSide;
         this.maxSide = maxSide;
-        clearArmed = false;
+        clearTap.Disarm();
         clear.Text = "Clear";
         clear.Visible = CanClear;
         Refresh();
@@ -84,12 +85,11 @@ public partial class BoardSheet : EditorSheet
 
     private void OnClearPressed()
     {
-        if (!clearArmed)
+        if (clearTap.Press() == TapResult.Confirmed)
         {
-            clearArmed = true;
-            clear.Text = "Tap again to clear";
+            ClearConfirmed?.Invoke();
             return;
         }
-        ClearConfirmed?.Invoke();
+        clear.Text = "Tap again to clear";
     }
 }

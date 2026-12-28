@@ -50,7 +50,8 @@ public partial class SettingsSheet : Control
     private string saveMapText;
     private Guid? player;
     private Appearance current;
-    private bool deleteArmed;
+    private readonly SecondTap deleteTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
+    private readonly SecondTap offTap = new(GameConfigFile.Current.Privacy.AskGuardSeconds);
 
     public event Action<Appearance> AppearanceChosen;
 
@@ -316,9 +317,8 @@ public partial class SettingsSheet : Control
 
     private void OnDeletePressed()
     {
-        if (!deleteArmed)
+        if (deleteTap.Press() != TapResult.Confirmed)
         {
-            deleteArmed = true;
             delete.Text = ArmedDelete;
             return;
         }
@@ -338,7 +338,8 @@ public partial class SettingsSheet : Control
 
     private void Disarm()
     {
-        deleteArmed = false;
+        deleteTap.Disarm();
+        offTap.Disarm();
         delete.Text = deleteText;
         armedOff = null;
         playDataNote.Text = playDataText;
@@ -367,9 +368,11 @@ public partial class SettingsSheet : Control
 
     private void Choose(ConsentWording wording, bool on)
     {
-        var confirmed = armedOff == wording.Kind;
-        Disarm();
-        if (!on && !confirmed)
+        if (armedOff != wording.Kind)
+        {
+            Disarm();
+        }
+        if (!on && offTap.Press() != TapResult.Confirmed)
         {
             armedOff = wording.Kind;
             var (toggle, note) = wording.Kind switch
@@ -382,6 +385,7 @@ public partial class SettingsSheet : Control
             note.Text = wording.OffWarning;
             return;
         }
+        Disarm();
         ConsentChosen?.Invoke(wording, on);
     }
 }

@@ -243,8 +243,8 @@ public partial class Main : Node
 
     public void ShowCustomLevels() => ShowCustomLevels(null);
 
-    // shown: an import just made, whose sheet opens over the reloaded list
-    private void ShowCustomLevels(ImportResult shown) => Swap(() =>
+    // shown: an import just made, whose sheet opens over the reloaded list. notice: a line for this opening of the list only
+    private void ShowCustomLevels(ImportResult shown, string notice = null) => Swap(() =>
     {
         var list = Open<CustomLevelsScreen>(CustomLevelsScene);
         list.BackPressed += ShowModeSelect;
@@ -280,9 +280,9 @@ public partial class Main : Node
         };
         list.DeletePressed += custom =>
         {
-            CustomLevelFiles.Delete(custom.Id);
-            GD.Print($"Custom level deleted: {custom.Name}");
-            ShowCustomLevels();
+            var deleted = CustomLevelFiles.Delete(custom.Id);
+            GD.Print($"Custom level {(deleted ? "deleted" : "not deleted")}: {custom.Name}");
+            ShowCustomLevels(null, deleted ? null : $"{custom.Name} couldn't be deleted. Try again later.");
         };
         var copyable = Progress().ThreeStarred
             .Select(level => new CopyChoice(campaign.ChapterOf(level), campaign.NumberInChapter(level), level))
@@ -291,7 +291,7 @@ public partial class Main : Node
             CustomLevelFiles.LoadAll(),
             new DifficultyRater(GameConfigFile.Current.Difficulty),
             GameConfigFile.Current.CustomLevels,
-            CustomLevelFiles.Notice,
+            notice ?? CustomLevelFiles.Notice,
             copyable,
             SaveGameFile.Current.Published,
             PublishStateOf,
@@ -490,7 +490,9 @@ public partial class Main : Node
         play.Start(next.Map, next.Par, new PlaySetup($"{number} · {next.Name}")
         {
             Stars = stars,
-            HasNext = () => Progress().Next(next) is not null,
+            // Hidden after the campaign's last level, where a grey Next would promise more
+            HasNext = next.Id == campaign.Levels[^1].Id ? null : () => Progress().Next(next) is not null,
+            NextNote = () => Progress().InTheWay(next)?.Describe(),
             RecordFinish = moves => RecordFinish(next, moves, stars),
             Rules = PlayRules.Unlimited,
             Tutorial = next.Tutorial,

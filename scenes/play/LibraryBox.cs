@@ -20,7 +20,7 @@ public partial class LibraryBox : HBoxContainer
         ThemeTypeVariation = "PillRow";
         line = new Label
         {
-            ThemeTypeVariation = "Muted",
+            ThemeTypeVariation = "BestLine",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
@@ -65,10 +65,14 @@ public partial class LibraryBox : HBoxContainer
             ShowCounts(counts);
             return;
         }
-        // A like that didn't go through leaves the counts as they were
+        // A like that didn't go through leaves the counts as they were, and says so in their place
         if (shown is not null)
         {
             ShowCounts(shown);
+            if (state != CallState.Answered)
+            {
+                line.Text = LibraryLines.Unreachable;
+            }
             return;
         }
         if (state == CallState.Unavailable)

@@ -273,4 +273,15 @@ public sealed class CustomLevelStoreTests : IDisposable
 
         Assert.NotNull(Store().Write(Level()));
     }
+
+    // An empty or shorter list would read as levels lost
+    [Theory]
+    [InlineData(0, true, null)]
+    [InlineData(1, true, "1 level couldn't be read, so it isn't shown.")]
+    [InlineData(2, true, "2 levels couldn't be read, so they aren't shown.")]
+    [InlineData(1, false, "Your levels can't be read right now.")]
+    public void Load_says_when_levels_are_missing_from_it(int skipped, bool listed, string? expected)
+    {
+        Assert.Equal(expected, new CustomLevelLoad([], [.. new Fixture().CreateMany<string>(skipped)], Listed: listed).Problem);
+    }
 }

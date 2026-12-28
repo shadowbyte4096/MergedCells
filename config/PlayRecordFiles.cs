@@ -14,6 +14,8 @@ public static class PlayRecordFiles
 
     private static PlayRecordStore Store => store ??= new PlayRecordStore(ProjectSettings.GlobalizePath(FilePath));
 
+    public static bool Exists => FileAccess.FileExists(FilePath);
+
     public static int Count => Store.Count;
 
     public static IReadOnlyList<RecordLine> ReadFrom(long offset, int maxLines) => Store.ReadFrom(offset, maxLines);

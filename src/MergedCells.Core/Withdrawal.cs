@@ -47,4 +47,13 @@ public static class Withdrawal
         }
         return pending;
     }
+
+    // For each start: a records file that was in use when the switch went off, or when the region check turned the online
+    // features off. The problem, or null
+    public static string? DeleteLeftovers(SaveGame save, Func<string?> deleteRecords)
+    {
+        ArgumentNullException.ThrowIfNull(save);
+        ArgumentNullException.ThrowIfNull(deleteRecords);
+        return save.ConsentTo(ConsentKind.PlayData) is { Yes: true } ? null : deleteRecords();
+    }
 }

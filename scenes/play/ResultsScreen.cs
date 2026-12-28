@@ -31,6 +31,7 @@ public partial class ResultsScreen : Control
     private LibraryBox libraryBox;
     private Button retryButton;
     private Button menuButton;
+    private Label nextNote;
     private Button nextButton;
     private MakingBar makingBar;
     private Button cancelButton;
@@ -65,6 +66,16 @@ public partial class ResultsScreen : Control
         set => nextButton.Disabled = !value;
     }
 
+    // The line over the buttons that says why Next is grey; null hides it
+    public string NextNote
+    {
+        set
+        {
+            nextNote.Visible = value is not null;
+            nextNote.Text = value ?? "";
+        }
+    }
+
     public override void _Ready()
     {
         wash = GetNode<Control>("Wash");
@@ -92,6 +103,7 @@ public partial class ResultsScreen : Control
         libraryPanel = GetNode<Control>("Sheet/Column/Library");
         libraryBox = new LibraryBox();
         libraryPanel.AddChild(libraryBox);
+        nextNote = GetNode<Label>("Sheet/Column/NextNote");
         retryButton = GetNode<Button>("Sheet/Column/Buttons/Retry");
         retryButton.Pressed += () => RetryPressed?.Invoke();
         menuButton = GetNode<Button>("Sheet/Column/Buttons/Menu");
